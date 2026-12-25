@@ -249,6 +249,9 @@ def test_dark_mode_is_remembered(page: Page):
     )
 
 
+SPACED_OUT = "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important }"
+
+
 @pytest.mark.parametrize("width", [320, 768, 1280])
 def test_no_page_scrolls_sideways(width: int, page: Page):
     page.set_viewport_size({"width": width, "height": 800})
@@ -259,3 +262,8 @@ def test_no_page_scrolls_sideways(width: int, page: Page):
         page.goto(path)
         wide = page.evaluate("document.documentElement.scrollWidth")
         assert wide <= width, path
+        # Text can be wider than on our screens: fonts differ between devices, and some
+        # people space their letters out. WCAG 1.4.12 says pages must cope with this much.
+        page.evaluate(f"document.styleSheets[0].insertRule('{SPACED_OUT}')")
+        wide = page.evaluate("document.documentElement.scrollWidth")
+        assert wide <= width, f"{path} with spaced-out text"

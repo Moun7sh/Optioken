@@ -69,6 +69,7 @@ h1 {
   margin: 0;
   font-size: clamp(36px, 5.6vw, 62px);
   line-height: 1.05;
+  overflow-wrap: break-word;
 }
 h2 {
   margin: 0;
@@ -111,8 +112,9 @@ em,
 }
 nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 22px;
+  gap: 8px 22px;
   padding: 18px 0;
   border-bottom: 1px solid var(--stroke);
 }
@@ -716,7 +718,7 @@ thead th {
     display: none;
   }
   nav {
-    gap: 14px;
+    column-gap: 14px;
   }
   .brand {
     font-size: 21px;
@@ -758,21 +760,21 @@ thead th {
     display: none;
   }
   .options tr {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px 14px;
     padding: 14px 0;
     border-top: 1px solid var(--stroke);
   }
   .options th,
   .options td {
+    flex: auto;
     padding: 0;
     border: 0;
   }
   .options th,
   .options td:last-child {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
     width: auto;
   }
   .options td::before {
