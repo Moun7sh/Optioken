@@ -1,16 +1,32 @@
-"""PRICING_SOURCES.md and MODEL_TIERS.md must say what the engine does."""
+"""The documents: complete, as long as the brief asks, and in step with the code."""
 
+import json
 import re
+from datetime import date, timedelta
+from html import unescape
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from tests.conftest import POSTGRES
+from tests.samples import SAMPLE
 from tokenpilot.catalogue import CHECKED, MODELS, PROVIDERS, Model
+from tokenpilot.intake import PROMPT, Answer
+from tokenpilot.store import database
 from tokenpilot.tiers import TASKS, place
 
 ROOT = Path(__file__).parent.parent
-PRICES = (ROOT / "PRICING_SOURCES.md").read_text("utf-8")
-TIERS = (ROOT / "MODEL_TIERS.md").read_text("utf-8")
+
+
+def read(name: str) -> str:
+    return (ROOT / name).read_text("utf-8")
+
+
+# Prices and tiers
+
+PRICES = read("PRICING_SOURCES.md")
+TIERS = read("MODEL_TIERS.md")
 
 PRICE_LINE = re.compile(
     r"^- (?P<name>.+): input \$(?P<input>[\d.]+) / output \$(?P<output>[\d.]+) "
@@ -76,3 +92,114 @@ def test_every_score_has_a_source(model: Model):
     assert float(general or 0) == scores.general
     assert (float(facts) if facts else None) == scores.facts
     assert shown == [None if score is None else f"{score:.1%}" for score in percentages]
+
+
+# The other documents
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "ARCHITECTURE.md",
+        "BUILD_LOG.md",
+        "CUSTOMER_CONVERSATIONS.md",
+        "GTM.md",
+        "LANDING_COPY.md",
+        "METRICS.md",
+        "MODEL_TIERS.md",
+        "PRICING_SOURCES.md",
+        "PROMPTS.md",
+        "README.md",
+        "RETRO.md",
+        "TESTS.md",
+        "UNIT_ECONOMICS.md",
+    ],
+)
+def test_every_required_document_exists_and_its_links_work(name: str):
+    links = re.findall(r'(?:\]\(|src=")(?!https?:)([^)"#]+)', read(name))
+    assert [link for link in links if not (ROOT / link).exists()] == []
+
+
+@pytest.mark.parametrize(
+    ("name", "least", "most"),
+    [("GTM.md", 300, 700), ("UNIT_ECONOMICS.md", 300, 700), ("METRICS.md", 200, 500)],
+)
+def test_a_document_is_as_long_as_the_brief_asks(name: str, least: int, most: int):
+    assert least <= len(read(name).split()) <= most
+
+
+def test_the_retro_answers_five_questions_in_150_to_400_words():
+    answers = re.split(r"^## \d\. .+$", read("RETRO.md"), flags=re.MULTILINE)[1:]
+    assert len(answers) == 5
+    assert all(150 <= len(answer.split()) <= 400 for answer in answers)
+
+
+def test_the_build_log_has_one_entry_for_each_day():
+    entries = re.findall(
+        r"^## Day (\d) -- (\S+)\n\*\*Hours worked:\*\* (.+)\n([^#]*)",
+        read("BUILD_LOG.md"),
+        re.MULTILINE,
+    )
+    assert entries
+    first = date.fromisoformat(entries[0][1])
+    for index, (day, when, hours, text) in enumerate(entries):
+        assert int(day) == index + 1
+        assert date.fromisoformat(when) == first + timedelta(days=index)
+        if hours != "0":
+            fields = re.findall(r"^\*\*(.+?):\*\* \S", text, re.MULTILINE)
+            assert fields == ["Shipped today", "Learned", "Stuck on", "Tomorrow"]
+
+
+def test_the_landing_copy_is_the_text_on_the_home_page(client: TestClient):
+    copy = read("LANDING_COPY.md")
+    page = unescape(re.sub(r"<[^>]+>", "", client.get("/").text))
+    found = re.search(
+        r"\*\*Headline:\*\* (.+)\n\n\*\*Subheadline:\*\* (.+)\n\n"
+        r"\*\*Primary button:\*\* (.+)",
+        copy,
+    )
+    assert found
+    headline, subheadline, button = found.groups()
+    assert len(headline.split()) <= 10
+    assert len(subheadline.split()) <= 25
+    questions = re.findall(r"^### (.+)\n\n(.+)", copy, re.MULTILINE)
+    assert len(questions) == 5
+    texts = [headline, subheadline, button, *(t for pair in questions for t in pair)]
+    assert [text for text in texts if text not in page] == []
+
+
+def test_the_prompt_page_shows_what_we_send():
+    page = read("PROMPTS.md")
+    assert PROMPT.strip() in page
+    schema = page.split("```json\n")[1].split("\n```")[0]
+    assert json.loads(schema) == Answer.model_json_schema()
+
+
+def test_the_readme_explains_every_setting():
+    used = set(re.findall(r'env\("([A-Z_]+)"', read("tokenpilot/settings.py")))
+    # Hosts set these themselves.
+    used -= {"POSTGRES_URL", "VERCEL", "VERCEL_PROJECT_PRODUCTION_URL"}
+    assert used == set(re.findall(r"^([A-Z_]+)=", read(".env.example"), re.MULTILINE))
+    assert used <= set(re.findall(r"`([A-Z_]+)`", read("README.md")))
+
+
+def test_every_test_is_listed():
+    here = [path.read_text("utf-8") for path in (ROOT / "tests").glob("test_*.py")]
+    web = [path.read_text("utf-8") for path in (ROOT / "web/test").glob("*.test.ts")]
+    tests = re.findall(r"^def (test_\w+)", "\n".join(here), re.MULTILINE)
+    tests += re.findall(r'^test\("(.+?)"', "\n".join(web), re.MULTILINE)
+    listed = re.findall(r"^- `(.+?)`", read("TESTS.md"), re.MULTILINE)
+    assert sorted(listed) == sorted(tests)
+
+
+@pytest.mark.skipif(not POSTGRES, reason="METRICS.md is written for Postgres")
+def test_the_queries_in_the_metrics_page_work(client: TestClient):
+    big = {"lines": [SAMPLE | {"model": "gpt-6.3-astra", "requests": 1_000_000}]}
+    first = client.post("/reports", json=big).json()["id"]
+    client.post("/reports", json={"lines": [SAMPLE], "parent": first})
+    client.post(f"/lead/{first}", json={"email": "ada@example.com", "call": True})
+    weekly, leads = re.findall(r"```sql\n(.+?);\n```", read("METRICS.md"), re.DOTALL)
+    [(_, reports, large, shared)] = database().run(weekly)
+    assert (reports, float(large), float(shared)) == (2, 0.5, 0.5)
+    [(_, people, calls)] = database().run(leads)
+    assert (people, calls) == (1, 1)

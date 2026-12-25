@@ -1,24 +1,276 @@
-# Checks
+# Tests
 
-Run python -m pytest -q. All cases live in test_app.py. Invalid input runs five variants.
+There are 348 tests: 336 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
-- run — return report(Work(lines=[Line(**sample | kw)]))
-- test_base — assert run()['start'] == 12000
-- test_switch — assert run()['bars']['Model switch'] > 0
-- test_cache — assert run(repeated=80)['bars']['Caching'] > 0
-- test_batch — assert run(delay=100)['bars']['Batch / background'] > 0
-- test_exclusive — assert run(delay=100, repeated=90)['bars']['Caching'] == 0
-- test_reconcile — assert sum(r['bars'].values()) == pytest.approx(r['save'])
-- test_prefix — assert run(repeated=1)['bars']['Caching'] == 0
-- test_multiple — assert report(Work(lines=[Line(**sample)] * 2))['start'] == 24000
-- test_invalid_ai — with pytest.raises(ValueError):
-    Work.model_validate({'lines': [sample | bad]})
-- test_limit — with pytest.raises(HTTPException):
-    reserve('day', 1)
-- test_share — assert client.get(path.replace('/r/', '/image/')).content.startswith(b'\x89PNG')
-- test_routing — assert r['bars']['Routing'] > 0
-- test_draft_provenance — assert data.lines[0].inferred == ['input']
-- test_missing_provenance — with pytest.raises(ValueError):
-    Intake.model_validate({'lines': [sample]})
-## Astra Medium browser regression
-Start a separate instance with a temporary database and no API credentials on port 8000. Install Playwright with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python browser_check.py` from this directory. Optionally set CHROME to your browser executable. This refreshes screenshots and creates disposable local reports. Checks cover catalog filtering and selection, scenario restoration, cancellation, persistence, dark mode, unavailable AI, mocked AI review, CSV output, print privacy and mobile overflow.
+## How to run them
+
+```sh
+pip install -r requirements-dev.txt
+pytest
+```
+
+```sh
+cd web
+npm ci
+npm test
+```
+
+You need no keys and no internet connection, because prepared answers stand in for OpenAI and Resend. The tests in `test_browser.py` need Google Chrome. Leave them out with `pytest --ignore tests/test_browser.py`.
+
+- One file: `pytest tests/test_engine.py`
+- One test: `pytest -k test_levers_overlap_instead_of_adding_up`
+- On Postgres: set `TEST_DATABASE_URL` to its address. Each test works in a schema of its own and removes it afterwards.
+
+## The tests the brief asks for
+
+| The brief asks for | Where to look |
+|---|---|
+| At least five tests on the cost engine | All of `test_engine.py`. The expected amounts were worked out by hand |
+| Proof that savings are not counted twice | `test_levers_overlap_instead_of_adding_up` prices batch and caching apart and together. `test_one_request_never_gets_the_batch_and_the_cache_discount` and `test_savings_add_up_for_any_workload` (1,500 random workloads) cover the rest |
+| At least two tests on validating the AI's answer | All of `test_intake.py`. Start with `test_an_answer_outside_the_schema_is_thrown_away` and `test_words_that_are_not_in_the_text_do_not_count_as_evidence` |
+
+## What no test covers
+
+- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and should cost less than a cent.
+- **Real email.** Leave your own address on a report of the deployed app.
+- **Lighthouse.** Run it on the deployed address.
+
+## Every test
+
+### tests/test_engine.py (33)
+
+The cost engine, checked against sums worked out by hand.
+
+- `test_current_cost_is_volume_times_list_price`
+- `test_openai_bills_new_text_as_cache_writes_by_default`
+- `test_long_prompts_move_the_whole_request_to_the_higher_price`
+- `test_deepseek_averages_peak_and_off_peak_hours`
+- `test_batch_halves_only_the_requests_that_can_wait`
+- `test_batch_already_in_use_is_part_of_the_current_cost`
+- `test_batch_needs_a_batch_price`
+- `test_caching_pays_the_read_price_on_hits_and_the_write_price_on_misses`
+- `test_caching_needs_the_minimum_prefix`
+- `test_caching_saves_nothing_when_requests_are_too_far_apart`
+- `test_hit_rate_follows_the_gap_between_requests`
+- `test_automatic_caching_is_not_sold_as_a_saving`
+- `test_gemini_4_always_reprocesses_the_end_of_the_prompt`
+- `test_one_request_never_gets_the_batch_and_the_cache_discount`
+- `test_levers_overlap_instead_of_adding_up`
+- `test_savings_add_up_for_any_workload`
+- `test_recommendation_is_the_cheapest_model_that_meets_the_requirement`
+- `test_a_small_model_is_never_upgraded_and_called_a_saving`
+- `test_older_and_preview_models_are_never_recommended`
+- `test_a_near_tie_stays_with_the_current_provider`
+- `test_moving_to_a_current_claude_model_counts_its_extra_tokens`
+- `test_a_new_model_needs_room_for_long_prompts`
+- `test_only_allowed_providers_are_recommended`
+- `test_routing_sends_30_percent_to_the_small_model`
+- `test_routing_is_offered_but_not_counted_without_permission`
+- `test_routing_is_only_claimed_where_it_was_tested` (6 cases)
+- `test_nothing_to_pay_means_nothing_to_save`
+- `test_very_large_and_fractional_numbers`
+
+### tests/test_workload.py (17)
+
+What we accept as a workload, and what we refuse.
+
+- `test_a_wrong_value_is_refused` (12 cases)
+- `test_a_missing_field_is_refused`
+- `test_a_report_covers_one_to_eight_workloads` (2 cases)
+- `test_a_request_must_fit_the_model`
+- `test_every_provider_is_allowed_unless_the_user_says_otherwise`
+
+### tests/test_tiers.py (8)
+
+Quality tiers come from published scores.
+
+- `test_every_provider_offers_a_large_and_a_small_model`
+- `test_every_task_has_a_frontier_a_middle_and_a_basic_model_to_recommend`
+- `test_known_placements`
+- `test_frontier_means_close_to_the_best_model`
+- `test_code_bars_follow_the_best_score`
+- `test_a_placement_without_a_score_is_marked_as_judgement`
+- `test_a_successor_never_ranks_below_the_model_it_replaces`
+- `test_models_are_compared_on_a_test_both_have_taken`
+
+### tests/test_report.py (11)
+
+Totals and explanations shown on the report page.
+
+- `test_totals_cover_every_workload`
+- `test_the_chart_adds_up_to_the_headline`
+- `test_a_commitment_takes_20_percent_off_what_is_left_and_stays_out_of_the_total`
+- `test_an_empty_bill_has_no_percentage`
+- `test_the_reason_is_one_sentence_with_evidence`
+- `test_top_options_carry_price_tier_and_trade_off`
+- `test_every_lever_says_what_to_do_or_why_it_saves_nothing`
+- `test_a_model_that_is_being_shut_down_gets_a_warning`
+- `test_a_real_drop_in_quality_gets_a_warning`
+- `test_a_model_below_the_bar_shows_what_the_upgrade_costs`
+- `test_a_saved_report_reads_back_the_same`
+
+### tests/test_docs.py (123)
+
+The documents: complete, as long as the brief asks, and in step with the code.
+
+- `test_the_price_in_the_engine_is_the_one_we_sourced` (33 cases)
+- `test_no_source_is_listed_for_a_model_we_do_not_use`
+- `test_the_tier_table_matches_the_engine` (33 cases)
+- `test_every_score_has_a_source` (33 cases)
+- `test_every_required_document_exists_and_its_links_work` (13 cases)
+- `test_a_document_is_as_long_as_the_brief_asks` (3 cases)
+- `test_the_retro_answers_five_questions_in_150_to_400_words`
+- `test_the_build_log_has_one_entry_for_each_day`
+- `test_the_landing_copy_is_the_text_on_the_home_page`
+- `test_the_prompt_page_shows_what_we_send`
+- `test_the_readme_explains_every_setting`
+- `test_every_test_is_listed`
+- `test_the_queries_in_the_metrics_page_work`
+
+### tests/test_card.py (8)
+
+The picture people see when a link is shared, and the chart on the report.
+
+- `test_every_result_fits_on_its_card` (5 cases)
+- `test_the_card_shows_the_savings`
+- `test_the_bars_lead_from_the_old_bill_to_the_new_one`
+- `test_an_empty_bill_has_no_chart`
+
+### tests/test_store.py (8)
+
+Saving reports and leads. Runs on SQLite, and on Postgres in CI.
+
+- `test_a_report_is_saved_and_found_again`
+- `test_sending_the_same_request_twice_saves_one_report`
+- `test_a_report_remembers_the_report_that_led_to_it`
+- `test_a_lead_is_saved_once_per_report_and_only_gains_details`
+- `test_a_deleted_lead_is_gone`
+- `test_a_lead_needs_a_saved_report`
+- `test_a_refused_query_is_a_store_error`
+- `test_an_unreachable_database_is_a_store_error`
+
+### tests/test_limits.py (16)
+
+Rate limits and the daily AI budget.
+
+- `test_a_counter_stops_at_its_limit`
+- `test_an_amount_that_does_not_fit_is_refused_and_not_counted`
+- `test_giving_back_makes_room`
+- `test_a_new_hour_starts_from_zero_and_clears_old_counters`
+- `test_simultaneous_requests_cannot_pass_the_limit`
+- `test_a_visitor_cannot_pretend_to_be_someone_else` (8 cases)
+- `test_vercel_counts_as_one_proxy`
+- `test_each_visitor_has_an_hourly_limit`
+- `test_counters_do_not_contain_the_address`
+
+### tests/test_intake.py (34)
+
+Checks on what the AI returns. The AI itself is replaced by prepared answers.
+
+- `test_the_example_in_the_brief`
+- `test_words_that_are_not_in_the_text_do_not_count_as_evidence`
+- `test_a_number_the_quote_does_not_contain_is_a_guess`
+- `test_an_exact_model_name_is_a_fact_and_a_family_is_a_guess`
+- `test_gaps_that_only_the_user_can_fill_stay_empty`
+- `test_an_answer_outside_the_schema_is_thrown_away` (10 cases)
+- `test_a_broken_answer_leads_back_to_the_form` (11 cases)
+- `test_a_refusal_leads_back_to_the_form`
+- `test_text_without_a_workload_says_so`
+- `test_without_a_key_nothing_is_sent`
+- `test_a_timeout_keeps_its_money_set_aside`
+- `test_only_the_real_cost_stays_on_the_budget`
+- `test_a_day_of_abuse_stays_under_five_dollars`
+- `test_the_request_is_private_and_bounded`
+- `test_the_schema_is_strict_all_the_way_down`
+
+### tests/test_leads.py (19)
+
+The contact form on a report: what is saved, what is emailed, and what stays private.
+
+- `test_a_lead_is_saved_and_gets_the_report_link`
+- `test_a_failing_email_loses_neither_the_lead_nor_the_report` (2 cases)
+- `test_without_an_email_service_the_lead_is_still_saved`
+- `test_sending_the_form_twice_makes_no_second_lead_or_email`
+- `test_a_request_for_a_call_reaches_meterline`
+- `test_a_bot_that_fills_in_the_hidden_field_is_ignored`
+- `test_bad_details_are_refused` (7 cases)
+- `test_nobody_can_be_flooded_with_email`
+- `test_what_a_visitor_types_is_never_emailed_to_someone_else`
+- `test_a_lead_needs_a_real_report` (2 cases)
+- `test_people_can_delete_their_details`
+
+### tests/test_alerts.py (7)
+
+The daily job that tells people when prices drop for their stack.
+
+- `test_a_price_drop_is_announced_once`
+- `test_no_news_is_no_email` (3 cases)
+- `test_an_alert_that_fails_is_sent_the_next_day`
+- `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
+- `test_only_the_scheduler_can_start_the_job`
+
+### tests/test_app.py (37)
+
+The web server: pages, link previews, privacy, bad input and failures.
+
+- `test_the_calculator_offers_every_model`
+- `test_a_report_shows_models_volumes_and_savings`
+- `test_a_public_report_never_shows_who_made_it`
+- `test_link_previews_carry_the_savings`
+- `test_link_checkers_may_ask_without_a_body`
+- `test_the_example_needs_no_database`
+- `test_the_offer_fits_the_savings` (5 cases)
+- `test_the_same_form_sent_twice_makes_one_report`
+- `test_a_report_knows_which_report_led_to_it`
+- `test_bad_input_gets_a_helpful_sentence` (7 cases)
+- `test_broken_requests_are_refused` (7 cases)
+- `test_another_website_cannot_submit_our_forms`
+- `test_long_requests_are_cut_off`
+- `test_too_many_reports_from_one_address_are_refused`
+- `test_the_calculator_works_while_ai_is_off`
+- `test_descriptions_have_a_maximum_length`
+- `test_people_get_a_page_and_scripts_get_json`
+- `test_a_database_failure_is_explained`
+- `test_an_unexpected_error_does_not_show_its_details`
+- `test_every_answer_has_security_headers`
+- `test_pages_need_nothing_the_policy_forbids`
+
+### tests/test_browser.py (15)
+
+The whole journey in a real browser. Needs Google Chrome.
+
+- `test_from_the_form_to_a_report_someone_else_opens`
+- `test_going_back_and_calculating_again_makes_the_same_report`
+- `test_leaving_an_email_address`
+- `test_an_ai_draft_waits_for_the_user`
+- `test_without_ai_the_form_still_works`
+- `test_impossible_values_never_reach_the_server`
+- `test_scenarios_can_be_saved_compared_and_restored`
+- `test_a_model_can_be_picked_from_the_catalogue`
+- `test_a_visitor_can_start_from_someone_elses_stack`
+- `test_a_report_can_be_downloaded`
+- `test_a_printed_report_leaves_out_the_forms`
+- `test_dark_mode_is_remembered`
+- `test_no_page_scrolls_sideways` (3 cases)
+
+### web/test/draft.test.ts (8)
+
+What the calculator does with a saved or example workload, before it is sent.
+
+- `a saved draft comes back unchanged`
+- `drafts from older versions named models instead of using their id`
+- `values we cannot use become empty, never a wrong number`
+- `something that is not a draft at all is survivable`
+- `every value of the example is marked as ours`
+- `our notes about a draft are not sent to the server`
+- `totals add up requests, tokens and list prices`
+- `there is no total while a value is missing`
+
+### web/test/format.test.ts (4)
+
+How numbers look, and the CSV download.
+
+- `money shows cents only for small amounts`
+- `list prices keep every decimal that matters`
+- `large counts are shortened`
+- `a report exports one line per workload, with a column per lever`
