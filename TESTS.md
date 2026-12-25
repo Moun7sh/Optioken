@@ -1,6 +1,6 @@
 # Tests
 
-There are 349 tests: 337 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 350 tests: 338 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -19,7 +19,7 @@ You need no keys and no internet connection, because prepared answers stand in f
 
 - One file: `pytest tests/test_engine.py`
 - One test: `pytest -k test_levers_overlap_instead_of_adding_up`
-- On Postgres: set `TEST_DATABASE_URL` to its address. Each test works in a schema of its own and removes it afterwards.
+- On Postgres: set `TEST_DATABASE_URL` to its address. Each test works in a schema of its own and removes it afterwards. Two tests only make sense there and are skipped on SQLite.
 
 ## The tests the brief asks for
 
@@ -138,7 +138,7 @@ The picture people see when a link is shared, and the chart on the report.
 - `test_the_bars_lead_from_the_old_bill_to_the_new_one`
 - `test_an_empty_bill_has_no_chart`
 
-### tests/test_store.py (8)
+### tests/test_store.py (9)
 
 Saving reports and leads. Runs on SQLite, and on Postgres in CI.
 
@@ -150,6 +150,7 @@ Saving reports and leads. Runs on SQLite, and on Postgres in CI.
 - `test_a_lead_needs_a_saved_report`
 - `test_a_refused_query_is_a_store_error`
 - `test_an_unreachable_database_is_a_store_error`
+- `test_a_server_can_start_while_a_backup_reads_the_tables`
 
 ### tests/test_limits.py (16)
 

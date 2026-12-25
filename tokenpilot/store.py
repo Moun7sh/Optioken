@@ -48,11 +48,20 @@ create table if not exists counters (
 );
 """
 # Supabase publishes every table through a web API unless row level security is on.
-# This app connects as the owner of the tables, so it is not affected.
+# This app connects as the owner of the tables, so it is not affected. Switching it on
+# waits for everyone who is reading the table, such as a backup, so we only do it once.
 PRIVATE = """
-alter table reports enable row level security;
-alter table leads enable row level security;
-alter table counters enable row level security;
+do $$
+declare
+    open_table regclass;
+begin
+    for open_table in
+        select oid from pg_class where not relrowsecurity
+        and oid in ('reports'::regclass, 'leads'::regclass, 'counters'::regclass)
+    loop
+        execute 'alter table ' || open_table || ' enable row level security';
+    end loop;
+end $$;
 """
 
 SpendBand = Literal[
