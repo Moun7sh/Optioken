@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% set save = report.save|money %}
-{% set talk = report.save > 1000 %}
 
 {% macro saving(amount) %}{{ "−" ~ amount|money if amount else "$0" }}{% endmacro %}
 

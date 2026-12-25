@@ -110,6 +110,9 @@ def long_date(iso_date: str) -> str:
     return f"{day.day} {day:%B %Y}"
 
 
+# Dollars a month. Above this we offer a call with Meterline, as the brief asks.
+BIG_SAVING = 1000
+
 Verdict = Literal["empty", "efficient", "small", "save"]
 
 
@@ -117,7 +120,7 @@ def verdict(report: Mapping[str, Any]) -> Verdict:
     """How to describe a result without making a small saving sound like a big one."""
     if not report["start"]:
         return "empty"
-    if report["percent"] < 5:
+    if report["percent"] < 5 and report["save"] <= BIG_SAVING:
         return "efficient"
     return "small" if report["save"] < 50 else "save"
 
@@ -134,7 +137,7 @@ def headline(report: Mapping[str, Any]) -> tuple[str, str]:
         case "efficient":
             found = "nothing cheaper that meets the same quality bar"
             if report["save"]:
-                found = f"only {save} a month to save, which is hardly worth the work"
+                found = f"only {save} a month to save"
             return (
                 "This stack is already efficient",
                 f"It costs {start} a month. We found {found}.",
