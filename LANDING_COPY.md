@@ -1,13 +1,46 @@
-# What could your AI stack save?
-Compare API costs across six providers and find cheaper models for the work you do.
+# Landing copy
 
-**Calculate savings →**
+The home page uses this text. A test fails if the two differ.
 
-Mock social proof for layout testing only · “I could finally explain our overnight tagging bill to finance.”
+## Hero
+
+**Headline:** What could your AI stack save?
+
+**Subheadline:** Price your workloads on 33 models from six providers. See which cheaper setup still meets your quality bar, and why.
+
+**Primary button:** Calculate savings
+
+## Social proof (mocked)
+
+These quotes are made up to show the layout. Nobody said them, and the live page leaves this block out until real users do.
+
+> "We sent every ticket to a frontier model because nobody had time to check. Now I know which ones do not need it."
+> Engineering lead, support software (mocked)
+
+> "I forwarded the report to our founder instead of writing a cost memo."
+> CTO, seed-stage company (mocked)
+
+> "It told me our setup was already fine. That is why I believed the rest."
+> Backend developer (mocked)
 
 ## FAQ
-- Is my data stored? Drafts stay in the browser. Public reports persist. We keep lead details separately.
-- How accurate is this? Estimates depend on rates, token counts and assumed hit rates. Validate quality before switching.
-- Can I use this without AI? Yes, enter numbers directly.
-- What does routing assume? One quarter of requests are simple enough for a cheaper candidate.
-- Which prices are used? Published USD rates per million text tokens. See PRICING_SOURCES.md for dates and exclusions.
+
+### How accurate is this?
+
+List prices come from each provider’s own pricing page, checked on 25 December 2026, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.
+
+### Is my data stored?
+
+Your draft stays in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role are kept apart from the report and never shown on it. Every email we send has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
+
+### Will a cheaper model be good enough?
+
+We only suggest models that meet your bar on published tests for that kind of task, and we warn you when one is a clear step down. A benchmark cannot see your prompts, so try a switch on your own examples first.
+
+### Do I need the AI part, or an account?
+
+Neither. AI only fills in the form for you, and the form works just as well by hand.
+
+### Why is it free?
+
+Meterline sells committed LLM capacity. If your bill is large enough for that to help, the report says so. If it is not, the report says that too.

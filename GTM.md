@@ -1,13 +1,50 @@
-# First 100 users
+# Go-to-market
 
-Start with the engineering lead at a seed-stage support automation company with five to twenty engineers. The team has just turned on ticket tagging for every customer. Finance sees the first full invoice and asks whether tagging needs the same model as live chat. The lead searches for “LLM batch pricing vs cached tokens” before the next budget meeting. The immediate job is to share a credible estimate with enough detail that another engineer can challenge it.
+## Who it is for
 
-In week one I would recruit the three interviewees and ask them to test a draft with rounded volumes. I would publish a worked example with two lines, urgent chat and overnight categorization. I would include an example where switching is a bad idea. The post would show the arithmetic before linking to the calculator. A report counts as activation only after someone confirms their own workload.
+The engineering lead, often the CTO, at a seed or Series A company with 5 to 30 engineers whose product has an LLM inside, such as support automation or document processing. They chose a frontier model at launch and now sign off its invoice. Nobody on the team is paid to lower it. One [planning estimate](https://www.rho.co/blog/how-much-do-startups-spend-on-ai) puts such bills at $1,000 to $20,000 a month at Series A.
 
-For days 8–14, publish the worked example on Show HN and answer technical questions directly. Target 250 unique visits and 40 completed estimates. In parallel, contribute a short reproducible cost calculation to relevant r/LocalLLaMA discussions where sharing a tool is permitted. Target 150 visits and 20 completions. Use separate campaign links and remove duplicate sessions.
+## The moment they need it
 
-During days 15–23, contact 60 engineering leads who have publicly discussed inference costs. Personalize each note around the workload they described and ask for one correction to the estimator. Aim for 20 completions. Avoid collecting or quoting anyone’s actual bill without permission.
+- **The invoice.** It grew faster than the customer count, and the founder asks why. They search "reduce Claude API cost" or "prompt caching vs batch price".
+- **A deadline.** OpenAI [switches off](https://developers.openai.com/api/docs/deprecations) GPT-4o, GPT-4.1 and their mini versions on 14 January 2027. Every team on them has to choose a new model before then. They search "GPT-4.1 replacement".
 
-For the final week, Meterline could offer an opt-in estimate inside its own gateway billing view. Only Meterline controls this placement and can prefill aggregate counts from its own traffic with authorization. Target 100 visits and 20 completions. If the fictional integration is unavailable, run two open cost clinics for ten builders each and measure the shortfall separately.
+The deadline brings users now. The invoice brings customers: moving from GPT-4.1 to its named successor cuts a bill by about 95%, which leaves Meterline little to sell.
 
-The four channel targets total 100 distinct activated users. These are experiments with zero paid media and explicit labor costs. A useful first week would produce ten confirmed reports, two shared reports and one qualified conversation. If visitors repeatedly leave at token entry, test a usage export importer before expanding distribution.
+## Where they are
+
+- The OpenAI developer forum, where people are [asking OpenAI to keep GPT-4.1](https://community.openai.com/t/1411375)
+- r/LLMDevs and r/LocalLLaMA
+- The Latent Space Discord
+- Hacker News
+- The TLDR AI newsletter
+- Replies to @OpenAIDevs on X
+
+## The first 100 users in 30 days
+
+A user is someone who makes a report with their own numbers. There is no paid budget, and every number is a guess to be checked.
+
+| What we do | The guess behind it | Users |
+|---|---|---|
+| Days 1 to 14: publish "GPT-4.1 ends on 14 January: what each replacement costs". In forum threads, price the person's own case instead of dropping a link | 2,000 views, 1 in 20 clicks, 1 in 5 of those finishes | 20 |
+| Days 3 to 14: find 25 active open-source projects whose default model is about to stop, and open one helpful issue in each, with the fix, a priced example and a note that we made the tool | 50 visits, 1 in 5 finishes | 10 |
+| Days 5 to 25: send 60 engineering leads who have written about their LLM use a finished report of that workload, and ask what we got wrong | 1 in 4 corrects it | 15 |
+| Day 15: Show HN, "Check whether OpenAI's default caching raises your bill" | 300 visits, 1 in 10 finishes | 30 |
+| Days 16 to 20: post the same finding in r/LLMDevs and the Latent Space Discord, and offer it to TLDR AI | 100 visits, 1 in 10 finishes | 10 |
+| All month: each shared report asks its reader "What would yours save?" | 1 new user for every 6 | 15 |
+| **Total** | | **100** |
+
+The Show HN leads with a finding because a calculator is not news. We [found](https://hn.algolia.com/?q=LLM+cost+calculator) eleven LLM cost tools posted there in 2026, and the best one got four points. The finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
+
+## The channel only Meterline has
+
+Its gateway. It already sees which models each customer calls, how often and with how many tokens. So every monthly invoice can link to a report that is filled in from real traffic. Nobody types a token count, which is the hardest part of the form. Invoices get forwarded to finance and founders, and each report invites its reader to check another stack. No other calculator has that data or that inbox. It would also replace our weakest assumption, that 30% of requests are easy, with a measured number.
+
+## A good first week
+
+- 25 reports with the visitor's own numbers
+- 8 of them find more than $1,000 a month
+- 3 were started from someone else's report
+- 1 person asks for a call
+
+If many people open the calculator and few finish, we fix the form before looking for more visitors.
