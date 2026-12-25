@@ -193,8 +193,8 @@ footer {
     display: none;
   }
 }
-</style>
-<nav><a class=brand href="/"> <svg width="32" height="23" viewBox="0 0 100 75" aria-hidden=true><path fill="#164aff" d="M0 34L100 0 66 67 45 54 30 75 26 43Z"/><path fill="#041d98" d="M26 43L100 0 39 49 30 75Z"/></svg> TokenPilot</a><a href="#method">How it works</a><a href="/">{% if r %}New estimate ↗{% else %}LLM cost calculator{% endif %}</a></nav>
+{% include 'medium.css' %}</style>
+<nav><a class=brand href="/"> <svg width="32" height="23" viewBox="0 0 100 75" aria-hidden=true><path fill="#164aff" d="M0 34L100 0 66 67 45 54 30 75 26 43Z"/><path fill="#041d98" d="M26 43L100 0 39 49 30 75Z"/></svg> TokenPilot</a><a href="#method">How it works</a><a href="/">{% if r %}New estimate ↗{% else %}LLM cost calculator{% endif %}</a><button id=theme class=outline aria-label="Toggle theme">☾</button></nav>
 <main>
 {% if not r %}
 <header><div><h1>What could your<br>AI stack save?</h1><p>Compare API costs across six providers and find cheaper models for the work you do.</p></div>
@@ -202,10 +202,10 @@ footer {
 <section class=soft><div class=row><h2><em>✧</em> Describe your usage</h2><button class=link id=example>Use an example ↗</button></div>
 <textarea aria-label="Workload description" id=words maxlength=1800 rows=2 placeholder="We run 40,000 support chats each month on Claude Sonnet…"></textarea>
 <div class=row><small>Optional AI input. Leave out secrets and customer data.</small><button id=parse>Fill in workloads →</button></div><div id=msg role=status></div></section>
-<form id=calc><div id=items></div><div class=row><button type=button id=add class=link>＋ Add workload</button><button>Calculate savings →</button></div>
+{% include 'controls.html' %}<form id=calc><div id=items></div><div class=row><button type=button id=add class=link>＋ Add workload</button><button id=generate>Calculate savings →</button></div>
 <p>Review the example values before calculating. Anyone with the generated link can view your models, volumes and savings.</p></form>
 {% else %}
-<header><div><h1>{{[0,r.save]|max|usd}}<br><em>monthly savings</em></h1><p>{% if r.save<0 %}Meeting your quality target adds {{(-r.save)|usd}} per month.{% elif r.save<50 %}Limited savings. Consider keeping your setup.{% else %}Estimated from your workloads at current snapshot rates.{% endif %}</p></div><button id=copy>Copy public link</button></header>
+<header><div><h1>{{[0,r.save]|max|usd}}<br><em>monthly savings</em></h1><p>{% if r.save<0 %}Meeting your quality target adds {{(-r.save)|usd}} per month.{% elif r.save<50 %}Limited savings. Consider keeping your setup.{% else %}Estimated from your workloads at current snapshot rates.{% endif %}</p></div><div class=row><button id=export class=outline>Export CSV</button><button id=print class=outline>Print / PDF</button><button id=copy>Copy public link</button></div></header>
 <section class="grid soft">{% for label,v in [('Current / month',r.start),('Optimized / month',r.cost),('Annual savings',[0,r.save*12]|max),('Extra 20% scenario',r.cost*0.2)] %}<div>{{label}}<strong>{{v|usd}}</strong></div>{% endfor %}</section>
 <section><h2>Where the difference comes from</h2>
 {% for k,v in r.bars.items() %}<article><span class=row>{{k}}<b>{{v|usd}}</b></span><div><i style="width:{{100*(v|abs)/([r.start,r.cost]|max)}}%"></i></div></article>{% endfor %}
@@ -226,8 +226,10 @@ footer {
 <details><summary>Can I use this without AI?</summary><p>Yes. Edit each workload directly. All estimates use formulas.</p></details>
 <details><summary>What does routing assume?</summary><p>A trial sends one in four requests to a cheaper eligible model. For Good enough, only pre-screened simple requests may drop to tier 1. This cautious pilot limits exposure while you measure accuracy. It is an alternative to switching everything.</p></details>
 <details><summary>Which prices are used?</summary><p>USD per million tokens, input / output. DeepSeek uses peak rates.</p>{% for name,x in rates.items() %}<p>{{x.provider}} · {{name}} · ${{x.inp}} / ${{x.out}}</p>{% endfor %}</details></footer></main>
-<script>
+<dialog id=confirmBox aria-labelledby=question><form method=dialog><h2 id=question></h2><p class=row><button class=outline value=no autofocus>Cancel</button><button id=proceed value=yes>Confirm</button></p></form></dialog>
+<div role=status id=toast></div><script>
 const $=id=>document.getElementById(id)
+{% include 'common.js' %}
 async function send(path,data){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const json=await res.json()
@@ -235,8 +237,9 @@ async function send(path,data){
  return json
 }
 {% if r %}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('copy').textContent='Link copied'}catch{prompt('Copy link',location.href)}}
-$('lead').onsubmit=async e=>{e.preventDefault();try{$('msg').textContent=(await send('/lead/{{rid}}',Object.fromEntries(new FormData(e.target)))).message}catch(err){$('msg').textContent=err.message}}
+const snapshot={{r|tojson}};{% include 'report.js' %}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notify('Public link copied')}catch{prompt('Copy link',location.href)}}
+$('lead').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');busy(button,true,'Sending…');try{$('msg').textContent=(await send('/lead/{{rid}}',Object.fromEntries(new FormData(e.target)))).message;notify($('msg').textContent)}catch(err){$('msg').textContent=err.message;notify(err.message,true)}finally{busy(button,false)}}
 {% else %}
 const models={{rates|tojson}},tasks={{tasks|tojson}},levels={{quality|tojson}}
 const sample = {
@@ -249,7 +252,7 @@ const sample = {
   repeated: 40,
   delay: 0,
 };
-let lines = JSON.parse(localStorage.pilot || "null") || [sample];
+let lines = read('pilot',null) || [{...sample}];
 const labels = [
   "Provider / model",
   "Requests per month",
@@ -261,7 +264,7 @@ const labels = [
   "Can wait 24 hours (%)",
 ];
 function save() {
-  localStorage.pilot = JSON.stringify(lines);
+  write('pilot',lines);write('pending',pending);update();
 }
 function draw() {
   $("items").replaceChildren();
@@ -273,7 +276,7 @@ function draw() {
       "</h2><button type=button class=link>Remove</button></div><div class=grid></div>";
     const rm = box.querySelector("button");
     rm.hidden = lines.length === 1;
-    rm.onclick = () => {
+    rm.onclick = async () => {if(!await verify("Remove workload "+(i+1)+"?","Remove"))return;
       lines.splice(i, 1);
       draw();
     };
@@ -320,7 +323,9 @@ function draw() {
   $("add").disabled = lines.length >= 8;
   save();
 }
+{% include 'planner.js' %}
 draw();
+window.addEventListener("pageshow",()=>{if($("generate").dataset.original)busy($("generate"),false);update()});
 $("add").onclick = () => {
   lines.push({ ...sample });
   draw();
@@ -330,21 +335,24 @@ $("example").onclick = () => {
     "We use GPT-6.3 Astra for 40k monthly chats and Claude Sonnet 5.6 for 200k nightly ticket classifications per month.";
 };
 $("parse").onclick = async () => {
-  $("parse").disabled = true;
+  if(!await verify('Replace this draft with AI-extracted workloads? Your existing values stay if extraction fails.','Extract'))return;
+  busy($('parse'),true,'Extracting…');$('calc').inert=true;$('library').disabled=$('catalog').disabled=true;
   $("msg").textContent = "Reading your description…";
   try {
     lines = (await send("/parse", { text: $("words").value })).lines;
-    draw();
+    pending=true;draw();notify("Draft ready for review");
     $("msg").textContent = "AI draft · Review every field before calculating.";
   } catch {
     $("msg").textContent =
-      "Could not extract this description. Enter your workloads manually below.";
+      "Could not extract this description. Enter your workloads manually below.";notify($("msg").textContent,true);
   } finally {
-    $("parse").disabled = false;
+    busy($('parse'),false);$('calc').inert=false;$('library').disabled=$('catalog').disabled=false;
   }
 };
 $("calc").onsubmit = async (e) => {
   e.preventDefault();
+  if(pending||!await verify("Create a public link? Anyone with it can see your models, volumes and savings.","Create report"))return;
+  busy($('generate'),true,'Calculating…')
   try {
     location.href = (
       await send("/reports", {
@@ -353,7 +361,7 @@ $("calc").onsubmit = async (e) => {
     ).url;
   } catch (err) {
     $("msg").textContent = err.message;
-    $("msg").scrollIntoView();
+    notify(err.message,true);busy($("generate"),false);
   }
 };
 {% endif %}

@@ -1,7 +1,7 @@
-# TokenPilot
+# TokenPilot — Astra Medium
 TokenPilot helps engineering leads estimate the monthly cost of text inference. Compare models by task, inspect each discount and share a public estimate with finance.
 
-[15-second screenshot walkthrough](demo.mp4) · Live URL pending deployment
+[Screenshot walkthrough](demo.mp4) · Live URL pending deployment
 
 ![Calculator](screens/home.png)
 ![Estimate](screens/result.png)
@@ -31,3 +31,8 @@ Build the included Dockerfile on a single persistent Linux host. Mount writable 
 
 ## Before submission
 Complete interviews, replace reflection prompts with personal observations, log each day honestly and verify the date window. Recheck tier evidence and current model availability. Push main to a public repository and confirm green Actions. Submit both URLs in one Google Form. Do not publish local databases or keys.
+
+## Astra Medium
+Use Browse models to compare rates, then choose the target workload before applying a model. Search across providers and sort by input, output or name. The live strip shows baseline list spend without discounts. AI suggestions require confirmation first. Save named scenarios to compare against the active draft. Clear a scenario through Saved scenarios → Delete. Browser storage is local to this origin and device. Reports are public by link. CSV exports contain per-line breakdowns and no contact fields. Print / PDF uses the system print dialog.
+
+The server includes medium.css, controls.html, common.js, planner.js and report.js via Jinja. No Node build is needed. Use the included history.bundle to restore local Git history with `git clone history.bundle TokenPilot` in a new directory.

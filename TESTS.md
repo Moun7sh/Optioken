@@ -20,3 +20,5 @@ Run python -m pytest -q. All cases live in test_app.py. Invalid input runs five 
 - test_draft_provenance — assert data.lines[0].inferred == ['input']
 - test_missing_provenance — with pytest.raises(ValueError):
     Intake.model_validate({'lines': [sample]})
+## Astra Medium browser regression
+Start a separate instance with a temporary database and no API credentials on port 8000. Install Playwright with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python browser_check.py` from this directory. Optionally set CHROME to your browser executable. This refreshes screenshots and creates disposable local reports. Checks cover catalog filtering and selection, scenario restoration, cancellation, persistence, dark mode, unavailable AI, mocked AI review, CSV output, print privacy and mobile overflow.
