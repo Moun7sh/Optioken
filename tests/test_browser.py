@@ -27,7 +27,12 @@ def browser() -> Iterator[Browser]:
 @pytest.fixture
 def address(db: None) -> Iterator[str]:
     """The app on a free port, with this test's database and fake internet."""
-    server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="warning"))
+    # On Windows, Python never notices that a connection which the browser reset is gone.
+    # Without a time limit, the server would wait for it forever.
+    config = uvicorn.Config(
+        app, port=0, log_level="warning", timeout_graceful_shutdown=1
+    )
+    server = uvicorn.Server(config)
     thread = threading.Thread(target=server.run)
     thread.start()
     while not server.started:
