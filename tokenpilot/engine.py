@@ -11,6 +11,7 @@ stops after any step keeps exactly the savings shown up to that point.
 
 import math
 from dataclasses import dataclass
+from itertools import pairwise
 
 from tokenpilot.catalogue import MODELS, PROVIDERS, Model
 from tokenpilot.tiers import MAIN_TEST, REQUIREMENTS, Task, place
@@ -204,7 +205,7 @@ class Plan:
     @property
     def savings(self) -> list[float]:
         """Dollars saved per month by each lever in LEVERS."""
-        return [round(a - b, 2) for a, b in zip(self.stages, self.stages[1:])]
+        return [round(a - b, 2) for a, b in pairwise(self.stages)]
 
     @property
     def longer_answers(self) -> float:
