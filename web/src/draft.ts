@@ -1,4 +1,4 @@
-/** Workloads as the form holds them: possibly incomplete, possibly filled in by AI. */
+/** Workloads as the form holds them: possibly incomplete, possibly filled in by us. */
 
 export interface Model {
   id: string;
@@ -35,7 +35,9 @@ export type Field = keyof Line;
 
 export type Draft = Line & {
   marks: Record<string, string>; // values that are not the user's own, and why
-  quotes: Record<string, string>; // the words AI read a value from
+  notes: Record<string, string>; // where a value comes from, in a sentence
+  // Tokens a month from a file that does not count requests, see divide().
+  monthly: { input?: number; output?: number };
 };
 
 export const EXAMPLE = "example";
@@ -63,8 +65,9 @@ export function clean(raw: unknown, catalogue: Catalogue): Draft {
       from.requirement,
       catalogue.sample.requirement,
     ),
-    marks: { ...(from.marks as Record<string, string> | undefined) },
-    quotes: { ...(from.quotes as Record<string, string> | undefined) },
+    marks: { ...(from.marks as Draft["marks"] | undefined) },
+    notes: { ...(from.notes as Draft["notes"] | undefined) },
+    monthly: { ...(from.monthly as Draft["monthly"] | undefined) },
   } as Draft;
   for (const field of NUMBERS) {
     const value = from[field];
@@ -89,8 +92,24 @@ function oneOf(allowed: string[], value: unknown, otherwise: string): string {
 }
 
 /** The workload without our notes about where its values came from. */
-export function toLine({ marks: _, quotes: __, ...line }: Draft): Line {
+export function toLine(draft: Draft): Line {
+  const { marks: _, notes: __, monthly: ___, ...line } = draft;
   return line;
+}
+
+/** Tokens per request. A small average keeps one decimal: 1.4 is far from 1. */
+export function average(tokens: number, requests: number): number {
+  const each = tokens / requests;
+  return each < 100 ? Math.round(each * 10) / 10 : Math.round(each);
+}
+
+/** Splits the tokens of a month over the requests, once the user has typed those. */
+export function divide(draft: Draft): void {
+  for (const field of ["input", "output"] as const) {
+    const tokens = draft.monthly[field];
+    if (tokens !== undefined)
+      draft[field] = draft.requests ? average(tokens, draft.requests) : null;
+  }
 }
 
 export interface Totals {

@@ -23,6 +23,7 @@ TokenPilot is a free tool by Meterline, a fictional company that sells committed
 
 - Prices up to eight workloads on 52 models from OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq.
 - Turns a plain-English description into a draft of the form, and marks every guess for you to check.
+- Fills in the form from the usage CSV of your OpenAI or Claude console, without uploading it. So far this is tested with sample files only, not with a real export.
 - Finds savings from batch prices, prompt caching, a cheaper model and routing, without counting a dollar twice.
 - Says so when there is little to save, and offers to write when prices drop.
 - Gives every report its own link and link preview, without your email or company.

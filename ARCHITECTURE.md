@@ -12,6 +12,8 @@ flowchart TD
     luna -->|"JSON"| check["Schema and quote checks"]
     check -->|draft with guesses marked| form
     parse -.->|AI off, over budget or failed| form
+    visitor -->|opens a usage CSV| csv["Usage import<br>read in the browser, never uploaded"]
+    csv -->|draft with guesses marked| form
     form -->|confirmed by the visitor| engine["POST /reports<br>validation, then the cost engine"]
     engine --> db[("Postgres<br>reports, leads, counters")]
     db --> page["/r/id<br>public report"]
@@ -37,7 +39,7 @@ flowchart TD
 
 ## From a sentence to a report
 
-1. A visitor describes what they run, or skips this and fills in the form.
+1. A visitor describes what they run, or skips this and opens a usage file or fills in the form.
 2. `POST /parse` checks the text length and the visitor's hourly limit. It then sets aside the most this call can cost from the day's $5.
 3. GPT-6 Luna copies the facts into a strict JSON schema, each with the words it came from.
 4. Code checks the schema, looks up every quote in the text, converts volumes to a month and marks the rest as guesses. `PROMPTS.md` has the details.
@@ -47,6 +49,22 @@ flowchart TD
 8. `/r/{id}` is finished HTML and `/image/{id}` is its link preview. Neither holds personal data, so a CDN may keep both.
 9. A visitor can leave an email address. It goes into a separate table, and Resend sends the link.
 10. Once a day the server prices watched reports again, and writes to people whose stack became at least 5% cheaper.
+
+## From a usage file to a draft
+
+A visitor can also choose the usage CSV from their OpenAI or Claude console. `web/src/usage.ts` reads it in the browser, so the file never reaches our server. It adds up the rows and drafts one workload per model, which the visitor checks like an AI draft.
+
+**We have not tried a real export yet.** Neither provider documents the columns. The names in the code come from the sample files of [one independent tool](https://tools.finitizer.com/ai-usage-analyzer), and [two](https://nanobook.cc/ai-api-cost-calculator/) [others](https://github.com/framp/claude-cost-analyzer) use nearly the same ones. A file without a model or token column we know gets a message, not a draft.
+
+| What the file does not say | What we do |
+|---|---|
+| The task and the quality bar | Guess, mark the guess, and show no costs until the visitor confirms |
+| How many requests, in a Claude file | Ask the visitor, then divide the file's tokens by the answer |
+| What a whole month looks like | Take 28 to 31 days as a month, and scale anything else |
+| How much of the prompt repeats | Use the share that came from the cache. It is a lower limit, because a repeated prompt can miss the cache |
+| Prices | Use ours, and name the models we have none for with their share of the tokens |
+
+Batch jobs become a workload of their own, because they already cost half. So do OpenAI's Flex requests, which cost the same as batch. Faster tiers cost more, but we price them as standard, so today's cost comes out too low for that traffic.
 
 ## How the cost engine works
 
@@ -87,7 +105,7 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 
 ## Why this stack
 
-- **TypeScript without a framework in the browser.** There are two pages: a form and a document. The report is complete HTML before any script runs, so link previews, printers and people without JavaScript get the same numbers. The whole home page is about 13 KB compressed. The price is that dialogs, lists and drafts are written by hand.
+- **TypeScript without a framework in the browser.** There are two pages: a form and a document. The report is complete HTML before any script runs, so link previews, printers and people without JavaScript get the same numbers. The whole home page is about 16 KB compressed. The price is that dialogs, lists and drafts are written by hand.
 - **Python on the server.** The first version of the engine and API was already Python, and Pydantic checks the form, the AI's answer and lead details in one style. The price is two toolchains, and a few formatting rules that exist in both languages.
 - **Postgres online, SQLite on a laptop.** Every query is one statement that both understand, and CI runs the tests on both. Reports, leads and limits survive restarts and are shared between servers, while a new contributor needs no database.
 - **Vercel, with a Dockerfile as the way out.** The app keeps nothing in memory that matters, so it runs as a function or as a container.
