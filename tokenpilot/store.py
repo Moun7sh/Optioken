@@ -23,6 +23,7 @@ create table if not exists reports (
     id text primary key,
     request_key text not null unique,
     parent text references reports (id),
+    from_alert integer not null,
     data text not null,
     created_at bigint not null
 );
@@ -109,18 +110,25 @@ def _now() -> int:
     return int(time.time())
 
 
-def save_report(data: str, request: str, parent: str = "") -> str:
-    """Save a report and return its id. Sending the same request twice saves it once."""
+def save_report(
+    data: str, request: str, parent: str = "", from_alert: bool = False
+) -> str:
+    """Save a report and return its id. Sending the same request twice saves it once.
+
+    METRICS.md counts reports. Those that our price alerts made are marked, because no
+    visitor asked for them.
+    """
     rows = database().run(
         """
-        insert into reports (id, request_key, parent, data, created_at)
-        values (?, ?, (select id from reports where id = ?), ?, ?)
+        insert into reports (id, request_key, parent, from_alert, data, created_at)
+        values (?, ?, (select id from reports where id = ?), ?, ?, ?)
         on conflict (request_key) do update set request_key = excluded.request_key
         returning id
         """,
         secrets.token_urlsafe(16),
         hashlib.sha256((request + data).encode()).hexdigest(),
         parent,
+        int(from_alert),
         data,
         _now(),
     )
