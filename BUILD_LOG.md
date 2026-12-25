@@ -7,7 +7,7 @@
 **Stuck on:** There is no OpenAI or Resend key yet, so the AI helper and email have only been tested against stand-ins. Docker is not installed here, so CI will be the first to build the image.
 **Tomorrow:** Push and deploy, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site, and hold the first customer conversation.
 
-<!-- Add one entry on each of the next five days, on the day itself, in exactly this format. For a day off, write 0 hours and one line why. -->
+<!-- Add an entry every day, on the day itself, in exactly this format, until all six days of the assignment are here. If you had the brief before 25 December, add those days too and renumber. For a day off, write 0 hours and one line why. -->
 
 ## Assumptions
 
