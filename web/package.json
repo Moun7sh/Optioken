@@ -1,0 +1,17 @@
+{
+  "name": "tokenpilot-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/home.ts src/report.ts src/app.css --bundle --minify --target=es2022 --outdir=../static && esbuild src/theme.ts --bundle --minify --target=es2022 --outdir=../templates",
+    "lint": "biome ci",
+    "types": "tsc",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,1 @@
+"use strict";(()=>{function e(r){try{return JSON.parse(localStorage.getItem(r)??"null")}catch{return null}}var n=document.documentElement,s=matchMedia("(prefers-color-scheme: dark)").matches;n.classList.toggle("dark",(e("dark")??s)===!0);var t=e("mine"),o=location.pathname.split("/").pop();n.classList.toggle("mine",Array.isArray(t)&&t.includes(o));})();

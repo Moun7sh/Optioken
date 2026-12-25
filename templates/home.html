@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% macro field(name, label, hint="", most=None) %}
+<div class="field">
+  <label>{{ label }} <span class="mark">example</span></label>
+  {% if caller %}
+  <select name="{{ name }}" required>{{ caller() }}</select>
+  {% else %}
+  <input name="{{ name }}" type="number" inputmode="decimal" min="0" max="{{ most }}" step="any" value="{{ catalogue.sample[name]|int }}" required>
+  {% endif %}
+  <small>{{ hint }}</small>
+</div>
+{% endmacro %}
+
+{% macro choices(values, chosen) %}
+{% for value in values %}
+<option{{ " selected" if value == chosen }}>{{ value }}</option>
+{% endfor %}
+{% endmacro %}
+
+{% macro workload() %}
+<section class="card workload" role="group" aria-label="Workload 1">
+  <div class="row">
+    <h3>Workload 1</h3>
+    <p class="cost"></p>
+    <button type="button" class="link remove" hidden>Remove</button>
+  </div>
+  <div class="fields">
+    {% call field("model", "Model you use today") %}
+    <option value="">Choose a model</option>
+    {% for provider in providers %}
+    <optgroup label="{{ provider }}">
+      {% for model in models if model.provider == provider %}
+      <option value="{{ model.id }}"{{ " selected" if model.id == catalogue.sample.model }}>{{ model.name }}{{ " (%s)"|format(model.status) if model.status != "current" }}</option>
+      {% endfor %}
+    </optgroup>
+    {% endfor %}
+    {% endcall %}
+    {% call field("task", "Kind of task") %}{{ choices(catalogue.tasks, catalogue.sample.task) }}{% endcall %}
+    {% call field("requirement", "Quality you need") %}{{ choices(catalogue.requirements, catalogue.sample.requirement) }}{% endcall %}
+    {{ field("requests", "Requests a month", "Count every model call. A chat with five replies is five.", 1000000000) }}
+    {{ field("input", "Prompt tokens", "Per request. 750 words is about 1,000 tokens.", 2000000) }}
+    {{ field("output", "Answer tokens", "Per request, thinking included.", 2000000) }}
+    {{ field("repeated", "Repeated prompt text (%)", "The same start every time, such as a system prompt.", 100) }}
+    {{ field("delay", "Can wait a day (%)", "Requests that could run overnight.", 100) }}
+  </div>
+  <div class="ticks">
+    <label><input type="checkbox" name="routing_ok"> Easy requests may go to a smaller model</label>
+    <label><input type="checkbox" name="caching_on"> We already cache prompts</label>
+    <label><input type="checkbox" name="batch_on"> We already use batch prices</label>
+  </div>
+</section>
+{% endmacro %}
+
+{% block scripts %}
+<script src="/static/home.js" defer></script>
+{% endblock %}
+
+{% block main %}
+<header class="hero">
+  <div>
+    <h1>What could your AI stack save?</h1>
+    <p>Price your workloads on {{ models|length }} models from six providers. See which cheaper setup still meets your quality bar, and why.</p>
+  </div>
+  <svg viewBox="0 0 410 210" aria-hidden="true"><path class="trail" d="M0 195C180 180 140 87 104 124S128 210 218 134"/><path class="plane" d="M149 89L395 14 306 160 231 122 201 173 201 107Z"/><path class="fold" d="M201 107L395 14 231 122 201 173Z"/><path class="shade" d="M201 173L231 122 260 137Z"/></svg>
+</header>
+
+<section class="card soft" aria-labelledby="describe">
+  <div class="row">
+    <h2 id="describe">Describe what you run</h2>
+    <button type="button" class="link" id="example">Use an example</button>
+  </div>
+  <textarea id="words" rows="3" maxlength="1800" aria-labelledby="describe" aria-describedby="words-hint" placeholder="We answer 40,000 support chats a month with Claude Sonnet…"></textarea>
+  <div class="row">
+    <p id="words-hint">Optional. AI turns this into a form for you to check. The text goes to OpenAI, so leave out secrets and customer data.</p>
+    <button type="button" id="read">Fill in the form</button>
+  </div>
+  <p class="problem" id="read-problem" role="alert" hidden></p>
+</section>
+
+<div class="row heading">
+  <div>
+    <h2>Your workloads</h2>
+    <p id="sample-note">Values marked “example” are ours. Replace them with yours.</p>
+  </div>
+  <div class="row">
+    <button type="button" class="outline" id="browse">Browse models</button>
+    <button type="button" class="outline" id="open-saved">Scenarios</button>
+  </div>
+</div>
+
+<section class="strip" aria-label="Your workloads at list price">
+  <div><small>List price a month</small><b id="spend">–</b></div>
+  <div><small>Requests</small><b id="requests">–</b></div>
+  <div><small>Tokens</small><b id="tokens">–</b></div>
+  <div>
+    <small id="split-text">Prompt and answer costs</small>
+    <svg id="split" width="100%" height="10" aria-hidden="true"><rect class="prompt" height="10" rx="4"/><rect class="answer" height="10" rx="4"/></svg>
+  </div>
+</section>
+
+<noscript><p class="card">The calculator needs JavaScript. The <a href="/r/example">example report</a> works without it.</p></noscript>
+
+<form id="form">
+  <div class="card review" id="review" hidden>
+    <div>
+      <h3>Check what AI filled in</h3>
+      <p>Fields marked “our guess” are not in your text. We show no costs until you confirm.</p>
+    </div>
+    <button type="button" id="confirm">These values are right</button>
+  </div>
+  <div id="workloads">{{ workload() }}</div>
+  <div class="row">
+    <button type="button" class="link" id="add">Add a workload</button>
+  </div>
+  <details class="card" id="limits">
+    <summary>Limit which providers we may suggest</summary>
+    <div class="ticks">
+      {% for provider in providers %}
+      <label><input type="checkbox" name="provider" value="{{ provider }}" checked> {{ provider }}</label>
+      {% endfor %}
+    </div>
+  </details>
+  <p class="problem" id="form-problem" role="alert" hidden></p>
+  <div class="row submit">
+    <p>This makes a report with its own link. Anyone who has the link can see your models, volumes and savings.</p>
+    <button id="calculate">Calculate savings</button>
+  </div>
+</form>
+
+<section id="how">
+  <h2>How it works</h2>
+  <ol class="how">
+    <li><h3>Price what you run today</h3><p>Your volumes at published list prices, with the caching each provider applies by default.</p></li>
+    <li><h3>Take the easy savings first</h3><p>Batch prices for work that can wait, then prompt caching for text that repeats. The model and its answers stay the same.</p></li>
+    <li><h3>Then try a cheaper model</h3><p>It must meet your quality bar for that kind of task on published benchmarks.</p></li>
+    <li><h3>Then route easy requests</h3><p>Only if you allow it. The easiest 30% go to a small model, a share taken from the <a href="https://arxiv.org/abs/2406.18665">RouteLLM study</a>.</p></li>
+  </ol>
+  <p>We price the whole stack again after each step. A saving is the difference between two prices, so no dollar is counted twice.</p>
+
+  <h2>Questions</h2>
+  <details><summary>How accurate is this?</summary><p>List prices come from each provider’s own pricing page, checked on {{ checked|long_date }}, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.</p></details>
+  <details><summary>Is my data stored?</summary><p>Your draft stays in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role are kept apart from the report and never shown on it. Every email we send has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.</p></details>
+  <details><summary>Will a cheaper model be good enough?</summary><p>We only suggest models that meet your bar on published tests for that kind of task, and we warn you when one is a clear step down. A benchmark cannot see your prompts, so try a switch on your own examples first.</p></details>
+  <details><summary>Do I need the AI part, or an account?</summary><p>Neither. AI only fills in the form for you, and the form works just as well by hand.</p></details>
+  <details><summary>Why is it free?</summary><p>Meterline sells committed LLM capacity. If your bill is large enough for that to help, the report says so. If it is not, the report says that too.</p></details>
+</section>
+
+<template id="workload">{{ workload() }}</template>
+<script type="application/json" id="catalogue">{{ catalogue|tojson }}</script>
+
+<dialog id="models" aria-labelledby="models-title">
+  <div class="row"><h2 id="models-title">Models</h2><button type="button" class="link" data-close>Close</button></div>
+  <p>Dollars per million tokens, prompt and answer.</p>
+  <div class="fields">
+    <div class="field"><label for="search">Search</label><input id="search" type="search" placeholder="Name"></div>
+    <div class="field"><label for="by-provider">Provider</label><select id="by-provider"><option value="">All</option>{% for provider in providers %}<option>{{ provider }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="sort">Sort by</label><select id="sort"><option value="input">Prompt price</option><option value="output">Answer price</option><option value="name">Name</option></select></div>
+  </div>
+  <div class="field" id="target-field"><label for="target">Use it for</label><select id="target"></select></div>
+  <p id="count" role="status"></p>
+  <ul id="results" class="list"></ul>
+</dialog>
+
+<dialog id="saved" aria-labelledby="saved-title">
+  <div class="row"><h2 id="saved-title">Scenarios</h2><button type="button" class="link" data-close>Close</button></div>
+  <p>Save your workloads under a name to compare them with a later version. They stay in this browser, and costs are list prices.</p>
+  <form id="save-form">
+    <div class="field"><label for="scenario-name">Name</label><input id="scenario-name" required maxlength="55" pattern=".*\S.*" placeholder="Support team, December"></div>
+    <button>Save</button>
+  </form>
+  <p id="cannot-save">Finish the form before you save it.</p>
+  <ul id="scenarios" class="list"></ul>
+</dialog>
+
+{% include "confirm.html" %}
+{% endblock %}

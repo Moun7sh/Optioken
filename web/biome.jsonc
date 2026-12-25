@@ -1,0 +1,13 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": ["src/**", "test/**", "*.json", "!package-lock.json"]
+  },
+  "formatter": { "indentStyle": "space" },
+  "linter": {
+    "rules": {
+      // Compares every pair of selectors, even ones that never match the same element.
+      "style": { "noDescendingSpecificity": "off" }
+    }
+  }
+}

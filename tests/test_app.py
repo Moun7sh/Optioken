@@ -1,0 +1,302 @@
+"""The web server: pages, link previews, privacy, bad input and failures."""
+
+import io
+import json
+import re
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+import app as web
+from tests.conftest import FakeApi
+from tests.samples import SAMPLE
+from tokenpilot.catalogue import MODELS, PROVIDERS
+from tokenpilot.limits import PER_VISITOR
+from tokenpilot.store import database
+
+BROWSER = {"Accept": "text/html,application/xhtml+xml"}
+GOOD = "Good enough"
+
+
+def make(client: TestClient, *lines: dict[str, Any], **more: Any) -> str:
+    body = {"lines": [SAMPLE | line for line in lines]} | more
+    answer = client.post("/reports", json=body)
+    assert answer.status_code == 200, answer.text
+    return str(answer.json()["url"])
+
+
+def meta(page: str) -> dict[str, str]:
+    """The link-preview tags of a page."""
+    tags = re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)">', page)
+    return dict(tags)
+
+
+def test_the_calculator_offers_every_model(client: TestClient):
+    page = client.get("/").text
+    for provider in PROVIDERS:
+        assert f'label="{provider}"' in page
+    for model in MODELS.values():
+        assert f'value="{model.id}"' in page
+
+
+def test_a_report_shows_models_volumes_and_savings(client: TestClient):
+    # 40,000 x (1,000 x $2.50 + 500 x $10) / 1,000,000 is $300, and Luna costs $14.
+    page = client.get(
+        make(client, {"model": "gpt-4o", "requests": 40_000, "requirement": GOOD})
+    ).text
+    assert "GPT-4o" in page
+    assert "GPT-6 Luna" in page
+    assert "40,000 requests a month" in page
+    assert "$300" in page
+    assert "$286" in page  # saved each month
+    assert "$3,432" in page  # saved each year
+
+
+def test_a_public_report_never_shows_who_made_it(
+    client: TestClient, mail: list[dict[str, Any]]
+):
+    lead = {
+        "email": "ada@example.com",
+        "company": "Analytical Engines",
+        "role": "Chief Countess",
+        "band": "Over $50,000",
+        "call": True,
+        "alerts": True,
+    }
+    url = make(client, {"requests": 40_000})
+    before = client.get(url).text, client.get(url.replace("/r/", "/image/")).content
+    client.post(url.replace("/r/", "/lead/"), json=lead)
+    after = client.get(url).text, client.get(url.replace("/r/", "/image/")).content
+    assert before == after
+    for private in ("ada@example.com", "Analytical", "Countess"):
+        assert private not in after[0]
+
+
+def test_link_previews_carry_the_savings(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("ORIGIN", "https://tokenpilot.test/")
+    url = make(client, {"model": "gpt-4o", "requests": 40_000, "requirement": GOOD})
+    tags = meta(client.get(url).text)
+    assert tags["og:title"] == "This stack could cost $286 less a month"
+    assert tags["twitter:title"] == tags["og:title"]
+    assert "$300 to $14.00" in tags["og:description"]
+    assert tags["og:url"] == f"https://tokenpilot.test{url}"
+    assert tags["twitter:card"] == "summary_large_image"
+    image = tags["og:image"]
+    assert image == tags["twitter:image"]
+    assert image == f"https://tokenpilot.test{url.replace('/r/', '/image/')}"
+    assert tags["robots"] == "noindex"  # shared by link, not found by search
+
+    card = client.get(image.removeprefix("https://tokenpilot.test"))
+    assert card.headers["content-type"] == "image/png"
+    size = (int(tags["og:image:width"]), int(tags["og:image:height"]))
+    assert Image.open(io.BytesIO(card.content)).size == size == (1200, 630)
+
+
+def test_link_checkers_may_ask_without_a_body(client: TestClient, report_id: str):
+    for path in ("/", "/image", f"/r/{report_id}", f"/image/{report_id}"):
+        answer = client.head(path)
+        assert (answer.status_code, answer.content) == (200, b"")
+
+
+def test_the_example_needs_no_database(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://127.0.0.1:1/none")
+    page = client.get("/r/example").text
+    assert "Example report" in page
+    assert 'id="lead"' not in page
+    assert client.get("/image/example").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("line", "offer", "never"),
+    [
+        ({"requests": 200_000}, "Talk to Meterline", "already efficient"),
+        ({"requests": 40_000}, "Send this report", "Talk to Meterline"),
+        ({"requests": 1000}, "Tell me when prices drop", "Talk to Meterline"),
+        (
+            {"model": "gpt-6-luna", "requirement": GOOD, "requests": 10**6},
+            "already efficient",
+            "Talk to Meterline",
+        ),
+    ],
+)
+def test_the_offer_fits_the_savings(
+    line: dict[str, Any], offer: str, never: str, client: TestClient
+):
+    """Over $1,000 a month we offer Meterline. Under $50 we say so and offer alerts."""
+    page = client.get(make(client, line)).text
+    assert offer in page
+    assert never not in page
+
+
+def test_the_same_form_sent_twice_makes_one_report(client: TestClient):
+    first = make(client, {}, draft="a1")
+    assert make(client, {}, draft="a1") == first
+    assert make(client, {}, draft="a2") != first
+
+
+def test_a_report_knows_which_report_led_to_it(client: TestClient):
+    first = make(client, {})
+    second = make(client, {}, draft="b", parent=first.removeprefix("/r/"))
+    rows = database().run("select id from reports where parent is not null")
+    assert [f"/r/{row[0]}" for row in rows] == [second]
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"model": "gpt-9"}, "Workload 2: Choose a model from the list."),
+        (
+            {"requests": -1},
+            "Workload 2: requests should be greater than or equal to 0",
+        ),
+        ({"requests": "many"}, "Workload 2: requests should be a valid number"),
+        (
+            {"delay": 101},
+            "Workload 2: delay should be less than or equal to 100",
+        ),
+        (
+            {"output": 200_000},
+            "Workload 2: Claude Opus 5.6 writes at most 128,000 tokens per answer.",
+        ),
+        ({"task": "Poetry"}, "Workload 2: task should be"),
+        ({"price": 0}, "Workload 2: Extra inputs are not permitted"),
+    ],
+)
+def test_bad_input_gets_a_helpful_sentence(
+    change: dict[str, Any], message: str, client: TestClient
+):
+    body = {"lines": [SAMPLE, SAMPLE | change]}
+    answer = client.post("/reports", json=body)
+    assert answer.status_code == 422
+    assert answer.json()["detail"].startswith(message)
+    assert database().run("select * from reports") == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "{",
+        "[]",
+        '{"lines": []}',
+        json.dumps({"lines": [SAMPLE] * 9}),
+        json.dumps({"lines": [SAMPLE | {"requests": float("nan")}]}),
+        json.dumps({"lines": [SAMPLE | {"input": float("inf")}]}),
+        json.dumps({"lines": [SAMPLE], "providers": ["Acme"]}),
+    ],
+)
+def test_broken_requests_are_refused(body: str, client: TestClient):
+    headers = {"Content-Type": "application/json"}
+    answer = client.post("/reports", content=body, headers=headers)
+    assert answer.status_code == 422
+    assert answer.json()["detail"]
+
+
+def test_another_website_cannot_submit_our_forms(client: TestClient):
+    """Browsers let any site send plain text across, but not JSON."""
+    headers = {"Content-Type": "text/plain"}
+    body = json.dumps({"lines": [SAMPLE]})
+    answer = client.post("/reports", content=body, headers=headers)
+    assert answer.status_code == 422
+    assert database().run("select * from reports") == []
+
+
+def test_long_requests_are_cut_off(client: TestClient):
+    def pieces() -> Iterator[bytes]:
+        """Sent bit by bit, so the server is not told the length beforehand."""
+        yield from [b" " * 1000] * 20
+
+    headers = {"Content-Type": "application/json"}
+    for body in (b" " * 20_000, pieces()):
+        answer = client.post("/parse", content=body, headers=headers)
+        assert answer.status_code == 413
+
+
+def test_too_many_reports_from_one_address_are_refused(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setitem(PER_VISITOR, "report", 2)
+    make(client, {}, draft="1")
+    make(client, {}, draft="2")
+    answer = client.post("/reports", json={"lines": [SAMPLE]})
+    assert answer.status_code == 429
+    assert "Try again in" in answer.json()["detail"]
+    assert int(answer.headers["Retry-After"]) > 0
+
+
+def test_the_calculator_works_while_ai_is_off(client: TestClient, api: FakeApi):
+    answer = client.post("/parse", json={"text": "40k chats a month on GPT-4o"})
+    assert answer.status_code == 503
+    assert "fill in the form" in answer.json()["detail"]
+    assert client.get("/health").json() == {
+        "status": "ok",
+        "ai": False,
+        "email": False,
+    }
+    make(client, {})
+
+
+def test_descriptions_have_a_maximum_length(client: TestClient, api: FakeApi):
+    assert client.post("/parse", json={"text": "x" * 1801}).status_code == 422
+    assert client.post("/parse", json={"text": "x"}).status_code == 422
+    assert api.prompts == []
+
+
+def test_people_get_a_page_and_scripts_get_json(client: TestClient):
+    for path in ("/nothing", "/r/unknown", "/image/unknown"):
+        page = client.get(path, headers=BROWSER)
+        assert page.status_code == 404
+        assert "We cannot find that page" in page.text
+        assert client.get(path).json()["detail"]
+
+
+def test_a_database_failure_is_explained(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://127.0.0.1:1/none")
+    answer = client.post("/reports", json={"lines": [SAMPLE]})
+    assert answer.status_code == 503
+    assert "try again" in answer.json()["detail"]
+    page = client.get("/r/abc", headers=BROWSER)
+    assert page.status_code == 503
+    assert "Our database is not answering" in page.text
+    assert client.get("/health").status_code == 503
+    assert client.get("/").status_code == 200
+
+
+def test_an_unexpected_error_does_not_show_its_details(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    def broken(*_: Any) -> None:
+        raise RuntimeError("secret detail")
+
+    monkeypatch.setattr(web, "build_report", broken)
+    answer = client.post("/reports", json={"lines": [SAMPLE]})
+    assert answer.status_code == 500
+    assert "secret" not in answer.text
+    assert "Content-Security-Policy" in answer.headers
+
+
+def test_every_answer_has_security_headers(client: TestClient, report_id: str):
+    for path in ("/", f"/r/{report_id}", "/nothing", "/health", "/static/app.css"):
+        headers = client.get(path, headers=BROWSER).headers
+        assert headers["X-Content-Type-Options"] == "nosniff"
+        policy = headers["Content-Security-Policy"]
+        assert "default-src 'none'" in policy
+        assert "unsafe" not in policy
+
+
+def test_pages_need_nothing_the_policy_forbids(client: TestClient, report_id: str):
+    """Only the hashed theme script may be inline, and no style may be."""
+    for path in ("/", f"/r/{report_id}", "/r/example"):
+        page = client.get(path).text
+        inline = re.findall(r"<script>", page)
+        assert len(inline) == 1
+        assert not re.search(r"\sstyle=|\son\w+=|<style", page)
+        assert not re.search(r'(?:src|href)="(?:https?:)?//[^"]+\.(?:js|css)', page)
