@@ -1,5 +1,6 @@
-from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import NamedTuple
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Rate(NamedTuple):

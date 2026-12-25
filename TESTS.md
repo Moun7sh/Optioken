@@ -17,3 +17,6 @@ Run python -m pytest -q. All cases live in test_app.py. Invalid input runs five 
     reserve('day', 1)
 - test_share — assert client.get(path.replace('/r/', '/image/')).content.startswith(b'\x89PNG')
 - test_routing — assert r['bars']['Routing'] > 0
+- test_draft_provenance — assert data.lines[0].inferred == ['input']
+- test_missing_provenance — with pytest.raises(ValueError):
+    Intake.model_validate({'lines': [sample]})

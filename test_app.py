@@ -1,7 +1,8 @@
-from fastapi.testclient import TestClient
 import pytest
-from app import app, reserve, HTTPException
-from engine import Line, Work, report, quality
+from fastapi.testclient import TestClient
+
+from app import HTTPException, app, reserve
+from engine import Line, Work, quality, report
 
 client = TestClient(app)
 sample = dict(
@@ -91,3 +92,17 @@ def test_share(tmp_path, monkeypatch):
 def test_routing():
     r = run(model="GPT OSS 120B", task="Chat", output=4000, requirement=quality[1])
     assert r["bars"]["Routing"] > 0
+
+
+def test_draft_provenance():
+    from app import Intake
+
+    data = Intake.model_validate({"lines": [sample | {"inferred": ["input"]}]})
+    assert data.lines[0].inferred == ["input"]
+
+
+def test_missing_provenance():
+    from app import Intake
+
+    with pytest.raises(ValueError):
+        Intake.model_validate({"lines": [sample]})
