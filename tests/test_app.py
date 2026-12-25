@@ -4,6 +4,7 @@ import io
 import json
 import re
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -288,6 +289,13 @@ def test_an_unexpected_error_does_not_show_its_details(
     assert answer.status_code == 500
     assert "secret" not in answer.text
     assert "Content-Security-Policy" in answer.headers
+
+
+def test_vercel_is_told_how_to_run_the_app():
+    # With no framework named, Vercel can publish the repository as plain files
+    # instead of running it, and still report success.
+    config = json.loads(Path("vercel.json").read_text("utf-8"))
+    assert config["framework"] == "fastapi"
 
 
 def test_every_answer_has_security_headers(client: TestClient, report_id: str):
