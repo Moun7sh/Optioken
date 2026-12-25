@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% set save = report.save|money %}
+{% set talk = report.save > 1000 %}
+
+{% macro saving(amount) %}{{ "−" ~ amount|money if amount else "$0" }}{% endmacro %}
+
+{% block scripts %}
+<script src="/static/report.js" defer></script>
+{% endblock %}
+
+{% block main %}
+<header class="result">
+  <p class="eyebrow">{{ "Example report" if example else "LLM cost report" }}</p>
+  <h1>{{ title|replace(save, "<em>%s</em>"|safe|format(save)) if verdict == "save" else title }}</h1>
+  <p>{{ "Here is how, workload by workload. Prices were checked on %s."|format(report.checked|long_date) if verdict == "save" else description }}</p>
+  <div class="row actions">
+    <button type="button" id="copy">Copy link</button>
+    <a class="button outline" target="_blank" rel="noopener" href="https://x.com/intent/post?text={{ (title ~ ". What would yours save?")|urlencode }}&amp;url={{ (origin ~ path)|urlencode }}">Post on X</a>
+    <a class="button outline" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ (origin ~ path)|urlencode }}">Share on LinkedIn</a>
+    <button type="button" class="link" id="export">Download CSV</button>
+    <button type="button" class="link" id="print">Print</button>
+  </div>
+</header>
+
+<dl class="strip">
+  <div><dt>Today</dt><dd>{{ report.start|money }} <small>a month</small></dd></div>
+  <div><dt>Optimised</dt><dd>{{ report.cost|money }} <small>a month</small></dd></div>
+  <div><dt>Saved each month</dt><dd>{{ save }} <small>{{ report.percent|round|int }}% less</small></dd></div>
+  <div><dt>Saved each year</dt><dd>{{ (report.save * 12)|money }}</dd></div>
+</dl>
+
+<aside class="card soft invite visitor">
+  <div>
+    <h2>What would yours save?</h2>
+    <p>It takes about a minute and needs no account.</p>
+  </div>
+  <div class="row">
+    <a class="button" href="/{{ "" if example else "?from=" ~ id }}">Check my stack</a>
+    <button type="button" class="outline reuse">Start from this one</button>
+  </div>
+</aside>
+
+{% if bars %}
+<section class="card">
+  <h2>Where the savings come from</h2>
+  <p>We price the stack again after each change, easiest first. Each row takes something off what is left, so no dollar is counted twice.</p>
+  <table class="bridge">
+    <thead><tr><th>Step</th><th>Share of today’s bill</th><th>A month</th></tr></thead>
+    <tbody>
+    {% for bar in bars %}
+      {% if bar.kind == "extra" and loop.previtem.kind != "extra" %}
+    </tbody>
+    <tbody class="on-top">
+      <tr class="divider"><th colspan="3" scope="rowgroup">On top of this, not counted above</th></tr>
+      {% endif %}
+      <tr class="{{ bar.kind }}">
+        <th scope="row">{{ bar.label }}</th>
+        <td><svg width="100%" height="20" role="img" aria-label="{{ bar.width|round|int }}%"><rect x="{{ bar.left|round(2) }}%" width="{{ bar.width|round(2) }}%" height="20" rx="4"/></svg></td>
+        <td>{{ bar.amount|money if bar.kind == "total" else saving(-bar.amount) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">The Meterline row assumes a flat 20% off list price for committed capacity, applied to the optimised bill.</p>
+</section>
+{% endif %}
+
+{% if talk %}
+<section class="meterline">
+  <div>
+    <h2>Meterline could take another {{ report.commitment|money }} a month off</h2>
+    <p>You still pay {{ report.cost|money }} a month after every change here. Meterline sells committed capacity for that part. We assume its flat 20% off list price.</p>
+  </div>
+  {% if not example %}
+  <a class="button" href="#contact">Talk to Meterline</a>
+  {% endif %}
+</section>
+{% endif %}
+
+<aside class="card owner share">
+  <div>
+    <h2>Share this report</h2>
+    <p>People see this preview when you post the link. Your email and company are never on it.</p>
+    <div class="row">
+      <button type="button" class="copy">Copy link</button>
+      <button type="button" class="outline reuse">Change the inputs</button>
+    </div>
+  </div>
+  <img src="{{ image }}" width="1200" height="630" alt="Link preview: {{ title }}" loading="lazy">
+</aside>
+
+{% for row in report.rows %}
+{% set work = row.work %}
+{% set todo = row.steps|selectattr("saving")|list %}
+<section class="card workload-result">
+  <div class="row">
+    <div>
+      <p class="eyebrow">{{ work.task }} · {{ work.requests|count }} requests a month</p>
+      <h2>{% if row.name != row.new_name %}{{ row.name }} <span class="to">to</span> {{ row.new_name }}{% else %}Keep {{ row.name }}{% endif %}</h2>
+    </div>
+    <p class="price">{% if row.save %}<s><span class="hide">Was </span>{{ row.start|money }}</s> {% endif %}<b>{{ row.cost|money }}</b> a month</p>
+  </div>
+  <p>{{ row.reason }}</p>
+  {% for warning in row.warnings %}
+  <p class="warning"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Warning"><path fill="currentColor" d="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z"/></svg> {{ warning }}</p>
+  {% endfor %}
+  {% if todo %}
+  <h3>What to do</h3>
+  <ol class="steps">
+    {% for step in todo %}
+    <li><div><b>{{ step.title }}</b><p>{{ step.detail }}</p></div><span>{{ saving(step.saving) }}</span></li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if row.options %}
+  <h3>Cheapest models that meet your bar</h3>
+  {% if row.helper %}
+  <p>Costs are before routing.</p>
+  {% endif %}
+  <table class="options">
+    <thead><tr><th>Model</th><th>Price, prompt / answer</th><th>Quality</th><th>Cost here</th><th>Trade-off</th></tr></thead>
+    <tbody>
+    {% for option in row.options %}
+      <tr>
+        <th scope="row">{{ option.name }}<small>{{ option.provider }}</small></th>
+        <td data-label="Price"><a href="{{ option.url }}">{{ option.input|price }} / {{ option.output|price }}</a><small>per 1M tokens</small></td>
+        <td data-label="Quality">{{ option.tier }}{% if not option.measured %}<small>our judgement</small>{% endif %}</td>
+        <td data-label="Cost here">{{ option.cost|money }}<small>a month</small></td>
+        <td data-label="Trade-off">{{ option.trade_off }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <details>
+    <summary>Inputs and assumptions</summary>
+    <p>{{ work.input|count }} prompt tokens and {{ work.output|count }} answer tokens per request. {{ work.repeated|count }}% of each prompt repeats, and {{ work.delay|count }}% of requests can wait a day. Quality needed: {{ work.requirement|lower }}.</p>
+    <ul>
+      {% for step in row.steps if not step.saving %}
+      <li>{{ step.lever }}: {{ step.detail }}</li>
+      {% endfor %}
+      {% for assumption in row.assumptions %}
+      <li>{{ assumption }}</li>
+      {% endfor %}
+    </ul>
+  </details>
+</section>
+{% endfor %}
+
+{% if not example %}
+<section class="card soft" id="contact">
+  {% if talk %}
+  <h2>Talk to Meterline</h2>
+  <p>Leave your details and Meterline gets this report with your request. We email you a copy too.</p>
+  {% elif verdict == "save" %}
+  <h2>Send this report to your inbox</h2>
+  <p>You get one email with the link.</p>
+  {% else %}
+  <h2>Tell me when prices drop for my stack</h2>
+  <p>We check once a day. You only hear from us if this stack could cost at least 5% less than it does now.</p>
+  {% endif %}
+  <form id="lead" data-call="{{ talk|tojson }}" data-alerts="{{ (verdict != "save")|tojson }}">
+    <div class="fields">
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+      <div class="field"><label for="company">Company <small>optional</small></label><input id="company" name="company" autocomplete="organization" maxlength="80"></div>
+      <div class="field"><label for="role">Role <small>optional</small></label><input id="role" name="role" autocomplete="organization-title" maxlength="80"></div>
+      <div class="field"><label for="band">Monthly LLM spend <small>optional</small></label><select id="band" name="band">{% for band in bands %}<option value="{{ band }}">{{ band or "Prefer not to say" }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    {% if verdict == "save" %}
+    <div class="ticks"><label><input type="checkbox" name="alerts"> Also tell me when prices drop for this stack</label></div>
+    {% endif %}
+    <div class="row">
+      <p id="lead-result" role="status">Kept apart from this public page. Every email has a link to delete your details.</p>
+      <button>{{ "Request a call" if talk else "Email me the report" if verdict == "save" else "Tell me" }}</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+<script type="application/json" id="report">{{ report|tojson }}</script>
+{% include "confirm.html" %}
+{% endblock %}
