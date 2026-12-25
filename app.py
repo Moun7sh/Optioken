@@ -23,7 +23,7 @@ from tokenpilot.intake import Draft, IntakeError, read
 from tokenpilot.limits import may_email, visit
 from tokenpilot.mail import forward_call, send_report
 from tokenpilot.pages import CONTENT_POLICY, render
-from tokenpilot.report import build_report, headline, verdict
+from tokenpilot.report import BIG_SAVING, build_report, headline, verdict
 from tokenpilot.settings import settings
 from tokenpilot.tiers import REQUIREMENTS, TASKS
 from tokenpilot.workload import EXAMPLE, MAX_LINES, SAMPLE, Work
@@ -192,6 +192,7 @@ def show(report_id: str) -> HTMLResponse:
         example=report_id == "example",
         report=report,
         verdict=verdict(report),
+        talk=report["save"] > BIG_SAVING,
         bars=bars(report),
         bands=get_args(store.SpendBand),
     )

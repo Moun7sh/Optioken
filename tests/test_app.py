@@ -117,6 +117,12 @@ def test_the_example_needs_no_database(
     ("line", "offer", "never"),
     [
         ({"requests": 200_000}, "Talk to Meterline", "already efficient"),
+        (  # only 2% of the bill, but $3,750 a month
+            {"model": "gpt-6-luna", "requirement": GOOD, "requests": 10**8}
+            | {"input": 1500, "output": 3000},
+            "Talk to Meterline",
+            "already efficient",
+        ),
         ({"requests": 40_000}, "Send this report", "Talk to Meterline"),
         ({"requests": 1000}, "Tell me when prices drop", "Talk to Meterline"),
         (
