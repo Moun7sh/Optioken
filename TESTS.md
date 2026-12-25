@@ -34,7 +34,7 @@ You need no keys and no internet connection, because prepared answers stand in f
 - **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent.
 - **Real email.** Leave your own address on a report of the deployed app.
 - **Vercel itself.** The app has not run there yet. On 25 December 2026, Vercel's build tool (version 57.0.0) packed it without errors, and the packed files ran on a laptop with Postgres. After you deploy, open `/health` and make a report.
-- **Lighthouse.** It has to run on the deployed address. On a local copy, the home page and the example report scored 100 for performance, accessibility and best practices (25 December 2026, Lighthouse 13.9.1, mobile). Real networks are slower, so expect less online.
+- **Lighthouse.** It has to run on the deployed address. On a local copy, the home page scored 100 for performance and the example report 99, and both scored 100 for accessibility and best practices (25 December 2026, Lighthouse 13.9.1, mobile). Real networks are slower, so expect less online.
 - **Accessibility rules.** We ran axe by hand on 13 page states, such as open dialogs and error messages, in light and dark mode. It found no violations.
 
 ## Every test
