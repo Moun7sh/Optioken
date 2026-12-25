@@ -1,10 +1,10 @@
 # Prompts
 
-TokenPilot uses AI in one place: it turns a plain-English description into a draft of the form. Prices, recommendations and every sentence in a report come from ordinary code.
+Optioken uses AI in one place: it turns a plain-English description into a draft of the form. Prices, recommendations and every sentence in a report come from ordinary code.
 
 - **Model:** GPT-6 Luna (`gpt-6-luna`) through the OpenAI Responses API.
 - **Settings:** low reasoning effort, at most 4,000 answer tokens, a 20-second timeout, no retries, and `store: false`.
-- **Code:** `tokenpilot/intake.py`. A test fails if this page and the code differ.
+- **Code:** `optioken/intake.py`. A test fails if this page and the code differ.
 
 **Not done yet:** the prompt has never run against the real model, because this project had no OpenAI key when it was written. The code around it is tested with simulated answers. `python -m scripts.try_intake` sends seven descriptions to the real model and checks every draft. It costs about a cent.
 

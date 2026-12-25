@@ -12,11 +12,11 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import app as web
+from optioken.catalogue import MODELS, PROVIDERS
+from optioken.limits import PER_VISITOR
+from optioken.store import database
 from tests.conftest import FakeApi
 from tests.samples import SAMPLE
-from tokenpilot.catalogue import MODELS, PROVIDERS
-from tokenpilot.limits import PER_VISITOR
-from tokenpilot.store import database
 
 BROWSER = {"Accept": "text/html,application/xhtml+xml"}
 GOOD = "Good enough"
@@ -79,20 +79,20 @@ def test_a_public_report_never_shows_who_made_it(
 def test_link_previews_carry_the_savings(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.setenv("ORIGIN", "https://tokenpilot.test/")
+    monkeypatch.setenv("ORIGIN", "https://optioken.test/")
     url = make(client, {"model": "gpt-4o", "requests": 40_000, "requirement": GOOD})
     tags = meta(client.get(url).text)
     assert tags["og:title"] == "This stack could cost $286 less a month"
     assert tags["twitter:title"] == tags["og:title"]
     assert "$300 to $14.00" in tags["og:description"]
-    assert tags["og:url"] == f"https://tokenpilot.test{url}"
+    assert tags["og:url"] == f"https://optioken.test{url}"
     assert tags["twitter:card"] == "summary_large_image"
     image = tags["og:image"]
     assert image == tags["twitter:image"]
-    assert image == f"https://tokenpilot.test{url.replace('/r/', '/image/')}"
+    assert image == f"https://optioken.test{url.replace('/r/', '/image/')}"
     assert tags["robots"] == "noindex"  # shared by link, not found by search
 
-    card = client.get(image.removeprefix("https://tokenpilot.test"))
+    card = client.get(image.removeprefix("https://optioken.test"))
     assert card.headers["content-type"] == "image/png"
     size = (int(tags["og:image:width"]), int(tags["og:image:height"]))
     assert Image.open(io.BytesIO(card.content)).size == size == (1200, 630)

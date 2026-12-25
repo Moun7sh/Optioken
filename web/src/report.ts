@@ -26,7 +26,7 @@ $("export").onclick = () => {
   const file = new Blob([toCsv(report)], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(file);
-  link.download = "tokenpilot-report.csv";
+  link.download = "optioken-report.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
@@ -34,7 +34,7 @@ $("export").onclick = () => {
 for (const button of document.querySelectorAll<HTMLElement>(".reuse"))
   button.onclick = async () => {
     const { lines, providers } = report.work;
-    const draft = read("pilot");
+    const draft = read("optioken");
     const same =
       Array.isArray(draft) &&
       draft.length === lines.length &&
@@ -49,7 +49,7 @@ for (const button of document.querySelectorAll<HTMLElement>(".reuse"))
       !(await ask("Replace the workloads in your calculator?", "Replace"))
     )
       return;
-    write("pilot", lines);
+    write("optioken", lines);
     write("providers", providers);
     write("pending", false);
     location.href = `/?from=${id}#form`;

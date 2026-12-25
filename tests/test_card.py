@@ -5,9 +5,9 @@ import io
 import pytest
 from PIL import Image
 
+from optioken.card import LEFT, RIGHT, home_card, report_card
+from optioken.chart import bars
 from tests.samples import report
-from tokenpilot.card import LEFT, RIGHT, home_card, report_card
-from tokenpilot.chart import bars
 
 BIG = {"requests": 200_000, "requirement": "Good enough", "input": 6000, "delay": 40}
 LARGEST = {"model": "claude-fable-5-2", "requests": 10**9, "input": 500_000}

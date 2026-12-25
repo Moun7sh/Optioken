@@ -5,9 +5,8 @@ from pathlib import Path
 import psycopg
 import pytest
 
-from tests.conftest import POSTGRES
-from tokenpilot.settings import settings
-from tokenpilot.store import (
+from optioken.settings import settings
+from optioken.store import (
     Database,
     Lead,
     StoreError,
@@ -18,6 +17,7 @@ from tokenpilot.store import (
     save_report,
     watchers,
 )
+from tests.conftest import POSTGRES
 
 pytestmark = pytest.mark.usefixtures("db")
 

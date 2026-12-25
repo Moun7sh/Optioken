@@ -9,10 +9,10 @@ from typing import Any
 
 import httpx2
 
-from tokenpilot.pages import render
-from tokenpilot.report import headline, money
-from tokenpilot.settings import settings
-from tokenpilot.store import Lead
+from optioken.pages import render
+from optioken.report import headline, money
+from optioken.settings import settings
+from optioken.store import Lead
 
 log = logging.getLogger(__name__)
 

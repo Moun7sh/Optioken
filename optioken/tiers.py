@@ -6,7 +6,7 @@ MODEL_TIERS.md explains every bar and lists the sources.
 
 from typing import Literal, NamedTuple, get_args
 
-from tokenpilot.catalogue import MODELS, Model, Scores
+from optioken.catalogue import MODELS, Model, Scores
 
 Task = Literal[
     "Chat", "Extraction / classification", "Summary", "Code", "RAG / Q&A", "Agent"

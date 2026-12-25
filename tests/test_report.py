@@ -2,9 +2,9 @@
 
 import pytest
 
+from optioken.engine import LEVERS
+from optioken.report import Report
 from tests.samples import report
-from tokenpilot.engine import LEVERS
-from tokenpilot.report import Report
 
 
 def test_totals_cover_every_workload():

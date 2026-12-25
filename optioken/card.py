@@ -5,8 +5,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from tokenpilot.catalogue import MODELS, PROVIDERS
-from tokenpilot.report import headline, money, verdict
+from optioken.catalogue import MODELS, PROVIDERS
+from optioken.report import headline, money, verdict
 
 SIZE = (1200, 630)
 SCALE = 2  # drawn at twice the size and shrunk, which gives smooth edges
@@ -30,7 +30,7 @@ class _Canvas:
                 [((LEFT + x * 0.6) * SCALE, (66 + y * 0.6) * SCALE) for x, y in shape],
                 color,
             )
-        self.text(LEFT + 78, 103, "TokenPilot", 36)
+        self.text(LEFT + 78, 103, "Optioken", 36)
 
     def text(
         self,

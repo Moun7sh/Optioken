@@ -1,6 +1,6 @@
 # Model tiers
 
-A tier says whether a model is good enough for a kind of task. It comes from published test results, never from a model's name or price. The rules live in `tokenpilot/tiers.py`, and `tests/test_docs.py` fails if this page and the engine disagree.
+A tier says whether a model is good enough for a kind of task. It comes from published test results, never from a model's name or price. The rules live in `optioken/tiers.py`, and `tests/test_docs.py` fails if this page and the engine disagree.
 
 - **3, frontier:** meets "Must stay frontier".
 - **2, good enough:** meets "Good enough".

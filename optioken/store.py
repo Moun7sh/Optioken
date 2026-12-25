@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal, LiteralString, NamedTuple
 import psycopg
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from tokenpilot.settings import settings
+from optioken.settings import settings
 
 TABLES = """
 create table if not exists reports (

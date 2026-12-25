@@ -13,9 +13,9 @@ import math
 from dataclasses import dataclass
 from itertools import pairwise
 
-from tokenpilot.catalogue import MODELS, PROVIDERS, Model
-from tokenpilot.tiers import MAIN_TEST, REQUIREMENTS, Task, place
-from tokenpilot.workload import Line
+from optioken.catalogue import MODELS, PROVIDERS, Model
+from optioken.tiers import MAIN_TEST, REQUIREMENTS, Task, place
+from optioken.workload import Line
 
 LEVERS = ("Batch processing", "Prompt caching", "Model switch", "Routing")
 

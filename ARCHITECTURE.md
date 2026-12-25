@@ -1,6 +1,6 @@
 # Architecture
 
-TokenPilot is one small web server. It renders the pages, prices the workloads and keeps reports in Postgres. AI has a single job, which is filling in the form from a sentence, and everything else works without it.
+Optioken is one small web server. It renders the pages, prices the workloads and keeps reports in Postgres. AI has a single job, which is filling in the form from a sentence, and everything else works without it.
 
 ## System diagram
 
@@ -29,12 +29,12 @@ flowchart TD
 | Where | What it does |
 |---|---|
 | `app.py` | Routes, security headers and error pages |
-| `tokenpilot/catalogue.py`, `tiers.py` | 52 models with their prices and test scores, and the quality bars |
-| `tokenpilot/engine.py` | All cost arithmetic |
-| `tokenpilot/report.py` | Turns a plan into sentences |
-| `tokenpilot/intake.py` | The only AI call |
-| `tokenpilot/store.py`, `limits.py` | Database, rate limits and the AI budget |
-| `tokenpilot/mail.py`, `alerts.py` | Email and price-drop alerts |
+| `optioken/catalogue.py`, `tiers.py` | 52 models with their prices and test scores, and the quality bars |
+| `optioken/engine.py` | All cost arithmetic |
+| `optioken/report.py` | Turns a plan into sentences |
+| `optioken/intake.py` | The only AI call |
+| `optioken/store.py`, `limits.py` | Database, rate limits and the AI budget |
+| `optioken/mail.py`, `alerts.py` | Email and price-drop alerts |
 | `web/src` | The browser code, built into `static/` |
 
 ## From a sentence to a report

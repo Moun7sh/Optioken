@@ -1,4 +1,4 @@
-"""TokenPilot's web server. It only holds routes: the work happens in tokenpilot/."""
+"""Optioken's web server. It only holds routes: the work happens in optioken/."""
 
 import json
 import logging
@@ -14,21 +14,21 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from tokenpilot import store
-from tokenpilot.alerts import send_alerts
-from tokenpilot.card import home_card, report_card
-from tokenpilot.catalogue import MODELS
-from tokenpilot.chart import bars
-from tokenpilot.intake import Draft, IntakeError, read
-from tokenpilot.limits import may_email, visit
-from tokenpilot.mail import forward_call, send_report
-from tokenpilot.pages import CONTENT_POLICY, render
-from tokenpilot.report import BIG_SAVING, build_report, headline, verdict
-from tokenpilot.settings import settings
-from tokenpilot.tiers import REQUIREMENTS, TASKS
-from tokenpilot.workload import EXAMPLE, MAX_LINES, SAMPLE, Work
+from optioken import store
+from optioken.alerts import send_alerts
+from optioken.card import home_card, report_card
+from optioken.catalogue import MODELS
+from optioken.chart import bars
+from optioken.intake import Draft, IntakeError, read
+from optioken.limits import may_email, visit
+from optioken.mail import forward_call, send_report
+from optioken.pages import CONTENT_POLICY, render
+from optioken.report import BIG_SAVING, build_report, headline, verdict
+from optioken.settings import settings
+from optioken.tiers import REQUIREMENTS, TASKS
+from optioken.workload import EXAMPLE, MAX_LINES, SAMPLE, Work
 
-log = logging.getLogger("tokenpilot")
+log = logging.getLogger("optioken")
 
 MAX_BODY = 16_000  # bytes. Eight workloads need about 2,000.
 PAGE = ["GET", "HEAD"]

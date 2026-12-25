@@ -6,9 +6,9 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
+from optioken.limits import PER_RECIPIENT
+from optioken.store import database, save_report, watchers
 from tests.conftest import FakeApi
-from tokenpilot.limits import PER_RECIPIENT
-from tokenpilot.store import database, save_report, watchers
 
 LEAD: dict[str, Any] = {
     "email": "ada@example.com",

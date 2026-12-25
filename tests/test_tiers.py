@@ -1,7 +1,7 @@
 """Quality tiers come from published scores."""
 
-from tokenpilot.catalogue import MODELS, PROVIDERS
-from tokenpilot.tiers import BARS, JUDGED, TASKS, compare, place
+from optioken.catalogue import MODELS, PROVIDERS
+from optioken.tiers import BARS, JUDGED, TASKS, compare, place
 
 
 def test_every_provider_offers_a_large_and_a_small_model():

@@ -96,7 +96,7 @@ def client(db: None) -> TestClient:
 def mail(api: FakeApi, monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     """Turns email on, and returns the messages we send."""
     monkeypatch.setenv("RESEND_KEY", "test-key")
-    monkeypatch.setenv("FROM_EMAIL", "TokenPilot <hello@tokenpilot.test>")
+    monkeypatch.setenv("FROM_EMAIL", "Optioken <hello@optioken.test>")
     return api.emails
 
 
