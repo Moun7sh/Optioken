@@ -46,6 +46,8 @@ def test_a_price_drop_is_announced_once(
     new_id = message["json"]["html"].split("/r/")[1].split('"')[0]
     assert new_id != watched
     assert '"cost":210.0' in str(load_report(new_id))
+    made = database().run("select id, parent from reports where from_alert = 1")
+    assert [tuple(row) for row in made] == [(new_id, watched)]
     assert send_alerts() == 0
     assert len(mail) == 1
 

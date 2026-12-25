@@ -31,7 +31,10 @@ def send_alerts() -> int:
         if report.cost > watcher.cost * WORTH_IT or watcher.cost - report.cost < 1:
             continue
         report_id = save_report(
-            report.model_dump_json(), f"alert:{watcher.token}", watcher.report_id
+            report.model_dump_json(),
+            f"alert:{watcher.token}",
+            watcher.report_id,
+            from_alert=True,
         )
         if send_alert(
             watcher.email, watcher.token, report_id, watcher.cost, report.cost
