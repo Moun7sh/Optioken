@@ -123,7 +123,7 @@ That is 7 reports a minute on average, and perhaps one or two a second at peak. 
 
 1. **The AI budget.** 10,000 descriptions at $0.0006 come to $6 a day. I would first reuse the draft when the same text comes in again, then raise the cap on purpose.
 2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, we need 1,000. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
-3. **Storage.** A report takes about 8 KB, so 80 MB a day fills [Supabase's free 500 MB](https://supabase.com/pricing) in a week. I would delete reports nobody opened for 90 days, unless someone left an email address.
+3. **Storage.** A report takes about 8 KB, so 80 MB a day fills a free database in one to two weeks ([500 MB at Supabase](https://supabase.com/pricing), [1 GB at Neon](https://neon.com/pricing)). I would delete reports nobody opened for 90 days, unless someone left an email address.
 4. **Price alerts.** One request goes through every watched report, and Vercel stops a function after [300 seconds](https://vercel.com/docs/functions/limitations) on the free plan. The job would take the watchers in batches and remember where it stopped.
 5. **Database connections.** Each query opens its own connection through the provider's pooler. That is simple and safe for functions, and costs a few milliseconds. Long-running servers would keep a small pool instead.
 6. **Link previews.** Drawing one takes about 70 ms, and the CDN keeps it for a day. If previews become the main load, I would draw each once when the report is saved.
