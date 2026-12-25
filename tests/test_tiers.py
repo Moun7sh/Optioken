@@ -78,3 +78,5 @@ def test_models_are_compared_on_a_test_both_have_taken():
     assert compare("Code", luna, haiku) == ("coding", 0.186, 0.232)
     assert compare("Code", luna, nano) == ("terminal", 0.051, 0.005)
     assert compare("Code", luna, gpt_4o) == ("general", 306, 170)
+    # Both ran Terminal-Bench, but that says nothing about extraction.
+    assert compare("Extraction / classification", luna, nano) == ("general", 306, 269)

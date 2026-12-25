@@ -88,6 +88,12 @@ def test_a_model_below_the_bar_shows_what_the_upgrade_costs():
         "To reach frontier quality, move to Gemini Helium. "
         "That costs about $196 more a month."
     ]
+    # GPT-6.2 Sol has the same prices as GPT-6.1 Sol.
+    line = {"model": "gpt-6.1-sol", "task": "Code", "requests": 40_000}
+    row = report(line, providers=["OpenAI"]).rows[0]
+    assert row.warnings == [
+        "To reach frontier quality, move to GPT-6.2 Sol. That costs the same."
+    ]
 
 
 def test_a_saved_report_reads_back_the_same():
