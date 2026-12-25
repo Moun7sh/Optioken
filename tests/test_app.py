@@ -110,6 +110,7 @@ def test_the_example_needs_no_database(
     page = client.get("/r/example").text
     assert "Example report" in page
     assert 'id="lead"' not in page
+    assert "noindex" not in page  # our own example may be found by search
     assert client.get("/image/example").status_code == 200
 
 
