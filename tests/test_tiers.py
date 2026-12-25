@@ -51,24 +51,30 @@ def test_a_placement_without_a_score_is_marked_as_judgement():
 
 
 def test_a_successor_never_ranks_below_the_model_it_replaces():
-    replaced_by = {
-        "gpt-5.6-sol": "gpt-6.2-sol",
-        "gpt-5.6-terra": "gpt-6.1-terra",
-        "gpt-5.6-luna": "gpt-6-luna",
-        "gpt-4o": "gpt-6-luna",
-        "gpt-4.1": "gpt-6-luna",
-        "claude-opus-4-8": "claude-opus-5-6",
-        "claude-sonnet-4-6": "claude-sonnet-5-6",
-        "claude-haiku-4-5": "claude-haiku-5-5",
+    successors = {
+        "GPT-6.3 Astra": ["GPT-6.2 Astra", "GPT-6 Astra"],
+        "GPT-6.2 Sol": ["GPT-6.1 Sol", "GPT-6 Sol", "GPT-5.6 Sol", "GPT-5.5"],
+        "GPT-6.1 Terra": ["GPT-5.6 Terra", "GPT-5.4", "GPT-5.4 mini", "GPT-5.2"],
+        "GPT-6 Luna": ["GPT-5.6 Luna", "GPT-5.4 nano", "GPT-5.1", "GPT-4.1", "GPT-4o"],
+        "Claude Fable 5.2": ["Claude Fable 5.1", "Claude Fable 5"],
+        "Claude Opus 5.6": ["Claude Opus 5.5", "Claude Opus 5", "Claude Opus 4.8"],
+        "Claude Opus 5": ["Claude Opus 4.7", "Claude Opus 4.6", "Claude Opus 4.5"],
+        "Claude Sonnet 5.6": ["Claude Sonnet 5.5"],
+        "Claude Sonnet 5.5": ["Claude Sonnet 5", "Claude Sonnet 4.6"],
+        "Claude Haiku 5.5": ["Claude Haiku 4.5"],
     }
-    for old, new in replaced_by.items():
-        for task in TASKS:
-            assert place(MODELS[new], task).tier >= place(MODELS[old], task).tier
+    models = {model.name: model for model in MODELS.values()}
+    for new, replaced in successors.items():
+        for old in replaced:
+            for task in TASKS:
+                assert place(models[new], task).tier >= place(models[old], task).tier
 
 
 def test_models_are_compared_on_a_test_both_have_taken():
-    luna, haiku, gpt_4o = (
-        MODELS[model] for model in ("gpt-6-luna", "claude-haiku-5-5", "gpt-4o")
+    luna, haiku, gpt_4o, nano = (
+        MODELS[model]
+        for model in ("gpt-6-luna", "claude-haiku-5-5", "gpt-4o", "gpt-5.4-nano")
     )
     assert compare("Code", luna, haiku) == ("coding", 0.186, 0.232)
+    assert compare("Code", luna, nano) == ("terminal", 0.051, 0.005)
     assert compare("Code", luna, gpt_4o) == ("general", 306, 170)

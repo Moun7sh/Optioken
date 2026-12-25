@@ -19,9 +19,19 @@ An asterisk marks a judgement: the test for that task has no result for the mode
 | GPT-6.2 Sol | 3 | 3* | 3* | 3 | 3* | 3 |
 | GPT-6.1 Terra | 2 | 2* | 2 | 2 | 2 | 2 |
 | GPT-6 Luna | 2 | 2* | 2 | 1 | 1 | 1 |
+| GPT-6.2 Astra (older) | 3 | 3* | 3* | 3 | 3* | 3 |
+| GPT-6.1 Sol (older) | 3 | 3* | 3 | 2 | 3 | 3* |
+| GPT-6 Astra (older) | 3 | 3* | 3 | 3 | 3 | 3* |
+| GPT-6 Sol (older) | 2 | 2* | 2 | 1* | 2* | 1* |
 | GPT-5.6 Sol (older) | 2 | 2 | 2 | 1* | 2* | 1* |
 | GPT-5.6 Terra (older) | 2 | 2 | 2 | 0* | 1 | 0* |
 | GPT-5.6 Luna (older) | 2 | 2* | 2 | 0* | 1* | 0* |
+| GPT-5.5 (older) | 2 | 2 | 2 | 0* | 2* | 0* |
+| GPT-5.4 (older) | 2 | 2 | 2 | 0* | 2* | 0* |
+| GPT-5.4 mini (older) | 1 | 2 | 2 | 0* | 1* | 0* |
+| GPT-5.4 nano (older) | 1 | 2 | 2 | 0* | 1* | 0* |
+| GPT-5.2 (older) | 2 | 2 | 2 | 0* | 2* | 0* |
+| GPT-5.1 (older) | 1 | 2 | 2 | 0* | 1* | 0* |
 | GPT-4.1 (older) | 1 | 1 | 1 | 0* | 1* | 0* |
 | GPT-4.1 mini (older) | 1 | 1 | 1 | 0* | 1* | 0* |
 | GPT-4o (older) | 1 | 1 | 1 | 0* | 1* | 0* |
@@ -30,8 +40,17 @@ An asterisk marks a judgement: the test for that task has no result for the mode
 | Claude Opus 5.6 | 3 | 3* | 3* | 3 | 3* | 3 |
 | Claude Sonnet 5.6 | 3 | 3* | 3* | 3 | 3* | 3 |
 | Claude Haiku 5.5 | 2 | 2* | 2 | 1 | 2 | 1 |
+| Claude Fable 5.1 (older) | 2 | 2* | 2 | 2 | 2 | 2* |
+| Claude Fable 5 (older) | 2 | 2 | 2 | 2* | 2* | 2* |
+| Claude Opus 5.5 (older) | 3 | 3* | 3 | 2 | 3 | 2 |
+| Claude Sonnet 5.5 (older) | 2 | 2* | 2 | 1 | 2 | 2 |
+| Claude Opus 5 (older) | 2 | 2* | 2 | 2* | 2* | 2* |
+| Claude Sonnet 5 (older) | 2 | 2* | 2 | 0* | 2* | 0* |
 | Claude Opus 4.8 (older) | 2 | 2 | 2 | 1* | 2* | 1* |
+| Claude Opus 4.7 (older) | 2 | 2 | 2 | 0* | 2* | 0* |
+| Claude Opus 4.6 (older) | 2 | 1 | 2 | 0* | 2* | 0* |
 | Claude Sonnet 4.6 (older) | 2 | 2 | 2 | 0* | 2* | 0* |
+| Claude Opus 4.5 (older) | 1 | 2 | 2 | 0* | 1* | 0* |
 | Claude Haiku 4.5 (older) | 1 | 1 | 1 | 0 | 1 | 0* |
 | Gemini 4 Carbon | 3 | 3* | 3* | 3 | 3* | 3 |
 | Gemini 4 Neon | 3 | 3* | 3* | 3 | 3* | 3 |
@@ -72,7 +91,7 @@ Where the bars come from:
 
 ## Scores and sources
 
-All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
+All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. GPT-5.2 and the GPT-5.4 models have no result at that level, so we list extra-high. Claude Fable 5, Opus 4.6 and Opus 4.7 only have one at maximum effort. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
 
 | Model and source | Progress | IFBench | AA-LCR | Omniscience | FrontierCode | AutomationBench | Terminal-Bench |
 |---|---|---|---|---|---|---|---|
@@ -80,9 +99,19 @@ All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at
 | [GPT-6.2 Sol](https://artificialanalysis.ai/models/gpt-6-2-sol) | 352 | - | - | 38.3 | 40.2% | 67.4% | 58.1% |
 | [GPT-6.1 Terra](https://artificialanalysis.ai/models/gpt-6-1-terra) | 335 | - | 82.3% | 27.8 | 37.5% | 60.3% | 42.9% |
 | [GPT-6 Luna](https://artificialanalysis.ai/models/gpt-6-luna) | 306 | - | 79.3% | -12.8 | 18.6% | 38.6% | 5.1% |
+| [GPT-6.2 Astra](https://artificialanalysis.ai/models/gpt-6-2-astra) | 360 | - | - | 46.8 | 47.1% | 76.9% | 62.1% |
+| [GPT-6.1 Sol](https://artificialanalysis.ai/models/gpt-6-1-sol) | 344 | - | 82.3% | 41 | 36.7% | - | 51.0% |
+| [GPT-6 Astra](https://artificialanalysis.ai/models/gpt-6-astra) | 348 | - | 80.0% | 44.6 | 40.1% | - | 54.5% |
+| [GPT-6 Sol](https://artificialanalysis.ai/models/gpt-6-sol) | 324 | - | 83.7% | - | - | - | 25.8% |
 | [GPT-5.6 Sol](https://artificialanalysis.ai/models/gpt-5-6-sol) | 320 | 69.2% | 81.7% | - | - | - | 21.2% |
 | [GPT-5.6 Terra](https://artificialanalysis.ai/models/gpt-5-6-terra) | 302 | 64.4% | 77.7% | -12.3 | - | - | 1.5% |
 | [GPT-5.6 Luna](https://artificialanalysis.ai/models/gpt-5-6-luna) | 296 | - | 80.3% | - | - | - | 2.5% |
+| [GPT-5.5](https://artificialanalysis.ai/models/gpt-5-5) | 312 | 71.6% | 84.3% | - | - | - | 9.1% |
+| [GPT-5.4](https://artificialanalysis.ai/models/gpt-5-4) | 309 | 73.9% | 82.0% | - | - | - | - |
+| [GPT-5.4 mini](https://artificialanalysis.ai/models/gpt-5-4-mini) | 287 | 73.3% | 77.0% | - | - | - | 2.0% |
+| [GPT-5.4 nano](https://artificialanalysis.ai/models/gpt-5-4-nano) | 269 | 75.9% | 76.7% | - | - | - | 0.5% |
+| [GPT-5.2](https://artificialanalysis.ai/models/gpt-5-2) | 294 | 75.4% | 82.7% | - | - | - | - |
+| [GPT-5.1](https://artificialanalysis.ai/models/gpt-5-1) | 275 | 72.9% | 80.0% | - | - | - | - |
 | [GPT-4.1](https://artificialanalysis.ai/models/gpt-4-1) | 199 | 43.0% | 68.3% | - | - | - | - |
 | [GPT-4.1 mini](https://artificialanalysis.ai/models/gpt-4-1-mini) | 196 | 38.3% | 44.0% | - | - | - | - |
 | [GPT-4o](https://artificialanalysis.ai/models/gpt-4o) | 170 | 34.3% | 49.3% | - | - | - | - |
@@ -91,8 +120,17 @@ All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at
 | [Claude Opus 5.6](https://artificialanalysis.ai/models/claude-opus-5-6) | 362 | - | - | 66.2 | 53.2% | 83.7% | 67.7% |
 | [Claude Sonnet 5.6](https://artificialanalysis.ai/models/claude-sonnet-5-6) | 353 | - | - | 59 | 52.4% | 79.0% | 57.1% |
 | [Claude Haiku 5.5](https://artificialanalysis.ai/models/claude-haiku-5-5) | 316 | - | 77.3% | 5.3 | 23.2% | 33.7% | 22.7% |
+| [Claude Fable 5.1](https://artificialanalysis.ai/models/claude-fable-5-1) | 339 | - | 83.7% | 39.9 | 30.3% | - | 52.0% |
+| [Claude Fable 5](https://artificialanalysis.ai/models/claude-fable-5) | 330 | 63.5% | 82.3% | - | - | - | 41.9% |
+| [Claude Opus 5.5](https://artificialanalysis.ai/models/claude-opus-5-5) | 346 | - | 82.7% | 42.4 | 35.9% | 54.7% | 56.1% |
+| [Claude Sonnet 5.5](https://artificialanalysis.ai/models/claude-sonnet-5-5) | 335 | - | 78.0% | 18.7 | 25.5% | 49.6% | 43.9% |
+| [Claude Opus 5](https://artificialanalysis.ai/models/claude-opus-5) | 330 | - | 79.0% | - | - | - | 45.5% |
+| [Claude Sonnet 5](https://artificialanalysis.ai/models/claude-sonnet-5) | 294 | - | 76.7% | - | - | - | 5.1% |
 | [Claude Opus 4.8](https://artificialanalysis.ai/models/claude-opus-4-8) | 317 | 62.2% | 77.7% | - | - | - | 21.7% |
+| [Claude Opus 4.7](https://artificialanalysis.ai/models/claude-opus-4-7) | 311 | 58.6% | 78.7% | - | - | - | - |
+| [Claude Opus 4.6](https://artificialanalysis.ai/models/claude-opus-4-6) | 295 | 53.1% | 78.0% | - | - | - | - |
 | [Claude Sonnet 4.6](https://artificialanalysis.ai/models/claude-sonnet-4-6) | 292 | 56.6% | 80.0% | - | - | - | 2.5% |
+| [Claude Opus 4.5](https://artificialanalysis.ai/models/claude-opus-4-5) | 284 | 58.0% | 77.3% | - | - | - | - |
 | [Claude Haiku 4.5](https://artificialanalysis.ai/models/claude-4-5-haiku) | 246 | 54.3% | 74.3% | -1.8 | 0.4% | - | 0.0% |
 | [Gemini 4 Carbon](https://artificialanalysis.ai/models/gemini-4-carbon) | 353 | - | - | 53.5 | 40.6% | 77.5% | 66.7% |
 | [Gemini 4 Neon](https://artificialanalysis.ai/models/gemini-4-neon) | 357 | - | - | 53.8 | 43.3% | 87.3% | 63.6% |
@@ -122,8 +160,8 @@ All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at
 
 ## Where we used judgement
 
-- **Missing results.** IFBench and AA-LCR were not run on most of the newest models. Those cells use the Progress Index instead. For code and agents we use Terminal-Bench, with the same 75%, 50% and 25% rule.
-- **GPT-4 models on code and agents.** They have no result on any of the three tests, so they get tier 0. On the older [Terminal-Bench Hard](https://artificialanalysis.ai/evaluations/terminalbench-hard), GPT-4.1 solved 14% where Claude Sonnet 4.6 solved 53%, and Sonnet 4.6 is already tier 0 here.
+- **Missing results.** IFBench and AA-LCR were not run on most of the newest models, and Omniscience not on many older ones. Those cells use the Progress Index instead. For code and agents we use Terminal-Bench, with the same 75%, 50% and 25% rule.
+- **Older models on code and agents.** The GPT-4 models, GPT-5.1, GPT-5.2, GPT-5.4 and Claude Opus 4.5 to 4.7 have no result on any of the three tests, so they get tier 0. On the older [Terminal-Bench Hard](https://artificialanalysis.ai/evaluations/terminalbench-hard), none of them solved more than 58%. GPT-5.5 solved 60% there, and it is tier 0 here.
 - **DeepSeek V4.1 Flash on RAG** gets tier 1, not 2. When it does not know an answer, it invents one 60% of the time.
 - **GPT-5.6 Luna on RAG** gets tier 1, because the larger GPT-5.6 Terra already misses the tier 2 bar for facts.
 - **GPT-OSS 20B on RAG** gets tier 0. Its long-document score of 35% is below the tier 1 bar on its own.

@@ -14,12 +14,32 @@ Lines marked "Assumption" fill a gap the provider does not document.
 - Prompt caching: write $1.25 / read $0.05 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-6 Luna: input $0.10 / output $0.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $0.125 / read $0.01 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-6.2 Astra: input $8 / output $40 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $10 / read $0.40 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-6.1 Sol: input $2 / output $10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $2.50 / read $0.10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-6 Astra: input $10 / output $50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $12.50 / read $1 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-6 Sol: input $2 / output $10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $2.50 / read $0.20 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-5.6 Sol: input $5 / output $30 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-5.6 Terra: input $2 / output $12 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $2.50 / read $0.20 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-5.6 Luna: input $0.20 / output $1.20 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $0.25 / read $0.02 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.5: input $5 / output $30 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $5 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.4: input $2.50 / output $15 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $2.50 / read $0.25 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.4 mini: input $0.75 / output $4.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $0.75 / read $0.075 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.4 nano: input $0.20 / output $1.25 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $0.20 / read $0.02 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.2: input $1.75 / output $14 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $1.75 / read $0.175 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- GPT-5.1: input $1.25 / output $10 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompt caching: write $1.25 / read $0.125 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-4.1: input $2 / output $8 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $2 / read $0.50 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - GPT-4.1 mini: input $0.40 / output $1.60 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
@@ -29,11 +49,12 @@ Lines marked "Assumption" fill a gap the provider does not document.
 - GPT-4o mini: input $0.15 / output $0.60 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Prompt caching: write $0.15 / read $0.075 per 1M tokens -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 
-- Prompts over 272,000 input tokens: the whole request costs 2x for input and cache, and 1.5x for output -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
+- Prompts over 272,000 input tokens, for models that take them: the whole request costs 2x for input and cache, and 1.5x for output -- https://developers.openai.com/api/docs/pricing -- checked 2026-12-25
 - Batch API: 50% off, results within 24 hours -- https://developers.openai.com/api/docs/guides/batch -- checked 2026-12-25
 - Caching from GPT-5.6 on: at least 1,024 tokens, kept for 30 minutes after the last use. It is on by default and stores the whole prompt, so text that never repeats is also billed at the write price. Explicit cache mode avoids that -- https://developers.openai.com/api/docs/guides/prompt-caching -- checked 2026-12-25
-- GPT-4o and GPT-4.1, including the mini models, shut down on 14 January 2027 -- https://developers.openai.com/api/docs/deprecations -- checked 2026-12-25
-- Assumption: OpenAI says older models keep a prompt for 5 to 10 minutes. We use 5, and 1,024 tokens as their minimum.
+- Caching before GPT-5.6: storing a prompt is free. GPT-5.5, GPT-5.4, GPT-5.2, GPT-5.1 and GPT-4.1 keep it for around 30 minutes, unless the account has zero data retention. The mini and nano models and GPT-4o keep it for 5 to 10 minutes, and we use 5 -- https://developers.openai.com/api/docs/guides/prompt-caching -- checked 2026-12-25
+- GPT-4o and GPT-4.1, including the mini models, shut down on 14 January 2027. GPT-5.1 and GPT-5.4 nano follow on 1 April 2027 -- https://developers.openai.com/api/docs/deprecations -- checked 2026-12-25
+- Assumption: before GPT-5.6, the shortest prompt that is cached "varies by request settings". We use 1,024 tokens.
 
 ## Anthropic
 
@@ -45,17 +66,36 @@ Lines marked "Assumption" fill a gap the provider does not document.
 - Prompt caching: write $2.50 / read $0.10 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Haiku 5.5: input $0.10 / output $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching: write $0.125 / read $0.01 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Fable 5.1: input $10 / output $50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $12.50 / read $0.25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Fable 5: input $10 / output $50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $12.50 / read $1 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 5.5: input $4 / output $20 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $5 / read $0.20 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Sonnet 5.5: input $2 / output $10 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $2.50 / read $0.10 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 5: input $5 / output $25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Sonnet 5: input $2 / output $10 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $2.50 / read $0.20 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Opus 4.8: input $5 / output $25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 4.7: input $5 / output $25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 4.6: input $5 / output $25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Sonnet 4.6: input $3 / output $15 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching: write $3.75 / read $0.30 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 4.5: input $5 / output $25 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Prompt caching: write $6.25 / read $0.50 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude Haiku 4.5: input $1 / output $5 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Prompt caching: write $1.25 / read $0.10 per 1M tokens -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 
 - Batch API: 50% off -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
-- Caching: opt-in, kept for 5 minutes after the last use. The minimum is 512 tokens for the current models, 1,024 for Opus 4.8 and Sonnet 4.6, and 4,096 for Haiku 4.5 -- https://platform.claude.com/docs/en/build-with-claude/prompt-caching -- checked 2026-12-25
+- Caching: opt-in, kept for 5 minutes after the last use. The minimum is 512 tokens for the current models, Fable 5 and 5.1, Opus 5 and 5.5, and Sonnet 5.5. It is 1,024 for Sonnet 5, Opus 4.8 and Sonnet 4.6, 2,048 for Opus 4.7, and 4,096 for Opus 4.6, Opus 4.5 and Haiku 4.5 -- https://platform.claude.com/docs/en/build-with-claude/prompt-caching -- checked 2026-12-25
 - Claude Haiku 5.5 with a prompt over 100,000 tokens: the whole request costs $0.50 in and $2.50 out -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
 - Claude 4.7 and later count about 30% more tokens for the same text -- https://platform.claude.com/docs/en/about-claude/pricing -- checked 2026-12-25
+- Claude Opus 4.5 shuts down on 22 January 2027 -- https://platform.claude.com/docs/en/about-claude/model-deprecations -- checked 2026-12-25
 - Choice: Anthropic lets the batch and cache discounts combine, but says cache hits in a batch are best effort. We never count both on one request.
 
 ## Google

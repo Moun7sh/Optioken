@@ -27,7 +27,7 @@ flowchart TD
 | Where | What it does |
 |---|---|
 | `app.py` | Routes, security headers and error pages |
-| `tokenpilot/catalogue.py`, `tiers.py` | 33 models with their prices and test scores, and the quality bars |
+| `tokenpilot/catalogue.py`, `tiers.py` | 52 models with their prices and test scores, and the quality bars |
 | `tokenpilot/engine.py` | All cost arithmetic |
 | `tokenpilot/report.py` | Turns a plan into sentences |
 | `tokenpilot/intake.py` | The only AI call |
@@ -95,7 +95,7 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 
 ## Keeping AI cost and latency bounded
 
-- **Cost per call.** At most 1,800 characters in and 4,000 tokens out, thinking included. A token is at least one byte, so the size of the request in bytes is an upper limit for its tokens. At GPT-6 Luna's highest prices a call costs at most $0.0042. A typical one should cost about $0.0006.
+- **Cost per call.** At most 1,800 characters in and 4,000 tokens out, thinking included. A token is at least one byte, so the size of the request in bytes is an upper limit for its tokens. At GPT-6 Luna's highest prices a call costs at most $0.0043. A typical one should cost about $0.0006.
 - **Cost per day.** Before each call the server sets aside its highest possible cost in one database statement, so simultaneous requests cannot pass $5 together. After the call it gives back what was not used. If a call times out, the money stays set aside, because OpenAI may still bill for it.
 - **When the $5 is gone.** Visitors read "The AI helper has used its budget for today and is back tomorrow. Please fill in the form below instead." Everything else keeps working. The budget resets at midnight UTC.
 - **A second lock.** Use a separate OpenAI project with its own [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits), in case the key leaks or this code is wrong.

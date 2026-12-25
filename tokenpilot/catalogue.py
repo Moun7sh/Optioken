@@ -93,7 +93,8 @@ PROVIDERS = {
 
 # Caching rules. The official pages and our assumptions are listed in PRICING_SOURCES.md.
 _openai_cache = partial(Cache, min_tokens=1024, lifetime_minutes=30, automatic=True)
-_gpt_4_cache = partial(Cache, min_tokens=1024, lifetime_minutes=5, automatic=True)
+# These older models only keep prompts in memory, for a shorter time.
+_openai_memory = partial(_openai_cache, lifetime_minutes=5)
 _claude_cache = partial(Cache, lifetime_minutes=5, automatic=False)
 _gemini_4_cache = partial(
     Cache, min_tokens=4096, lifetime_minutes=5, automatic=True, uncached_tail=2050
@@ -114,12 +115,10 @@ _openai = partial(
     max_output=128_000,
     long_prompt=LongPrompt(above=272_000, input_times=2, output_times=1.5),
 )
+_older_openai = partial(_openai, status="older")
+_gpt_5 = partial(_older_openai, context=400_000, long_prompt=None)
 _gpt_4 = partial(
-    Model,
-    provider="OpenAI",
-    status="older",
-    note="OpenAI shuts this model down on 14 January 2027.",
-    shutdown="14 January 2027",
+    _older_openai, max_output=32_768, long_prompt=None, shutdown="14 January 2027"
 )
 # Anthropic: Claude 4.7 and later produce about 30% more tokens for the same text.
 _claude = partial(
@@ -129,6 +128,7 @@ _claude = partial(
     max_output=128_000,
     text_tokens=1.3,
 )
+_older_claude = partial(_claude, status="older")
 _google = partial(Model, provider="Google", context=1_048_576, max_output=65_536)
 # Savings are projected over a year, so we already use the rule Google has announced.
 _gemini_4 = partial(
@@ -157,19 +157,39 @@ _ALL = [
             Scores(335, reading=0.823, facts=27.8, coding=0.375, automation=0.603, terminal=0.429)),
     _openai("gpt-6-luna", "GPT-6 Luna", "small", 0.10, 0.50, _openai_cache(0.01, 0.125),
             Scores(306, reading=0.793, facts=-12.8, coding=0.186, automation=0.386, terminal=0.051)),
-    _openai("gpt-5.6-sol", "GPT-5.6 Sol", "flagship", 5, 30, _openai_cache(0.50, 6.25),
-            Scores(320, instructions=0.692, reading=0.817, terminal=0.212), status="older"),
-    _openai("gpt-5.6-terra", "GPT-5.6 Terra", "mid", 2, 12, _openai_cache(0.20, 2.50),
-            Scores(302, instructions=0.644, reading=0.777, facts=-12.3, terminal=0.015), status="older"),
-    _openai("gpt-5.6-luna", "GPT-5.6 Luna", "small", 0.20, 1.20, _openai_cache(0.02, 0.25),
-            Scores(296, reading=0.803, terminal=0.025), status="older"),
-    _gpt_4("gpt-4.1", "GPT-4.1", "flagship", 2, 8, _gpt_4_cache(0.50, 2),
-           Scores(199, instructions=0.430, reading=0.683), context=1_047_576, max_output=32_768),
-    _gpt_4("gpt-4.1-mini", "GPT-4.1 mini", "small", 0.40, 1.60, _gpt_4_cache(0.10, 0.40),
-           Scores(196, instructions=0.383, reading=0.440), context=1_047_576, max_output=32_768),
-    _gpt_4("gpt-4o", "GPT-4o", "flagship", 2.50, 10, _gpt_4_cache(1.25, 2.50),
+    _older_openai("gpt-6.2-astra", "GPT-6.2 Astra", "flagship", 8, 40, _openai_cache(0.40, 10),
+                  Scores(360, facts=46.8, coding=0.471, automation=0.769, terminal=0.621)),
+    _older_openai("gpt-6.1-sol", "GPT-6.1 Sol", "mid", 2, 10, _openai_cache(0.10, 2.50),
+                  Scores(344, reading=0.823, facts=41.0, coding=0.367, terminal=0.510)),
+    _older_openai("gpt-6-astra", "GPT-6 Astra", "flagship", 10, 50, _openai_cache(1, 12.50),
+                  Scores(348, reading=0.800, facts=44.6, coding=0.401, terminal=0.545)),
+    _older_openai("gpt-6-sol", "GPT-6 Sol", "mid", 2, 10, _openai_cache(0.20, 2.50),
+                  Scores(324, reading=0.837, terminal=0.258)),
+    _older_openai("gpt-5.6-sol", "GPT-5.6 Sol", "flagship", 5, 30, _openai_cache(0.50, 6.25),
+                  Scores(320, instructions=0.692, reading=0.817, terminal=0.212)),
+    _older_openai("gpt-5.6-terra", "GPT-5.6 Terra", "mid", 2, 12, _openai_cache(0.20, 2.50),
+                  Scores(302, instructions=0.644, reading=0.777, facts=-12.3, terminal=0.015)),
+    _older_openai("gpt-5.6-luna", "GPT-5.6 Luna", "small", 0.20, 1.20, _openai_cache(0.02, 0.25),
+                  Scores(296, reading=0.803, terminal=0.025)),
+    _older_openai("gpt-5.5", "GPT-5.5", "flagship", 5, 30, _openai_cache(0.50, 5),
+                  Scores(312, instructions=0.716, reading=0.843, terminal=0.091)),
+    _older_openai("gpt-5.4", "GPT-5.4", "flagship", 2.50, 15, _openai_cache(0.25, 2.50),
+                  Scores(309, instructions=0.739, reading=0.820)),
+    _gpt_5("gpt-5.4-mini", "GPT-5.4 mini", "mid", 0.75, 4.50, _openai_memory(0.075, 0.75),
+           Scores(287, instructions=0.733, reading=0.770, terminal=0.020)),
+    _gpt_5("gpt-5.4-nano", "GPT-5.4 nano", "small", 0.20, 1.25, _openai_memory(0.02, 0.20),
+           Scores(269, instructions=0.759, reading=0.767, terminal=0.005), shutdown="1 April 2027"),
+    _gpt_5("gpt-5.2", "GPT-5.2", "flagship", 1.75, 14, _openai_cache(0.175, 1.75),
+           Scores(294, instructions=0.754, reading=0.827)),
+    _gpt_5("gpt-5.1", "GPT-5.1", "flagship", 1.25, 10, _openai_cache(0.125, 1.25),
+           Scores(275, instructions=0.729, reading=0.800), shutdown="1 April 2027"),
+    _gpt_4("gpt-4.1", "GPT-4.1", "flagship", 2, 8, _openai_cache(0.50, 2),
+           Scores(199, instructions=0.430, reading=0.683), context=1_047_576),
+    _gpt_4("gpt-4.1-mini", "GPT-4.1 mini", "small", 0.40, 1.60, _openai_memory(0.10, 0.40),
+           Scores(196, instructions=0.383, reading=0.440), context=1_047_576),
+    _gpt_4("gpt-4o", "GPT-4o", "flagship", 2.50, 10, _openai_memory(1.25, 2.50),
            Scores(170, instructions=0.343, reading=0.493), context=128_000, max_output=16_384),
-    _gpt_4("gpt-4o-mini", "GPT-4o mini", "small", 0.15, 0.60, _gpt_4_cache(0.075, 0.15),
+    _gpt_4("gpt-4o-mini", "GPT-4o mini", "small", 0.15, 0.60, _openai_memory(0.075, 0.15),
            Scores(156, instructions=0.310), context=128_000, max_output=16_384),
 
     _claude("claude-fable-5-2", "Claude Fable 5.2", "flagship", 8, 40, _claude_cache(0.20, 10, 512),
@@ -181,13 +201,32 @@ _ALL = [
     _claude("claude-haiku-5-5", "Claude Haiku 5.5", "small", 0.10, 0.50, _claude_cache(0.01, 0.125, 512),
             Scores(316, reading=0.773, facts=5.3, coding=0.232, automation=0.337, terminal=0.227),
             long_prompt=LongPrompt(above=100_000, input_times=5, output_times=5)),
-    _claude("claude-opus-4-8", "Claude Opus 4.8", "flagship", 5, 25, _claude_cache(0.50, 6.25, 1024),
-            Scores(317, instructions=0.622, reading=0.777, terminal=0.217), status="older"),
-    _claude("claude-sonnet-4-6", "Claude Sonnet 4.6", "mid", 3, 15, _claude_cache(0.30, 3.75, 1024),
-            Scores(292, instructions=0.566, reading=0.800, terminal=0.025), text_tokens=1.0, status="older"),
-    _claude("claude-haiku-4-5", "Claude Haiku 4.5", "small", 1, 5, _claude_cache(0.10, 1.25, 4096),
-            Scores(246, instructions=0.543, reading=0.743, facts=-1.8, coding=0.004, terminal=0.0),
-            context=200_000, max_output=64_000, text_tokens=1.0, status="older"),
+    _older_claude("claude-fable-5-1", "Claude Fable 5.1", "flagship", 10, 50, _claude_cache(0.25, 12.50, 512),
+                  Scores(339, reading=0.837, facts=39.9, coding=0.303, terminal=0.520)),
+    _older_claude("claude-fable-5", "Claude Fable 5", "flagship", 10, 50, _claude_cache(1, 12.50, 512),
+                  Scores(330, instructions=0.635, reading=0.823, terminal=0.419)),
+    _older_claude("claude-opus-5-5", "Claude Opus 5.5", "flagship", 4, 20, _claude_cache(0.20, 5, 512),
+                  Scores(346, reading=0.827, facts=42.4, coding=0.359, automation=0.547, terminal=0.561)),
+    _older_claude("claude-sonnet-5-5", "Claude Sonnet 5.5", "mid", 2, 10, _claude_cache(0.10, 2.50, 512),
+                  Scores(335, reading=0.780, facts=18.7, coding=0.255, automation=0.496, terminal=0.439)),
+    _older_claude("claude-opus-5", "Claude Opus 5", "flagship", 5, 25, _claude_cache(0.50, 6.25, 512),
+                  Scores(330, reading=0.790, terminal=0.455)),
+    _older_claude("claude-sonnet-5", "Claude Sonnet 5", "mid", 2, 10, _claude_cache(0.20, 2.50, 1024),
+                  Scores(294, reading=0.767, terminal=0.051)),
+    _older_claude("claude-opus-4-8", "Claude Opus 4.8", "flagship", 5, 25, _claude_cache(0.50, 6.25, 1024),
+                  Scores(317, instructions=0.622, reading=0.777, terminal=0.217)),
+    _older_claude("claude-opus-4-7", "Claude Opus 4.7", "flagship", 5, 25, _claude_cache(0.50, 6.25, 2048),
+                  Scores(311, instructions=0.586, reading=0.787)),
+    _older_claude("claude-opus-4-6", "Claude Opus 4.6", "flagship", 5, 25, _claude_cache(0.50, 6.25, 4096),
+                  Scores(295, instructions=0.531, reading=0.780), text_tokens=1.0),
+    _older_claude("claude-sonnet-4-6", "Claude Sonnet 4.6", "mid", 3, 15, _claude_cache(0.30, 3.75, 1024),
+                  Scores(292, instructions=0.566, reading=0.800, terminal=0.025), text_tokens=1.0),
+    _older_claude("claude-opus-4-5", "Claude Opus 4.5", "flagship", 5, 25, _claude_cache(0.50, 6.25, 4096),
+                  Scores(284, instructions=0.580, reading=0.773), context=200_000, max_output=64_000,
+                  text_tokens=1.0, shutdown="22 January 2027"),
+    _older_claude("claude-haiku-4-5", "Claude Haiku 4.5", "small", 1, 5, _claude_cache(0.10, 1.25, 4096),
+                  Scores(246, instructions=0.543, reading=0.743, facts=-1.8, coding=0.004, terminal=0.0),
+                  context=200_000, max_output=64_000, text_tokens=1.0),
 
     _gemini_4("gemini-4-carbon", "Gemini 4 Carbon", "flagship", 4, 20, _gemini_4_cache(0.20, 5),
             Scores(353, facts=53.5, coding=0.406, automation=0.775, terminal=0.667)),

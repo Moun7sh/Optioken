@@ -98,8 +98,8 @@ def place(model: Model, task: Task) -> Placement:
     if (model.id, task) in JUDGED:
         return Placement(JUDGED[model.id, task][0], False)
     if task in ("Code", "Agent"):
-        # The GPT-4 models never ran Terminal-Bench 4.1. On its predecessor they scored far
-        # below Claude Sonnet 4.6, which does not reach tier 1 here.
+        # Some older models never ran Terminal-Bench 4.1. On its predecessor they all scored
+        # below GPT-5.5, which does not reach tier 1 here.
         return Placement(_tier(model.scores, _TERMINAL) or 0, False)
     general = _tier(model.scores, _GENERAL)
     assert general is not None  # every model has a general score

@@ -1,6 +1,6 @@
 # TokenPilot
 
-TokenPilot shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 33 models.
+TokenPilot shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 52 models.
 
 **Live app:** not deployed yet
 **Demo video:** [demo.mp4](demo.mp4) (77 seconds, no sound)
@@ -21,7 +21,7 @@ TokenPilot is a free tool by Meterline, a fictional company that sells committed
 
 ## What it does
 
-- Prices up to eight workloads on 33 models from OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq.
+- Prices up to eight workloads on 52 models from OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq.
 - Turns a plain-English description into a draft of the form, and marks every guess for you to check.
 - Finds savings from batch prices, prompt caching, a cheaper model and routing, without counting a dollar twice.
 - Says so when there is little to save, and offers to write when prices drop.
@@ -80,7 +80,7 @@ docker run --publish 8000:8000 --volume tokenpilot:/data tokenpilot
 
 1. **Savings are measured in sequence, not one at a time.** Added up separately, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. The price is that each number depends on the order, so we had to pick one and defend it: easiest first, so that you can stop after any step.
 2. **The AI has to quote the visitor's text.** Code looks up each quote, and anything without one is marked as a guess. Visitors have more to check that way, but no invented number looks like a fact. The first version let the AI list its own guesses, and nothing could tell whether that list was true.
-3. **Quality comes from published tests, not from the visitor's prompts.** That covers 33 models in an instant and costs nothing. It also means we cannot know how a model does on your work, so the report warns about clear steps down, marks our own judgements and says to test before switching.
+3. **Quality comes from published tests, not from the visitor's prompts.** That covers 52 models in an instant and costs nothing. It also means we cannot know how a model does on your work, so the report warns about clear steps down, marks our own judgements and says to test before switching.
 4. **Anyone with the link can open a report.** No accounts means one step fewer and easy sharing, which is how this tool spreads. The price is that volumes are visible, so the form says so before you calculate. Links cannot be guessed, search engines are told to stay away, and contact details live in another table.
 5. **Python on the server, TypeScript in the browser.** The first version was a Python API with untyped page scripts. We kept the language, the routes and the server-rendered pages, and rewrote the scripts in TypeScript. One language would be simpler, because a few formatting rules now exist twice. In return the report is finished HTML for every reader and every link preview.
 
