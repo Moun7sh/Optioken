@@ -411,7 +411,7 @@ def _trade_off(plan: Plan, model: Model) -> str:
     test, old_score, new_score = _scores(line, old, model)
     parts = [f"Scores {new_score} on {test}. {old.name} scores {old_score}."]
     if model.provider == old.provider:
-        parts.append("Same provider, so only the model name changes.")
+        parts.append("Same provider, so you keep your account and SDK.")
     else:
         parts.append("New provider, so check its data terms and retest your prompts.")
     if model.context < old.context / 2:
