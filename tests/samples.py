@@ -25,7 +25,7 @@ def line(**changes: Any) -> Line:
     return Line(**(SAMPLE | changes))
 
 
-def plan(providers: list[str] | None = None, **changes: Any) -> Plan:
+def plan(providers: list[str] | None = None, /, **changes: Any) -> Plan:
     return make_plan(
         line(**changes), list(PROVIDERS) if providers is None else providers
     )

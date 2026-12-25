@@ -1,5 +1,8 @@
 *.db*
 .env*
-__pycache__/
+!.env.example
 .*cache/
 .venv/
+.vercel/
+__pycache__/
+node_modules/
