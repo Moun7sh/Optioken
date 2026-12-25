@@ -61,6 +61,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --tag tokenpilot .
-      - run: docker run --detach --publish 8000:8000 tokenpilot
+      - run: docker build --tag optioken .
+      - run: docker run --detach --publish 8000:8000 optioken
       - run: curl --fail --silent --retry 10 --retry-all-errors localhost:8000/health

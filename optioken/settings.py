@@ -25,7 +25,7 @@ def settings() -> Settings:
         database=env("DATABASE_URL")
         or env("POSTGRES_URL")
         or env("DATABASE")
-        or "tokenpilot.db",
+        or "optioken.db",
         openai_key=env("OPENAI_API_KEY", ""),
         resend_key=env("RESEND_KEY", ""),
         from_email=env("FROM_EMAIL", ""),

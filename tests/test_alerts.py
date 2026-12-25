@@ -9,11 +9,11 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
+from optioken.alerts import send_alerts
+from optioken.catalogue import MODELS
+from optioken.store import Lead, database, load_report, save_lead, save_report
 from tests.conftest import FakeApi
 from tests.samples import SAMPLE
-from tokenpilot.alerts import send_alerts
-from tokenpilot.catalogue import MODELS
-from tokenpilot.store import Lead, database, load_report, save_lead, save_report
 
 WATCHER = {"email": "ada@example.com", "alerts": True}
 

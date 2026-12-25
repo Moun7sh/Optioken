@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from optioken.catalogue import CHECKED, MODELS, PROVIDERS, Model
+from optioken.intake import PROMPT, Answer
+from optioken.store import database
+from optioken.tiers import TASKS, place
 from tests.conftest import POSTGRES
 from tests.samples import SAMPLE
-from tokenpilot.catalogue import CHECKED, MODELS, PROVIDERS, Model
-from tokenpilot.intake import PROMPT, Answer
-from tokenpilot.store import database
-from tokenpilot.tiers import TASKS, place
 
 ROOT = Path(__file__).parent.parent
 
@@ -195,7 +195,7 @@ def test_the_prompt_page_shows_what_we_send():
 
 
 def test_the_readme_explains_every_setting():
-    used = set(re.findall(r'env\("([A-Z_]+)"', read("tokenpilot/settings.py")))
+    used = set(re.findall(r'env\("([A-Z_]+)"', read("optioken/settings.py")))
     # Hosts set these themselves.
     used -= {"POSTGRES_URL", "VERCEL", "VERCEL_PROJECT_PRODUCTION_URL"}
     assert used == set(re.findall(r"^([A-Z_]+)=", read(".env.example"), re.MULTILINE))

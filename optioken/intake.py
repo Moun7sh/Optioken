@@ -20,11 +20,11 @@ from pydantic import (
     WithJsonSchema,
 )
 
-from tokenpilot.catalogue import MODELS
-from tokenpilot.limits import AI_BUDGET, DAY, give_back, take
-from tokenpilot.settings import settings
-from tokenpilot.tiers import Requirement, Task
-from tokenpilot.workload import MAX_LINES, Line
+from optioken.catalogue import MODELS
+from optioken.limits import AI_BUDGET, DAY, give_back, take
+from optioken.settings import settings
+from optioken.tiers import Requirement, Task
+from optioken.workload import MAX_LINES, Line
 
 READER = MODELS["gpt-6-luna"]
 MAX_ANSWER = 4000  # tokens, thinking included

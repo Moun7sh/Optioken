@@ -6,9 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi import HTTPException, Request
 
-from tokenpilot import limits
-from tokenpilot.limits import HOUR, PER_VISITOR, address, give_back, take, visit
-from tokenpilot.store import database
+from optioken import limits
+from optioken.limits import HOUR, PER_VISITOR, address, give_back, take, visit
+from optioken.store import database
 
 pytestmark = pytest.mark.usefixtures("db")
 

@@ -4,8 +4,8 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from tokenpilot.catalogue import MODELS, PROVIDERS
-from tokenpilot.tiers import Requirement, Task
+from optioken.catalogue import MODELS, PROVIDERS
+from optioken.tiers import Requirement, Task
 
 Percent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 Tokens = Annotated[float, Field(ge=0, le=2_000_000, allow_inf_nan=False)]

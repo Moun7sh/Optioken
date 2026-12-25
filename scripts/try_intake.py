@@ -9,7 +9,7 @@ It needs OPENAI_API_KEY and costs about a cent.
 
 import sys
 
-from tokenpilot.intake import Draft, IntakeError, read
+from optioken.intake import Draft, IntakeError, read
 
 Facts = dict[str, str | float | None]
 

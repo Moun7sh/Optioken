@@ -4,7 +4,7 @@
 
 A qualified lead is a person who leaves an email address on a report that found more than $1,000 a month.
 
-It is the one number that needs everything to work. The right people have to arrive, trust us with real volumes, find savings that matter and want to hear more. It is also what Meterline gets out of a free tool. People need TokenPilot when a bill or a price changes, a few times a year, so counting daily users would say nothing.
+It is the one number that needs everything to work. The right people have to arrive, trust us with real volumes, find savings that matter and want to hear more. It is also what Meterline gets out of a free tool. People need Optioken when a bill or a price changes, a few times a year, so counting daily users would say nothing.
 
 ## Three numbers that drive it
 

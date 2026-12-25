@@ -10,8 +10,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from tokenpilot.catalogue import CHECKED, PROVIDERS, Model
-from tokenpilot.engine import (
+from optioken.catalogue import CHECKED, PROVIDERS, Model
+from optioken.engine import (
     COMMITMENT,
     EASY_SHARE,
     LEVERS,
@@ -22,8 +22,8 @@ from tokenpilot.engine import (
     make_plan,
     text_growth,
 )
-from tokenpilot.tiers import MAIN_TEST, TIER_NAMES, compare, place
-from tokenpilot.workload import Line, Work
+from optioken.tiers import MAIN_TEST, TIER_NAMES, compare, place
+from optioken.workload import Line, Work
 
 TASK_WORDS = {
     "Chat": "chat",

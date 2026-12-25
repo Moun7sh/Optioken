@@ -6,11 +6,11 @@ from typing import Any
 import httpx2
 import pytest
 
+from optioken import intake
+from optioken.intake import Answer, IntakeError, read
+from optioken.limits import AI_BUDGET, DAY, take
+from optioken.store import database
 from tests.conftest import FakeApi
-from tokenpilot import intake
-from tokenpilot.intake import Answer, IntakeError, read
-from tokenpilot.limits import AI_BUDGET, DAY, take
-from tokenpilot.store import database
 
 pytestmark = pytest.mark.usefixtures("db")
 

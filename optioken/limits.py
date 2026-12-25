@@ -10,8 +10,8 @@ import time
 
 from fastapi import HTTPException, Request
 
-from tokenpilot.settings import settings
-from tokenpilot.store import database
+from optioken.settings import settings
+from optioken.store import database
 
 HOUR = 3600
 DAY = 24 * HOUR

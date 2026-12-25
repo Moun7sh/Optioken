@@ -1,14 +1,14 @@
-# TokenPilot
+# Optioken
 
 [![CI](https://github.com/Moun7sh/Optioken/actions/workflows/ci.yml/badge.svg)](https://github.com/Moun7sh/Optioken/actions/workflows/ci.yml)
 
-TokenPilot shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 52 models.
+Optioken shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 52 models.
 
 **Live app:** not deployed yet
 
 **Demo video:** [demo.mp4](demo.mp4) (83 seconds, no sound)
 
-TokenPilot is a free tool by Meterline, a fictional company that sells committed LLM capacity.
+Optioken is a free tool by Meterline, a fictional company that sells committed LLM capacity.
 
 ## Screenshots
 
@@ -76,8 +76,8 @@ Vercel calls the price alerts once a day (`vercel.json`). Tables are created on 
 Anywhere else, use the Dockerfile. It keeps a SQLite file on the `/data` volume unless you set `DATABASE_URL`:
 
 ```sh
-docker build --tag tokenpilot .
-docker run --publish 8000:8000 --volume tokenpilot:/data tokenpilot
+docker build --tag optioken .
+docker run --publish 8000:8000 --volume optioken:/data optioken
 ```
 
 ## Decisions

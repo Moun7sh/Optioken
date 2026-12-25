@@ -3,9 +3,9 @@
 import pytest
 from pydantic import ValidationError
 
+from optioken.catalogue import PROVIDERS
+from optioken.workload import MAX_LINES, Work
 from tests.samples import SAMPLE, line
-from tokenpilot.catalogue import PROVIDERS
-from tokenpilot.workload import MAX_LINES, Work
 
 
 @pytest.mark.parametrize(

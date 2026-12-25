@@ -9,11 +9,11 @@ import logging
 
 from pydantic import ValidationError
 
-from tokenpilot.engine import WORTH_IT
-from tokenpilot.mail import send_alert
-from tokenpilot.report import build_report
-from tokenpilot.store import save_report, set_alert_cost, watchers
-from tokenpilot.workload import Work
+from optioken.engine import WORTH_IT
+from optioken.mail import send_alert
+from optioken.report import build_report
+from optioken.store import save_report, set_alert_cost, watchers
+from optioken.workload import Work
 
 log = logging.getLogger(__name__)
 

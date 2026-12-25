@@ -28,7 +28,7 @@ Ask about what they did, not what they would do. Show the tool last, so that it 
 4. What have you tried to bring it down, and what got in the way?
 5. How did you choose your current model? When did you last compare it with another?
 6. How would you notice that a cheaper model is not good enough?
-7. Put their numbers into TokenPilot together, or let them open their usage CSV. What do you not believe here?
+7. Put their numbers into Optioken together, or let them open their usage CSV. What do you not believe here?
 8. Whom would you send this report to, and what would they ask?
 
 Write down their exact words. A quote is what they said, not what they meant.
@@ -57,7 +57,7 @@ The product rests on three guesses. Listen for anything that contradicts them.
 
 **What surprised me most:**
 
-**What it changed in TokenPilot:**
+**What it changed in Optioken:**
 
 ## Conversation 2
 
@@ -73,7 +73,7 @@ The product rests on three guesses. Listen for anything that contradicts them.
 
 **What surprised me most:**
 
-**What it changed in TokenPilot:**
+**What it changed in Optioken:**
 
 ## Conversation 3
 
@@ -89,4 +89,4 @@ The product rests on three guesses. Listen for anything that contradicts them.
 
 **What surprised me most:**
 
-**What it changed in TokenPilot:**
+**What it changed in Optioken:**

@@ -5,9 +5,8 @@ import random
 
 import pytest
 
-from tests.samples import line, plan
-from tokenpilot.catalogue import MODELS, PROVIDERS
-from tokenpilot.engine import (
+from optioken.catalogue import MODELS, PROVIDERS
+from optioken.engine import (
     ROUTABLE,
     WORTH_IT,
     Setup,
@@ -16,7 +15,8 @@ from tokenpilot.engine import (
     make_plan,
     monthly_cost,
 )
-from tokenpilot.tiers import REQUIREMENTS, TASKS, place
+from optioken.tiers import REQUIREMENTS, TASKS, place
+from tests.samples import line, plan
 
 OPUS = MODELS["claude-opus-5-6"]
 BUSY = 1_000_000  # enough requests for the highest cache hit rate, 95%

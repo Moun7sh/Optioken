@@ -2,10 +2,10 @@
 
 from typing import Any
 
-from tokenpilot.catalogue import PROVIDERS
-from tokenpilot.engine import Plan, make_plan
-from tokenpilot.report import Report, build_report
-from tokenpilot.workload import Line, Work
+from optioken.catalogue import PROVIDERS
+from optioken.engine import Plan, make_plan
+from optioken.report import Report, build_report
+from optioken.workload import Line, Work
 
 # 1,000 requests of 1,000 tokens in and 500 out on Claude Opus 5.6 ($4 in, $20 out):
 # 1,000 x (1,000 x $4 + 500 x $20) / 1,000,000 = $14.00 a month.

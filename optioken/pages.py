@@ -6,9 +6,9 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
-from tokenpilot.catalogue import CHECKED, MODELS, PROVIDERS
-from tokenpilot.report import long_date, money, price
-from tokenpilot.settings import settings
+from optioken.catalogue import CHECKED, MODELS, PROVIDERS
+from optioken.report import long_date, money, price
+from optioken.settings import settings
 
 TEMPLATES = Path(__file__).parent.parent / "templates"
 

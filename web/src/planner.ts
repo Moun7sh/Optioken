@@ -24,7 +24,7 @@ let drafts = [example(catalogue)];
 let review = ""; // what the user must check first, if we filled in the form for them
 let untouched = true; // still our example, so it can be replaced without asking
 
-const saved = read("pilot");
+const saved = read("optioken");
 if (Array.isArray(saved) && saved.length) {
   drafts = saved.slice(0, catalogue.most).map((line) => clean(line, catalogue));
   const pending = read("pending");
@@ -44,7 +44,7 @@ export function complete() {
 /** Marks this draft as new, so the server does not take it for one it already has. */
 function changed(): void {
   untouched = false;
-  write("pilot", drafts);
+  write("optioken", drafts);
   write("pending", review);
   write("draft", Date.now().toString(36) + Math.random().toString(36).slice(2));
   update();
