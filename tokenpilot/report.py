@@ -4,6 +4,10 @@ Every number here comes from the engine or the catalogue. A saved report is a sn
 so it keeps its own copy of the words and prices it was built from.
 """
 
+from collections.abc import Mapping
+from datetime import date
+from typing import Any, Literal
+
 from pydantic import BaseModel
 
 from tokenpilot.catalogue import CHECKED, PROVIDERS, Model
@@ -101,13 +105,61 @@ def money(dollars: float) -> str:
     return f"${dollars:,.0f}" if dollars >= 100 else f"${dollars:,.2f}"
 
 
-def _price(dollars: float) -> str:
+def long_date(iso_date: str) -> str:
+    day = date.fromisoformat(iso_date)
+    return f"{day.day} {day:%B %Y}"
+
+
+Verdict = Literal["empty", "efficient", "small", "save"]
+
+
+def verdict(report: Mapping[str, Any]) -> Verdict:
+    """How to describe a result without making a small saving sound like a big one."""
+    if not report["start"]:
+        return "empty"
+    if report["percent"] < 5:
+        return "efficient"
+    return "small" if report["save"] < 50 else "save"
+
+
+def headline(report: Mapping[str, Any]) -> tuple[str, str]:
+    """A title and one line of text, used on the page and wherever its link is shared."""
+    start, cost, save = (money(report[key]) for key in ("start", "cost", "save"))
+    match verdict(report):
+        case "empty":
+            return (
+                "This stack costs nothing yet",
+                "At the volumes entered, there is nothing to pay and nothing to save.",
+            )
+        case "efficient":
+            found = "nothing cheaper that meets the same quality bar"
+            if report["save"]:
+                found = f"only {save} a month to save, which is hardly worth the work"
+            return (
+                "This stack is already efficient",
+                f"It costs {start} a month. We found {found}.",
+            )
+        case "small":
+            return (
+                "There is little to save here",
+                f"This stack costs {start} a month. The changes below would take off "
+                f"{save}.",
+            )
+        case "save":
+            return (
+                f"This stack could cost {save} less a month",
+                f"The bill would go from {start} to {cost} a month. That is "
+                f"{money(report['save'] * 12)} a year.",
+            )
+
+
+def price(dollars: float) -> str:
     """A list price per million tokens, with as many decimals as it needs."""
     return f"${dollars:.2f}" if round(dollars, 2) == dollars else f"${dollars:g}"
 
 
 def _prices(model: Model) -> str:
-    return f"{_price(model.input)} in and {_price(model.output)} out"
+    return f"{price(model.input)} in and {price(model.output)} out"
 
 
 def _scores(line: Line, old: Model, new: Model) -> tuple[str, str, str]:
@@ -244,8 +296,8 @@ def _caching_step(plan: Plan) -> tuple[str, str]:
             )
         return (
             f"Turn on prompt caching for the {shared:,.0f} tokens that repeat",
-            f"A cached token costs {_price(cache.read)} per million instead of "
-            f"{_price(model.input)}.",
+            f"A cached token costs {price(cache.read)} per million instead of "
+            f"{price(model.input)}.",
         )
     if not line.repeated:
         reason = "These prompts share no repeated text."

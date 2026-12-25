@@ -65,3 +65,43 @@ class Work(BaseModel):
         if not set(value) <= set(PROVIDERS):
             raise ValueError("Choose providers from the list.")
         return value
+
+
+# The made-up company behind the example report.
+EXAMPLE = Work(
+    lines=[
+        Line(
+            model="claude-sonnet-4-6",
+            requests=120_000,
+            input=4000,
+            output=350,
+            task="Chat",
+            requirement="Must stay frontier",
+            repeated=70,
+            delay=0,
+            routing_ok=True,
+        ),
+        Line(
+            model="gpt-4.1",
+            requests=600_000,
+            input=900,
+            output=60,
+            task="Extraction / classification",
+            requirement="Good enough",
+            repeated=40,
+            delay=100,
+        ),
+        Line(
+            model="claude-opus-5-6",
+            requests=20_000,
+            input=18_000,
+            output=1500,
+            task="Code",
+            requirement="Must stay frontier",
+            repeated=75,
+            delay=0,
+        ),
+    ]
+)
+# What a new workload in the form starts with. The form marks each value as an example.
+SAMPLE = EXAMPLE.lines[0].model_copy(update={"routing_ok": False})
