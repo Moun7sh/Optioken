@@ -1,6 +1,6 @@
 # Tests
 
-There are 348 tests: 336 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 349 tests: 337 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -31,9 +31,11 @@ You need no keys and no internet connection, because prepared answers stand in f
 
 ## What no test covers
 
-- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and should cost less than a cent.
+- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent.
 - **Real email.** Leave your own address on a report of the deployed app.
-- **Lighthouse.** Run it on the deployed address.
+- **Vercel itself.** The app has not run there yet. On 25 December 2026, Vercel's build tool (version 57.0.0) packed it without errors, and the packed files ran on a laptop with Postgres. After you deploy, open `/health` and make a report.
+- **Lighthouse.** It has to run on the deployed address. On a local copy, the home page and the example report scored 100 for performance, accessibility and best practices (25 December 2026, Lighthouse 13.9.1, mobile). Real networks are slower, so expect less online.
+- **Accessibility rules.** We ran axe by hand on 13 page states, such as open dialogs and error messages, in light and dark mode. It found no violations.
 
 ## Every test
 
@@ -209,7 +211,7 @@ The daily job that tells people when prices drop for their stack.
 - `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
 - `test_only_the_scheduler_can_start_the_job`
 
-### tests/test_app.py (37)
+### tests/test_app.py (38)
 
 The web server: pages, link previews, privacy, bad input and failures.
 
@@ -232,6 +234,7 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_people_get_a_page_and_scripts_get_json`
 - `test_a_database_failure_is_explained`
 - `test_an_unexpected_error_does_not_show_its_details`
+- `test_vercel_is_told_how_to_run_the_app`
 - `test_every_answer_has_security_headers`
 - `test_pages_need_nothing_the_policy_forbids`
 

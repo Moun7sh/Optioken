@@ -1,6 +1,8 @@
 """The daily job that tells people when prices drop for their stack."""
 
 import dataclasses
+import json
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -93,9 +95,11 @@ def test_a_report_we_can_no_longer_price_does_not_stop_the_others(
 def test_only_the_scheduler_can_start_the_job(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ):
+    [job] = json.loads(Path("vercel.json").read_text("utf-8"))["crons"]
+
     def status(header: str) -> int:
         headers = {b"Authorization": header.encode()}
-        return client.get("/tasks/price-alerts", headers=headers).status_code
+        return client.get(job["path"], headers=headers).status_code
 
     assert status("Bearer ") == 401  # no secret is set, so nobody may
     monkeypatch.setenv("CRON_SECRET", "secret")
