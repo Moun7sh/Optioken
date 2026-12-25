@@ -99,7 +99,11 @@ def optimize(w: Line) -> dict:
     change = start - base(chosen)
     route = 0.0
     # Evaluate a conservative route as a mutually exclusive alternative.
-    easy = min((base(r), n) for n, r in rates.items() if tier(r) >= floor)
+    easy = min(
+        (base(r), n)
+        for n, r in rates.items()
+        if tier(r) >= (1 if floor == 2 else floor)
+    )
     possible = 0.25 * max(0, start - easy[0])
     if tier(current) >= floor and start - possible < cost:
         name = f"75% {w.model} + 25% {easy[1]}"

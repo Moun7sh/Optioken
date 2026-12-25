@@ -1,7 +1,198 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>TokenPilot · LLM cost calculator</title>
 {% if r %}<meta property="og:title" content="TokenPilot • {{[0,r.save]|max|usd}} potential monthly savings"><meta property="og:image" content="{{origin}}/image/{{rid}}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{origin}}/image/{{rid}}"><meta name="robots" content="noindex">{% endif %}
-<style>
-*{box-sizing:border-box}body{font:16px/1.5 Arial,sans-serif;color:#091333;margin:auto;width:min(1130px,92%);padding-bottom:60px}nav,.row,header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}nav{padding:21px 0;border-bottom:1px solid #dee4ef}a,.link{color:#093cd3;text-decoration:none;font-weight:600}.brand,h1,h2,strong{font-family:Georgia,serif;letter-spacing:-.04em;color:#071033}.brand{font-size:26px}h1{font-size:clamp(42px,6vw,76px);line-height:1.01;margin:0}header{margin:46px 0 32px}header div{flex:1}header svg{width:35%}h2{margin:0;font-size:25px}p,small{color:#465473}section,details{border:1px solid #d4dcef;padding:23px;border-radius:15px;margin:16px 0;box-shadow:0 5px 16px #15305c06}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:15px}label{font-size:14px;font-weight:600}input,select,textarea,button{font:inherit;font-weight:400;padding:12px;border:1px solid #b4bfd6;border-radius:8px;color:inherit;background:white;max-width:100%}input,select,textarea{margin-top:6px;width:100%;font-size:16px}textarea{resize:vertical}button,summary{cursor:pointer}button{background:#103fe1;color:white;border:0;font-weight:600;padding:13px 20px}.link{background:none;padding:6px}strong{display:block;font-size:clamp(23px,3vw,36px);overflow-wrap:anywhere}em{color:#103fe1;font-style:normal}.soft{background:#f4f7ff}meter{width:100%}article{margin:15px 0}article div{height:9px;background:#e8edfb;border-radius:8px}i{display:block;background:#174bfc;height:100%;border-radius:8px}summary{font-weight:bold}button:disabled{opacity:.55}b{color:#123aca}#msg{color:#853400}footer{margin-top:40px} @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}header svg{display:none}section{padding:16px}nav{font-size:14px}header{margin:28px 0}.brand{font-size:22px}}@media(max-width:480px){.grid{grid-template-columns:1fr}nav a:nth-child(2){display:none}}
+<style>* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  color: #091333;
+  margin: auto;
+  width: min(1130px, 92%);
+  padding-bottom: 60px;
+}
+nav,
+.row,
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+nav {
+  padding: 21px 0;
+  border-bottom: 1px solid #dee4ef;
+}
+a,
+.link {
+  color: #093cd3;
+  text-decoration: none;
+  font-weight: 600;
+}
+.brand,
+h1,
+h2,
+strong {
+  font-family: Georgia, serif;
+  letter-spacing: -0.04em;
+  color: #071033;
+}
+.brand {
+  font-size: 26px;
+}
+h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  line-height: 1.01;
+  margin: 0;
+}
+header {
+  margin: 46px 0 32px;
+}
+header div {
+  flex: 1;
+}
+header svg {
+  width: 35%;
+}
+h2 {
+  margin: 0;
+  font-size: 25px;
+}
+p,
+small {
+  color: #465473;
+}
+section,
+details {
+  border: 1px solid #d4dcef;
+  padding: 23px;
+  border-radius: 15px;
+  margin: 16px 0;
+  box-shadow: 0 5px 16px #15305c06;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 15px;
+}
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  font-weight: 400;
+  padding: 12px;
+  border: 1px solid #b4bfd6;
+  border-radius: 8px;
+  color: inherit;
+  background: white;
+  max-width: 100%;
+}
+input,
+select,
+textarea {
+  margin-top: 6px;
+  width: 100%;
+  font-size: 16px;
+}
+textarea {
+  resize: vertical;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  background: #103fe1;
+  color: white;
+  border: 0;
+  font-weight: 600;
+  padding: 13px 20px;
+}
+.link {
+  background: none;
+  padding: 6px;
+}
+strong {
+  display: block;
+  font-size: clamp(23px, 3vw, 36px);
+  overflow-wrap: anywhere;
+}
+em {
+  color: #103fe1;
+  font-style: normal;
+}
+.soft {
+  background: #f4f7ff;
+}
+meter {
+  width: 100%;
+}
+article {
+  margin: 15px 0;
+}
+article div {
+  height: 9px;
+  background: #e8edfb;
+  border-radius: 8px;
+}
+i {
+  display: block;
+  background: #174bfc;
+  height: 100%;
+  border-radius: 8px;
+}
+summary {
+  font-weight: bold;
+}
+button:disabled {
+  opacity: 0.55;
+}
+b {
+  color: #123aca;
+}
+#msg {
+  color: #853400;
+}
+footer {
+  margin-top: 40px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  header svg {
+    display: none;
+  }
+  section {
+    padding: 16px;
+  }
+  nav {
+    font-size: 14px;
+  }
+  header {
+    margin: 28px 0;
+  }
+  .brand {
+    font-size: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav a:nth-child(2) {
+    display: none;
+  }
+}
 </style>
 <nav><a class=brand href="/"> <svg width="32" height="23" viewBox="0 0 100 75" aria-hidden=true><path fill="#164aff" d="M0 34L100 0 66 67 45 54 30 75 26 43Z"/><path fill="#041d98" d="M26 43L100 0 39 49 30 75Z"/></svg> TokenPilot</a><a href="#method">How it works</a><a href="/">{% if r %}New estimate ↗{% else %}LLM cost calculator{% endif %}</a></nav>
 <main>
@@ -15,10 +206,10 @@
 <p>Review the example values before calculating. Anyone with the generated link can view your models, volumes and savings.</p></form>
 {% else %}
 <header><div><h1>{{[0,r.save]|max|usd}}<br><em>monthly savings</em></h1><p>{% if r.save<0 %}Meeting your quality target adds {{(-r.save)|usd}} per month.{% elif r.save<50 %}Limited savings. Consider keeping your setup.{% else %}Estimated from your workloads at current snapshot rates.{% endif %}</p></div><button id=copy>Copy public link</button></header>
-<section class="grid soft">{% for label,v in [('Current / month',r.start),('Optimized / month',r.cost),('Annual savings',[0,r.save*12]|max),('Extra 20% scenario',r.cost*.2)] %}<div>{{label}}<strong>{{v|usd}}</strong></div>{% endfor %}</section>
+<section class="grid soft">{% for label,v in [('Current / month',r.start),('Optimized / month',r.cost),('Annual savings',[0,r.save*12]|max),('Extra 20% scenario',r.cost*0.2)] %}<div>{{label}}<strong>{{v|usd}}</strong></div>{% endfor %}</section>
 <section><h2>Where the difference comes from</h2>
 {% for k,v in r.bars.items() %}<article><span class=row>{{k}}<b>{{v|usd}}</b></span><div><i style="width:{{100*(v|abs)/([r.start,r.cost]|max)}}%"></i></div></article>{% endfor %}
-<small>Negative amounts are added costs. Meterline’s hypothetical 20% discount on remaining spend is separate. With it, monthly cost would be {{(r.cost*.8)|usd}}.</small></section>
+<small>Negative amounts are added costs. Meterline’s hypothetical 20% discount on remaining spend is separate. With it, monthly cost would be {{(r.cost*0.8)|usd}}.</small></section>
 {% for row in r.rows %}{% set w=row.work %}<section><div class=row><h2>{{w.task}} · {{w.model}}</h2><b>{{row.start|usd}} → {{row.cost|usd}}</b></div>
 <p>{{'{:,}'.format(w.requests)}} requests/month · {{w.input}} in / {{w.output}} out · {{w.repeated}}% repeated · {{w.delay}}% flexible · {{w.requirement}}</p>
 <b>{{row.name}}</b> · {{(row.start-row.cost)|usd}} monthly difference
@@ -33,7 +224,7 @@
 <details><summary>How accurate is this?</summary><p>Estimates use short-context text rates checked 25 Dec 2026, including promotional Gemini Flash rates through December. Annual figures extrapolate one month. We compare task tiers, apply eligible batch discounts first and model 90% hits on remaining repeated prefixes of at least 4,096 tokens across 10+ requests. Actual hits, regions, reasoning and quality vary. Validate on your own examples.</p></details>
 <details><summary>Is my data stored?</summary><p>Drafts stay in this browser. Reports persist at public links. Contact details stay separate. AI descriptions go to the configured API when you request extraction.</p></details>
 <details><summary>Can I use this without AI?</summary><p>Yes. Edit each workload directly. All estimates use formulas.</p></details>
-<details><summary>What does routing assume?</summary><p>A trial sends one in four requests to a cheaper eligible model. This cautious pilot limits exposure while you measure accuracy. It is an alternative to switching everything.</p></details>
+<details><summary>What does routing assume?</summary><p>A trial sends one in four requests to a cheaper eligible model. For Good enough, only pre-screened simple requests may drop to tier 1. This cautious pilot limits exposure while you measure accuracy. It is an alternative to switching everything.</p></details>
 <details><summary>Which prices are used?</summary><p>USD per million tokens, input / output. DeepSeek uses peak rates.</p>{% for name,x in rates.items() %}<p>{{x.provider}} · {{name}} · ${{x.inp}} / ${{x.out}}</p>{% endfor %}</details></footer></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -48,31 +239,122 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.hre
 $('lead').onsubmit=async e=>{e.preventDefault();try{$('msg').textContent=(await send('/lead/{{rid}}',Object.fromEntries(new FormData(e.target)))).message}catch(err){$('msg').textContent=err.message}}
 {% else %}
 const models={{rates|tojson}},tasks={{tasks|tojson}},levels={{quality|tojson}}
-const sample={model:'GPT-6.3 Astra',requests:40000,input:2500,output:450,task:'Chat',requirement:levels[1],repeated:40,delay:0}
-let lines=JSON.parse(localStorage.pilot||'null')||[sample]
-const labels=['Provider / model','Requests per month','Input tokens / request','Output tokens / request','Task','Quality target','Repeated input (%)','Can wait 24 hours (%)']
-function save(){localStorage.pilot=JSON.stringify(lines)}
-function draw(){
- $('items').replaceChildren()
- lines.forEach((line,i)=>{
- const box=document.createElement('section')
- box.innerHTML='<div class=row><h2><em>≋</em> Workload '+(i+1)+'</h2><button type=button class=link>Remove</button></div><div class=grid></div>'
- const rm=box.querySelector('button');rm.hidden=lines.length===1;rm.onclick=()=>{lines.splice(i,1);draw()}
- Object.keys(sample).forEach((k,j)=>{
- const label=document.createElement('label');label.textContent=labels[j]
- const opts={model:Object.keys(models),task:tasks,requirement:levels}[k]
- const field=document.createElement(opts?'select':'input')
- if(opts)opts.forEach(x=>field.add(new Option(k==='model'?models[x][0]+' · '+x:x,x)))
- else{field.type='number';field.min=j>=6?0:1;field.max=[0,1e9,64000,8000,0,0,100,100][j]}
- field.required=true;field.value=line[k];field.oninput=()=>{line[k]=opts?field.value:field.value===''?'':Number(field.value);save()}
- label.append(field);box.lastChild.append(label)
- });$('items').append(box)
- });$('add').disabled=lines.length>=8;save()
+const sample = {
+  model: "GPT-6.3 Astra",
+  requests: 40000,
+  input: 2500,
+  output: 450,
+  task: "Chat",
+  requirement: levels[1],
+  repeated: 40,
+  delay: 0,
+};
+let lines = JSON.parse(localStorage.pilot || "null") || [sample];
+const labels = [
+  "Provider / model",
+  "Requests per month",
+  "Input tokens / request",
+  "Output tokens / request",
+  "Task",
+  "Quality target",
+  "Repeated input (%)",
+  "Can wait 24 hours (%)",
+];
+function save() {
+  localStorage.pilot = JSON.stringify(lines);
 }
-draw()
-$('add').onclick=()=>{lines.push({...sample});draw()}
-$('example').onclick=()=>{$('words').value='We use GPT-6.3 Astra for 40k monthly chats and Claude Sonnet 5.6 for 200k nightly ticket classifications per month.'}
-$('parse').onclick=async()=>{$('parse').disabled=true;$('msg').textContent='Reading your description…';try{lines=(await send('/parse',{text:$('words').value})).lines;draw();$('msg').textContent='AI draft · Review every field before calculating.'}catch{$('msg').textContent='Could not extract this description. Enter your workloads manually below.'}finally{$('parse').disabled=false}}
-$('calc').onsubmit=async e=>{e.preventDefault();try{location.href=(await send('/reports',{lines})).url}catch(err){$('msg').textContent=err.message;$('msg').scrollIntoView()}}
+function draw() {
+  $("items").replaceChildren();
+  lines.forEach((line, i) => {
+    const box = document.createElement("section");
+    box.innerHTML =
+      "<div class=row><h2><em>≋</em> Workload " +
+      (i + 1) +
+      "</h2><button type=button class=link>Remove</button></div><div class=grid></div>";
+    const rm = box.querySelector("button");
+    rm.hidden = lines.length === 1;
+    rm.onclick = () => {
+      lines.splice(i, 1);
+      draw();
+    };
+    Object.keys(sample).forEach((k, j) => {
+      const label = document.createElement("label");
+      label.textContent =
+        labels[j] + (line.inferred?.includes(k) ? " · inferred" : "");
+      const opts = {
+        model: Object.keys(models),
+        task: tasks,
+        requirement: levels,
+      }[k];
+      const field = document.createElement(opts ? "select" : "input");
+      if (opts)
+        opts.forEach((x) =>
+          field.add(
+            new Option(k === "model" ? models[x][0] + " · " + x : x, x),
+          ),
+        );
+      else {
+        field.type = "number";
+        field.min = j >= 6 ? 0 : 1;
+        field.max = [0, 1e9, 64000, 8000, 0, 0, 100, 100][j];
+      }
+      field.required = true;
+      field.value = line[k];
+      field.oninput = () => {
+        if (line.inferred) {
+          line.inferred = line.inferred.filter((x) => x !== k);
+          label.firstChild.nodeValue = labels[j];
+        }
+        line[k] = opts
+          ? field.value
+          : field.value === ""
+            ? ""
+            : Number(field.value);
+        save();
+      };
+      label.append(field);
+      box.lastChild.append(label);
+    });
+    $("items").append(box);
+  });
+  $("add").disabled = lines.length >= 8;
+  save();
+}
+draw();
+$("add").onclick = () => {
+  lines.push({ ...sample });
+  draw();
+};
+$("example").onclick = () => {
+  $("words").value =
+    "We use GPT-6.3 Astra for 40k monthly chats and Claude Sonnet 5.6 for 200k nightly ticket classifications per month.";
+};
+$("parse").onclick = async () => {
+  $("parse").disabled = true;
+  $("msg").textContent = "Reading your description…";
+  try {
+    lines = (await send("/parse", { text: $("words").value })).lines;
+    draw();
+    $("msg").textContent = "AI draft · Review every field before calculating.";
+  } catch {
+    $("msg").textContent =
+      "Could not extract this description. Enter your workloads manually below.";
+  } finally {
+    $("parse").disabled = false;
+  }
+};
+$("calc").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    location.href = (
+      await send("/reports", {
+        lines: lines.map(({ inferred, ...data }) => data),
+      })
+    ).url;
+  } catch (err) {
+    $("msg").textContent = err.message;
+    $("msg").scrollIntoView();
+  }
+};
 {% endif %}
 </script></html>
