@@ -58,7 +58,7 @@ To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn ap
 
 ## Deploy
 
-On Vercel, with Postgres from Supabase or Neon:
+On Vercel, with Postgres from Neon or Supabase:
 
 1. Create a database and copy its pooled connection string.
 2. Import this repository in Vercel. It needs no build settings.

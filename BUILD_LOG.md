@@ -3,7 +3,7 @@
 ## Day 1 -- 2026-12-25
 **Hours worked:** [YOU: your own hours, not the AI's]
 **Shipped today:** A first version in the morning, written with OpenAI Codex: the calculator, public reports, link previews and lead capture. An audit with Claude Code then scored it 41 out of 100 and found 17 bugs, so most of the rest of the day went into rebuilding it. New price and quality data for 33 models from official pages, a new cost engine, Postgres storage, an AI intake that has to quote the text, a TypeScript front end, automated tests and CI, and these documents. All tests pass on this computer.
-**Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. Also, OpenAI's newest models charge extra to cache prompts by default, even text that never repeats.
+**Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. OpenAI's newest models charge extra to cache prompts by default, even text that never repeats. And when no framework is named, Vercel's build tool packs the source files as a website instead of running the app, and still reports success.
 **Stuck on:** There is no OpenAI or Resend key yet, so the AI helper and email have only been tested against stand-ins. Docker is not installed here, so CI will be the first to build the image.
 **Tomorrow:** Push and deploy, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site, and hold the first customer conversation.
 
