@@ -1,9 +1,25 @@
-# Development notes
-Assistant build on 2026-12-25 covered API pricing, calculator, report pages, local checks and documentation. Confirm the release date before numbering days. Record actual personal hours and progress. Repeat this exact format for all six days, including reasons for zero-hour days.
+# Build log
 
-## Day 1 — YYYY-MM-DD
-**Hours worked:** pending
-**Shipped today:** pending
-**Learned:** pending
-**Stuck on:** pending
-**Tomorrow:** pending
+## Day 1 -- 2026-12-25
+**Hours worked:** [YOU: your own hours, not the AI's]
+**Shipped today:** A first version in the morning, written with OpenAI Codex: the calculator, public reports, link previews and lead capture. An audit with Claude Code then scored it 41 out of 100 and found 17 bugs, so most of the rest of the day went into rebuilding it. New price and quality data for 33 models from official pages, a new cost engine, Postgres storage, an AI intake that has to quote the text, a TypeScript front end, automated tests and CI, and these documents. All tests pass on this computer.
+**Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. Also, OpenAI's newest models charge extra to cache prompts by default, even text that never repeats.
+**Stuck on:** There is no OpenAI or Resend key yet, so the AI helper and email have only been tested against stand-ins. Docker is not installed here, so CI will be the first to build the image.
+**Tomorrow:** Push and deploy, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site, and hold the first customer conversation.
+
+<!-- Add one entry on each of the next five days, on the day itself, in exactly this format. For a day off, write 0 hours and one line why. -->
+
+## Assumptions
+
+The brief leaves some things open. This is what we assumed on 2026-12-25:
+
+- Meterline's 20% applies to the bill that is left after the other savings, because that is what a customer would commit to. It is never part of a total.
+- 30% of requests are easy enough for a small model. The share comes from the RouteLLM study. Code and agents were not in it, so we claim no routing savings there.
+- Requests arrive evenly through the month, so the chance of a cache hit follows from volume and cache lifetime.
+- Savings are shown for a year, so we use the prices that apply from January 2027. Gemini 3.8 Flash doubles on 1 January, and Gemini 4 starts to charge for cache writes on 12 January.
+- A new model writes answers of the same length as the old one.
+- "Must stay frontier" means within 20 points of the best score on the Progress Index.
+- "Current models" are the ones we recommend. The list also has older models, because people still run them.
+- DeepSeek sells two models, so it has no mid-tier here.
+- Mistral's pricing page lists no token prices for these models, so we use its official documentation.
+- "Public URL" means that anyone with the link can open a report. Search engines are told not to list it.
