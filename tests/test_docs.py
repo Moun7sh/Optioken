@@ -96,6 +96,8 @@ def test_every_score_has_a_source(model: Model):
 
 # The other documents
 
+LOG_FIELDS = ["Shipped today", "Learned", "Stuck on", "Tomorrow"]
+
 
 @pytest.mark.parametrize(
     "name",
@@ -128,26 +130,43 @@ def test_a_document_is_as_long_as_the_brief_asks(name: str, least: int, most: in
     assert least <= len(read(name).split()) <= most
 
 
+def sections(name: str, heading: str) -> dict[int, str]:
+    parts = re.split(rf"^## {heading}.*$", read(name), flags=re.MULTILINE)
+    return dict(enumerate(parts[1:], start=1))
+
+
+def wrong_lengths(parts: dict[int, str], least: int, most: int) -> dict[int, int]:
+    """The number of words in each part that is too short or too long."""
+    words = {number: len(text.split()) for number, text in parts.items()}
+    return {number: n for number, n in words.items() if not least <= n <= most}
+
+
 def test_the_retro_answers_five_questions_in_150_to_400_words():
-    answers = re.split(r"^## \d\. .+$", read("RETRO.md"), flags=re.MULTILINE)[1:]
+    answers = sections("RETRO.md", r"\d\.")
     assert len(answers) == 5
-    assert all(150 <= len(answer.split()) <= 400 for answer in answers)
+    assert wrong_lengths(answers, 150, 400) == {}
+
+
+def test_a_conversation_that_is_filled_in_has_150_to_300_words():
+    forms = sections("CUSTOMER_CONVERSATIONS.md", "Conversation")
+    assert len(forms) == 3
+    held = {
+        n: form for n, form in forms.items() if re.search(r"initials:\*\* *\w", form)
+    }
+    assert wrong_lengths(held, 150, 300) == {}
 
 
 def test_the_build_log_has_one_entry_for_each_day():
-    entries = re.findall(
-        r"^## Day (\d) -- (\S+)\n\*\*Hours worked:\*\* (.+)\n([^#]*)",
-        read("BUILD_LOG.md"),
-        re.MULTILINE,
-    )
-    assert entries
-    first = date.fromisoformat(entries[0][1])
-    for index, (day, when, hours, text) in enumerate(entries):
-        assert int(day) == index + 1
-        assert date.fromisoformat(when) == first + timedelta(days=index)
-        if hours != "0":
-            fields = re.findall(r"^\*\*(.+?):\*\* \S", text, re.MULTILINE)
-            assert fields == ["Shipped today", "Learned", "Stuck on", "Tomorrow"]
+    log = read("BUILD_LOG.md").split("\n## Assumptions")[0]
+    days = re.split(r"^## ", log, flags=re.MULTILINE)[1:]
+    first = date.fromisoformat(days[0].split()[3])
+    for number, day in enumerate(days):
+        title, hours, *_ = day.splitlines()
+        assert title == f"Day {number + 1} -- {first + timedelta(days=number)}"
+        assert hours.startswith("**Hours worked:** "), title
+        day_off = re.search(r" 0(?![.\d])", hours)
+        fields = re.findall(r"^\*\*(.+?):\*\* \S", day, re.MULTILINE)[1:]
+        assert day_off or fields == LOG_FIELDS, title
 
 
 def test_the_landing_copy_is_the_text_on_the_home_page(client: TestClient):
