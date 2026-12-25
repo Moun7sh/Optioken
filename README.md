@@ -1,38 +1,96 @@
-# TokenPilot — Astra Medium
-TokenPilot helps engineering leads estimate the monthly cost of text inference. Compare models by task, inspect each discount and share a public estimate with finance.
+# TokenPilot
 
-[Screenshot walkthrough](demo.mp4) · Live URL pending deployment
+TokenPilot shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 33 models.
 
-![Calculator](screens/home.png)
-![Estimate](screens/result.png)
-![Alternatives](screens/options.png)
+**Live app:** not deployed yet
+**Demo video:** [demo.mp4](demo.mp4) (77 seconds, no sound)
+
+TokenPilot is a free tool by Meterline, a fictional company that sells committed LLM capacity.
+
+## Screenshots
+
+![A report: this stack could cost $4,343 less a month, with a chart of where the savings come from](screens/report.png)
+
+![One workload: what to change, why, and the three cheapest models that meet the bar](screens/workload.png)
+
+![The calculator, with a box for a plain-English description and a form](screens/calculator.png)
+
+| On a phone, in dark mode | The link preview, drawn for each report |
+|---|---|
+| <img src="screens/phone.png" width="260" alt="The same report on a phone in dark mode"> | <img src="screens/preview.png" width="520" alt="Link preview: $4,343 less a month"> |
+
+## What it does
+
+- Prices up to eight workloads on 33 models from OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq.
+- Turns a plain-English description into a draft of the form, and marks every guess for you to check.
+- Finds savings from batch prices, prompt caching, a cheaper model and routing, without counting a dollar twice.
+- Says so when there is little to save, and offers to write when prices drop.
+- Gives every report its own link and link preview, without your email or company.
+- Asks for no account, and keeps working when AI is off.
 
 ## Quick start
-Use Python 3.12 in this directory.
+
+You need Python 3.13.
 
 ```sh
 python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn app:app
+.venv\Scripts\activate          # on Windows
+source .venv/bin/activate       # on macOS and Linux
+pip install -r requirements-dev.txt
+uvicorn app:app
 ```
 
-Open http://localhost:8000. Manual reports work offline. Run ruff check . then mypy app.py engine.py and python -m pytest -q.
+Open http://localhost:8000. You need no keys and no database: reports go into a SQLite file, and the AI helper and email are switched off.
+
+To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn app:app --env-file .env`.
+
+| Variable | What it is for | Without it |
+|---|---|---|
+| `DATABASE_URL` | Postgres address | Data goes into the SQLite file named in `DATABASE` |
+| `OPENAI_API_KEY` | The AI helper | Visitors fill in the form by hand |
+| `RESEND_KEY`, `FROM_EMAIL` | Email through Resend | Leads are saved, but nobody gets an email |
+| `LEADS_EMAIL` | Who hears about requests for a call | Requests are only in the database |
+| `CRON_SECRET` | Protects the daily price alerts | No alerts are sent |
+| `ORIGIN` | Public address, for emails and link previews | Vercel's own address, or localhost |
+| `TRUSTED_PROXIES` | How many proxies stand in front, so that limits count the right visitor | 1 on Vercel, 0 elsewhere |
+
+`TESTS.md` explains how to run the checks. The browser code lives in `web/`. After changing it, run `npm ci` once and then `npm run build` there.
 
 ## Deploy
-Build the included Dockerfile on a single persistent Linux host. Mount writable storage at /data and expose port 8000 behind HTTPS. Set ORIGIN to the canonical HTTPS URL, DATABASE to /data/pilot.db, OPENAI_API_KEY to an isolated key, RESEND_KEY and FROM_EMAIL to a verified sender's credentials and address respectively. Inject secrets at runtime. Check proxy IP forwarding only from trusted infrastructure. Confirm live intake, delivery and card rendering. Replace the pending URL above and check mobile Lighthouse (85 performance, 90 accessibility, 90 best practices).
+
+On Vercel, with Postgres from Supabase or Neon:
+
+1. Create a database and copy its pooled connection string.
+2. Import this repository in Vercel. It needs no build settings.
+3. Add the variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
+4. Deploy, then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
+5. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
+
+Vercel calls the price alerts once a day (`vercel.json`). Tables are created on first use.
+
+Anywhere else, use the Dockerfile. It keeps a SQLite file on the `/data` volume unless you set `DATABASE_URL`:
+
+```sh
+docker build --tag tokenpilot .
+docker run --publish 8000:8000 --volume tokenpilot:/data tokenpilot
+```
 
 ## Decisions
-1. Python keeps the pricing code in the language I can most readily audit. Plain JavaScript handles a small form without a TypeScript build step. Server-side Pydantic enforces the contract.
-2. SQLite gives transactional counters on one host but requires durable storage.
-3. Snapshot reports remain reproducible when prices change at the expense of freshness.
-4. Separating delayed requests sacrifices some stackable discounts to avoid overstating savings.
-5. Public links allow quick review but reveal volumes. Contact fields are stored separately.
 
-## Before submission
-Complete interviews, replace reflection prompts with personal observations, log each day honestly and verify the date window. Recheck tier evidence and current model availability. Push main to a public repository and confirm green Actions. Submit both URLs in one Google Form. Do not publish local databases or keys.
+1. **Savings are measured in sequence, not one at a time.** Added up separately, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. The price is that each number depends on the order, so we had to pick one and defend it: easiest first, so that you can stop after any step.
+2. **The AI has to quote the visitor's text.** Code looks up each quote, and anything without one is marked as a guess. Visitors have more to check that way, but no invented number looks like a fact. The first version let the AI list its own guesses, and nothing could tell whether that list was true.
+3. **Quality comes from published tests, not from the visitor's prompts.** That covers 33 models in an instant and costs nothing. It also means we cannot know how a model does on your work, so the report warns about clear steps down, marks our own judgements and says to test before switching.
+4. **Anyone with the link can open a report.** No accounts means one step fewer and easy sharing, which is how this tool spreads. The price is that volumes are visible, so the form says so before you calculate. Links cannot be guessed, search engines are told to stay away, and contact details live in another table.
+5. **Python on the server, TypeScript in the browser.** The first version was a Python API with untyped page scripts. We kept the language, the routes and the server-rendered pages, and rewrote the scripts in TypeScript. One language would be simpler, because a few formatting rules now exist twice. In return the report is finished HTML for every reader and every link preview.
 
-## Astra Medium
-Use Browse models to compare rates, then choose the target workload before applying a model. Search across providers and sort by input, output or name. The live strip shows baseline list spend without discounts. AI suggestions require confirmation first. Save named scenarios to compare against the active draft. Clear a scenario through Saved scenarios → Delete. Browser storage is local to this origin and device. Reports are public by link. CSV exports contain per-line breakdowns and no contact fields. Print / PDF uses the system print dialog.
+## More
 
-The server includes medium.css, controls.html, common.js, planner.js and report.js via Jinja. No Node build is needed. Use the included history.bundle to restore local Git history with `git clone history.bundle TokenPilot` in a new directory.
+| | |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Data flow, how the engine works, limits and scaling |
+| [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md) | Where every price and quality tier comes from |
+| [PROMPTS.md](PROMPTS.md) | The prompt, its schema and what did not work |
+| [TESTS.md](TESTS.md) | Every automated test |
+| [BUILD_LOG.md](BUILD_LOG.md) and [RETRO.md](RETRO.md) | How it was built |
+| [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) and [LANDING_COPY.md](LANDING_COPY.md) | Who it is for, and how we talk to them |
