@@ -138,7 +138,8 @@ def test_an_ai_draft_waits_for_the_user(
     expect(page.locator("#words")).to_have_value(BRIEF)
     page.get_by_role("button", name="Fill in the form").click()
 
-    expect(page.get_by_text("Check what AI filled in")).to_be_visible()
+    expect(page.get_by_text("Check what we filled in")).to_be_visible()
+    expect(page.locator("#findings")).to_contain_text("AI read this from your text")
     chats = page.get_by_role("group", name="Workload 1")
     expect(chats.locator("[name=requests]")).to_have_value("40000")
     expect(chats.locator(".mark", has_text="our guess")).to_have_count(6)
@@ -171,6 +172,60 @@ def test_without_ai_the_form_still_works(page: Page):
     expect(page.locator("[name=requests]")).to_have_value("777")
     page.get_by_role("button", name="Calculate savings").click()
     page.wait_for_url("**/r/*")
+
+
+def choose_file(page: Page, text: str) -> None:
+    with page.expect_file_chooser() as chooser:
+        page.get_by_role("button", name="Choose a CSV file").click()
+    chooser.value.set_files(
+        {"name": "usage.csv", "mimeType": "text/csv", "buffer": text.encode()}
+    )
+
+
+def test_a_usage_export_fills_in_the_form_and_stays_in_the_browser(page: Page):
+    page.goto("/")
+    sent: list[str] = []
+    page.on("request", lambda request: sent.append(request.url))
+    choose_file(page, "Date,Amount\n1 May,12\n")
+    expect(page.locator("#usage-problem")).to_contain_text("We do not know this file")
+
+    row = "gpt-4o-2024-08-06,20000000,1000000,10000000,20000"
+    choose_file(
+        page,
+        "start_time_iso,model,input_tokens,input_cached_tokens,output_tokens,"
+        f"num_model_requests\n2026-11-01T00:00:00Z,{row}\n2026-11-30T00:00:00Z,{row}\n",
+    )
+    expect(page.locator("#usage-problem")).to_be_hidden()
+    expect(page.locator("#findings")).to_contain_text("30 November 2026")
+    expect(page.locator("[name=requests]")).to_have_value("40000")
+    expect(page.locator("[name=input]")).to_have_value("1000")
+    expect(page.locator(".mark", has_text="at least")).to_be_visible()
+    expect(page.locator("#spend")).to_have_text("–")
+    page.get_by_role("button", name="These values are right").click()
+    expect(page.locator("#spend")).to_have_text("$300")
+    # The page may still load its icon, but the file goes nowhere.
+    assert [url for url in sent if not url.endswith("/static/icon.svg")] == []
+
+
+def test_a_claude_export_waits_for_the_number_of_requests(page: Page):
+    page.goto("/")
+    choose_file(
+        page,
+        "usage_date_utc,model_version,usage_type,usage_input_tokens_no_cache,"
+        "usage_input_tokens_cache_read,usage_output_tokens\n"
+        "2026-11-01 00:00,claude-haiku-4-5-20251001,batch,1000000,3000000,200000\n"
+        "2026-11-30 00:00,claude-haiku-4-5-20251001,batch,1000000,3000000,200000\n",
+    )
+    confirm = page.get_by_role("button", name="These values are right")
+    confirm.click()
+    expect(confirm).to_be_visible()  # the file does not say how many requests
+    fill(page, requests=2000)
+    expect(page.locator("[name=input]")).to_have_value("4000")
+    expect(page.locator("[name=output]")).to_have_value("200")
+    confirm.click()
+    page.get_by_role("button", name="Calculate savings").click()
+    page.wait_for_url("**/r/*")
+    expect(page.locator("main")).to_contain_text("You already use it")
 
 
 def test_impossible_values_never_reach_the_server(page: Page):

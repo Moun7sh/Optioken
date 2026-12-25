@@ -22,6 +22,7 @@ import {
   setModel,
   submission,
 } from "./planner.ts";
+import { readUsage } from "./usage.ts";
 
 start();
 
@@ -51,6 +52,13 @@ function entry(
   return item;
 }
 
+/** Fills in the form for the user, who then has to check it. */
+function fillIn(drafts: Draft[], findings: string): void {
+  replace(drafts, findings);
+  $("review").scrollIntoView({ block: "center" });
+  $("confirm").focus({ preventScroll: true });
+}
+
 // Describe your usage in words.
 
 /** One workload as the server read it from the text. */
@@ -70,6 +78,7 @@ $("example").onclick = () => {
 
 $("read").onclick = async () => {
   problem("read-problem");
+  problem("usage-problem");
   if (words.value.trim().length < 5) {
     problem("read-problem", "Describe what you use AI for first.");
     words.focus();
@@ -85,17 +94,49 @@ $("read").onclick = async () => {
       });
       found = lines.map(({ values, guesses, quotes }) => {
         const marks = Object.fromEntries(guesses.map((name) => [name, GUESS]));
-        return clean({ ...values, marks, quotes }, catalogue);
+        const notes = Object.fromEntries(
+          Object.entries(quotes).map(([name, words]) => [
+            name,
+            `From “${words}”.`,
+          ]),
+        );
+        return clean({ ...values, marks, notes }, catalogue);
       });
     } catch (error) {
       problem("read-problem", (error as Error).message);
     }
   });
   $("form").inert = false;
-  if (!found.length) return;
-  replace(found, true);
-  $("review").scrollIntoView({ block: "center" });
-  $("confirm").focus({ preventScroll: true });
+  if (found.length)
+    fillIn(
+      found,
+      "AI read this from your text. Fields marked “our guess” are not in it.",
+    );
+};
+
+// Read a usage export. The file stays in this browser.
+
+const usage = $<HTMLInputElement>("usage");
+const LARGEST = 10; // megabytes, about 120,000 rows
+
+$("choose").onclick = () => usage.click();
+usage.onchange = async () => {
+  problem("read-problem");
+  problem("usage-problem");
+  const file = usage.files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > LARGEST * 1e6)
+      throw new Error(
+        `This file is larger than ${LARGEST} MB. Export a shorter period, grouped by model only.`,
+      );
+    const { drafts, findings } = readUsage(await file.text(), catalogue);
+    if (await mayReplace("Replace the workloads below?", "Replace"))
+      fillIn(drafts, findings);
+  } catch (error) {
+    problem("usage-problem", (error as Error).message);
+  }
+  usage.value = ""; // choosing the same file again should count as a change
 };
 
 // Create a report.

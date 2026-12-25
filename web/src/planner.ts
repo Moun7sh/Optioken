@@ -5,6 +5,7 @@ import {
   type Catalogue,
   clean,
   type Draft,
+  divide,
   EXAMPLE,
   example,
   type Field,
@@ -20,13 +21,14 @@ const form = $<HTMLFormElement>("form");
 const template = $<HTMLTemplateElement>("workload");
 
 let drafts = [example(catalogue)];
-let unchecked = false; // AI filled in the form and nobody has confirmed it yet
+let review = ""; // what the user must check first, if we filled in the form for them
 let untouched = true; // still our example, so it can be replaced without asking
 
 const saved = read("pilot");
 if (Array.isArray(saved) && saved.length) {
   drafts = saved.slice(0, catalogue.most).map((line) => clean(line, catalogue));
-  unchecked = read("pending") === true;
+  const pending = read("pending");
+  if (typeof pending === "string") review = pending;
   untouched = false;
 }
 
@@ -34,7 +36,7 @@ export const lines = (): Draft[] => drafts;
 
 /** The workloads' list-price totals, or null while something is missing or unchecked. */
 export function complete() {
-  return !unchecked && form.matches(":valid")
+  return !review && form.matches(":valid")
     ? totals(drafts, catalogue.models)
     : null;
 }
@@ -43,7 +45,7 @@ export function complete() {
 function changed(): void {
   untouched = false;
   write("pilot", drafts);
-  write("pending", unchecked);
+  write("pending", review);
   write("draft", Date.now().toString(36) + Math.random().toString(36).slice(2));
   update();
 }
@@ -52,9 +54,10 @@ export async function mayReplace(question: string, action: string) {
   return untouched || (await ask(question, action));
 }
 
-export function replace(next: Draft[], fromAi = false): void {
+/** Shows other workloads. With `findings`, the user has to confirm the values first. */
+export function replace(next: Draft[], findings = ""): void {
   drafts = next;
-  unchecked = fromAi;
+  review = findings;
   draw();
   changed();
 }
@@ -71,7 +74,8 @@ export function setModel(index: number, id: string): void {
 /** A value the user typed is theirs, not an example or a guess. */
 function settle(draft: Draft, field: Field): void {
   delete draft.marks[field];
-  delete draft.quotes[field];
+  delete draft.notes[field];
+  delete draft.monthly[field as keyof Draft["monthly"]];
 }
 
 function update(): void {
@@ -83,7 +87,7 @@ function update(): void {
   const share = sum && spend ? Math.round((100 * sum.input) / spend) : 0;
   $("split-text").textContent = sum
     ? `Prompts ${share}%, answers ${spend ? 100 - share : 0}%`
-    : unchecked
+    : review
       ? "Confirm the values below"
       : "Fill in every field";
   const [prompt, answer] = document.querySelectorAll("#split rect");
@@ -91,14 +95,15 @@ function update(): void {
   answer?.setAttribute("x", `${share}%`);
   answer?.setAttribute("width", `${spend ? 100 - share : 0}%`);
 
-  $("review").hidden = !unchecked;
+  $("review").hidden = !review;
+  $("findings").textContent = review;
   $("sample-note").hidden = !drafts.some(({ marks }) =>
     Object.values(marks).includes(EXAMPLE),
   );
-  $<HTMLButtonElement>("calculate").disabled = unchecked;
+  $<HTMLButtonElement>("calculate").disabled = review !== "";
   for (const [index, card] of cards().entries()) {
     const one = drafts[index];
-    const cost = one && !unchecked ? totals([one], catalogue.models) : null;
+    const cost = one && !review ? totals([one], catalogue.models) : null;
     const text = cost ? `${money(cost.input + cost.output)} a month` : "";
     (card.querySelector(".cost") as HTMLElement).textContent = text;
   }
@@ -126,6 +131,7 @@ function card(draft: Draft, index: number): HTMLElement {
     $("add").focus();
   };
 
+  const show: Partial<Record<Field, () => void>> = {};
   for (const holder of box.querySelectorAll<HTMLElement>(".field")) {
     const input = holder.querySelector("input, select") as HTMLInputElement;
     const label = holder.querySelector("label") as HTMLLabelElement;
@@ -137,22 +143,32 @@ function card(draft: Draft, index: number): HTMLElement {
     label.htmlFor = input.id;
     hint.id = `${field}-${index}-hint`;
     input.setAttribute("aria-describedby", hint.id);
-    input.value = String(draft[field] ?? "");
 
     const annotate = () => {
-      const missing = unchecked && !input.value ? "please fill in" : "";
-      const quote = draft.quotes[field];
-      mark.textContent = missing || (draft.marks[field] ?? "");
-      mark.classList.toggle("alert", unchecked);
-      hint.textContent = quote ? `From “${quote}”. ${usual}` : usual;
+      const missing =
+        field in draft.monthly ? "we work this out" : "please fill in";
+      const note = draft.notes[field];
+      mark.textContent =
+        review && !input.value ? missing : (draft.marks[field] ?? "");
+      mark.classList.toggle("alert", review !== "");
+      hint.textContent = note ? `${note} ${usual}` : usual;
     };
-    annotate();
+    show[field] = () => {
+      input.value = String(draft[field] ?? "");
+      annotate();
+    };
+    show[field]();
     input.oninput = () => {
       if (isNumberField(field))
         draft[field] = input.value === "" ? null : Number(input.value);
       else Object.assign(draft, { [field]: input.value });
       settle(draft, field);
       annotate();
+      if (field === "requests") {
+        divide(draft);
+        show.input?.();
+        show.output?.();
+      }
       changed();
     };
   }
@@ -181,10 +197,11 @@ $("add").onclick = () => {
 
 $("confirm").onclick = () => {
   if (!form.reportValidity()) return;
-  unchecked = false;
+  review = "";
   for (const draft of drafts) {
     draft.marks = {};
-    draft.quotes = {};
+    draft.notes = {};
+    draft.monthly = {};
   }
   draw();
   changed();

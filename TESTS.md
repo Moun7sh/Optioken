@@ -1,6 +1,6 @@
 # Tests
 
-There are 408 tests: 396 in Python and 12 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 419 tests: 398 in Python and 21 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -32,10 +32,11 @@ You need no keys and no internet connection, because prepared answers stand in f
 ## What no test covers
 
 - **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent.
+- **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
 - **Real email.** Leave your own address on a report of the deployed app.
 - **Vercel itself.** The app has not run there yet. On 25 December 2026, Vercel's build tool (version 57.0.0) packed it without errors, and the packed files ran on a laptop with Postgres. After you deploy, open `/health` and make a report.
 - **Lighthouse.** It has to run on the deployed address. On a local copy, the home page scored 100 for performance and the example report 99, and both scored 100 for accessibility and best practices (25 December 2026, Lighthouse 13.9.1, mobile). Real networks are slower, so expect less online.
-- **Accessibility rules.** We ran axe by hand on 13 page states, such as open dialogs and error messages, in light and dark mode. It found no violations.
+- **Accessibility rules.** We ran axe by hand on 17 page states, such as open dialogs, error messages and an imported file, in light and dark mode. It found no violations.
 
 ## Every test
 
@@ -240,7 +241,7 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_every_answer_has_security_headers`
 - `test_pages_need_nothing_the_policy_forbids`
 
-### tests/test_browser.py (15)
+### tests/test_browser.py (17)
 
 The whole journey in a real browser. Needs Google Chrome.
 
@@ -249,6 +250,8 @@ The whole journey in a real browser. Needs Google Chrome.
 - `test_leaving_an_email_address`
 - `test_an_ai_draft_waits_for_the_user`
 - `test_without_ai_the_form_still_works`
+- `test_a_usage_export_fills_in_the_form_and_stays_in_the_browser`
+- `test_a_claude_export_waits_for_the_number_of_requests`
 - `test_impossible_values_never_reach_the_server`
 - `test_scenarios_can_be_saved_compared_and_restored`
 - `test_a_model_can_be_picked_from_the_catalogue`
@@ -270,6 +273,20 @@ What the calculator does with a saved or example workload, before it is sent.
 - `our notes about a draft are not sent to the server`
 - `totals add up requests, tokens and list prices`
 - `there is no total while a value is missing`
+
+### web/test/usage.test.ts (9)
+
+Reading the usage CSV of an OpenAI or Claude console. The files are made up.
+
+- `an OpenAI export becomes one workload per model, with batch jobs apart`
+- `what an export cannot know is marked as our guess`
+- `part of a month is scaled up, and a longer file down`
+- `a Claude export has no request count, so tokens wait for the user's number`
+- `models we have no price for are named, with their share of the tokens`
+- `the most expensive workloads are kept when a file has too many`
+- `quotes, a byte order mark and Windows line ends are read correctly`
+- `a file without dates counts as one month, and says so`
+- `a file we cannot use says what to do instead`
 
 ### web/test/format.test.ts (4)
 

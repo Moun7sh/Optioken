@@ -31,7 +31,7 @@ List prices come from each provider’s own pricing page, checked on 25 December
 
 ### Is my data stored?
 
-Your draft stays in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role are kept apart from the report and never shown on it. Every email we send has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
+Your draft and any usage file you choose stay in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role are kept apart from the report and never shown on it. Every email we send has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
 
 ### Will a cheaper model be good enough?
 
@@ -39,7 +39,7 @@ We only suggest models that meet your bar on published tests for that kind of ta
 
 ### Do I need the AI part, or an account?
 
-Neither. AI only fills in the form for you, and the form works just as well by hand.
+Neither. AI only fills in the form for you. A usage file can do that too, and so can you.
 
 ### Why is it free?
 

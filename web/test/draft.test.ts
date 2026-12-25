@@ -37,7 +37,12 @@ function model(id: string, name: string, input: number, output: number) {
 }
 
 test("a saved draft comes back unchanged", () => {
-  const draft = { ...sample, marks: { input: "our guess" }, quotes: {} };
+  const draft = {
+    ...sample,
+    marks: { input: "our guess" },
+    notes: {},
+    monthly: {},
+  };
   assert.deepEqual(clean(JSON.parse(JSON.stringify(draft)), catalogue), draft);
 });
 
