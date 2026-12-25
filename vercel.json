@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [{ "path": "/tasks/price-alerts", "schedule": "0 9 * * *" }],
+  "functions": {
+    "app.py": { "excludeFiles": "{tests,scripts,web,screens}/**" }
+  }
+}
