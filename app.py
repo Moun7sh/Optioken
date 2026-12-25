@@ -187,7 +187,7 @@ def show(report_id: str) -> HTMLResponse:
         description=description,
         path=f"/r/{report_id}",
         image=f"/image/{report_id}",
-        unlisted=True,
+        unlisted=report_id != "example",
         id=report_id,
         example=report_id == "example",
         report=report,
