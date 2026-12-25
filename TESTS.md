@@ -1,6 +1,6 @@
 # Tests
 
-There are 419 tests: 398 in Python and 21 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 419 tests: 398 in Python and 21 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
