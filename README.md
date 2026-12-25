@@ -6,7 +6,9 @@ Optioken shows what your LLM bill could be. Describe the work you send to AI mod
 
 **Live app:** not deployed yet
 
-**Demo video:** [demo.mp4](demo.mp4) (81 seconds, no sound)
+**Demo video:** 81 seconds, no sound ([download](demo.mp4))
+
+https://github.com/user-attachments/assets/16a1b65a-ce0c-40fe-820a-52667de311be
 
 Optioken is a free tool by Meterline, a fictional company that sells committed LLM capacity.
 
