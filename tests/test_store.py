@@ -2,8 +2,11 @@
 
 from pathlib import Path
 
+import psycopg
 import pytest
 
+from tests.conftest import POSTGRES
+from tokenpilot.settings import settings
 from tokenpilot.store import (
     Database,
     Lead,
@@ -76,3 +79,18 @@ def test_an_unreachable_database_is_a_store_error(tmp_path: Path):
     for address in (str(tmp_path), "postgresql://127.0.0.1:1/none"):
         with pytest.raises(StoreError):
             Database(address)
+
+
+@pytest.mark.skipif(not POSTGRES, reason="only Postgres has these locks")
+def test_a_server_can_start_while_a_backup_reads_the_tables():
+    address = f"{settings().database}%20-clock_timeout%3D1000"
+    Database(address)
+    with psycopg.connect(address) as backup:
+        backup.execute("select count(*) from reports, leads, counters")
+        Database(address)
+        # Supabase would publish these tables if row level security were off.
+        private = backup.execute(
+            "select bool_and(relrowsecurity) from pg_class where oid in "
+            "('reports'::regclass, 'leads'::regclass, 'counters'::regclass)"
+        )
+        assert private.fetchone() == (True,)
