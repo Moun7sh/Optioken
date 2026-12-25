@@ -48,7 +48,7 @@ To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn ap
 |---|---|---|
 | `DATABASE_URL` | Postgres address | Data goes into the SQLite file named in `DATABASE` |
 | `OPENAI_API_KEY` | The AI helper | Visitors fill in the form by hand |
-| `RESEND_KEY`, `FROM_EMAIL` | Email through Resend | Leads are saved, but nobody gets an email |
+| `RESEND_KEY`, `FROM_EMAIL` | Email through Resend, from a domain you own | Leads are saved, but nobody gets an email |
 | `LEADS_EMAIL` | Who hears about requests for a call | Requests are only in the database |
 | `CRON_SECRET` | Protects the daily price alerts | No alerts are sent |
 | `ORIGIN` | Public address, for emails and link previews | Vercel's own address, or localhost |
@@ -61,10 +61,11 @@ To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn ap
 On Vercel, with Postgres from Neon or Supabase:
 
 1. Create a database and copy its pooled connection string.
-2. Import this repository in Vercel. It needs no build settings.
-3. Add the variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
-4. Deploy, then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
-5. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
+2. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
+3. Import this repository in Vercel. It needs no build settings.
+4. Add the variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
+5. Deploy, then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
+6. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
 
 Vercel calls the price alerts once a day (`vercel.json`). Tables are created on first use.
 
