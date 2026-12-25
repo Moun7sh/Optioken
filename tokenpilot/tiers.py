@@ -119,7 +119,8 @@ MAIN_TEST: dict[Task, str] = {
 
 def compare(task: Task, a: Model, b: Model) -> tuple[str, float, float]:
     """A test that both models have a result for, with their two scores."""
-    for test in (MAIN_TEST[task], "terminal"):
+    closest = "terminal" if task in ("Code", "Agent") else "general"
+    for test in (MAIN_TEST[task], closest):
         first, second = getattr(a.scores, test), getattr(b.scores, test)
         if first is not None and second is not None:
             return test, first, second

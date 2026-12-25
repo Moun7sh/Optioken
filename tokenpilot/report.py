@@ -228,10 +228,10 @@ def _warnings(plan: Plan) -> list[str]:
     if not plan.meets_requirement:
         if plan.options:
             cost, setup = plan.options[0]
-            more = money(cost - plan.stages[3])
+            more = cost - plan.stages[3]
+            price = f"about {money(more)} more a month" if more >= 0.01 else "the same"
             notes.append(
-                f"To reach {bar} quality, move to {setup.model.name}. "
-                f"That costs about {more} more a month."
+                f"To reach {bar} quality, move to {setup.model.name}. That costs {price}."
             )
         else:
             notes.append(
