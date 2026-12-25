@@ -64,13 +64,13 @@ To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn ap
 
 ## Deploy
 
-On Vercel, with Postgres from Neon or Supabase:
+On Vercel, with Postgres from Neon:
 
-1. Create a database and copy its pooled connection string.
-2. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
-3. Import this repository in Vercel. It needs no build settings.
-4. Add the variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
-5. Deploy, then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
+1. Import this repository in Vercel. It needs no build settings.
+2. Install Neon from the Vercel Marketplace and connect its database to the project. This sets `DATABASE_URL`. For any other Postgres, set it to the pooled connection string yourself.
+3. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
+4. Add the other variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
+5. Redeploy, because Vercel gives new variables only to new deployments. Then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
 6. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
 
 Vercel calls the price alerts once a day (`vercel.json`). Tables are created on first use.
