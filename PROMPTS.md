@@ -50,9 +50,19 @@ Models:
 - gpt-6.2-sol: GPT-6.2 Sol
 - gpt-6.1-terra: GPT-6.1 Terra
 - gpt-6-luna: GPT-6 Luna
+- gpt-6.2-astra: GPT-6.2 Astra
+- gpt-6.1-sol: GPT-6.1 Sol
+- gpt-6-astra: GPT-6 Astra
+- gpt-6-sol: GPT-6 Sol
 - gpt-5.6-sol: GPT-5.6 Sol
 - gpt-5.6-terra: GPT-5.6 Terra
 - gpt-5.6-luna: GPT-5.6 Luna
+- gpt-5.5: GPT-5.5
+- gpt-5.4: GPT-5.4
+- gpt-5.4-mini: GPT-5.4 mini
+- gpt-5.4-nano: GPT-5.4 nano
+- gpt-5.2: GPT-5.2
+- gpt-5.1: GPT-5.1
 - gpt-4.1: GPT-4.1
 - gpt-4.1-mini: GPT-4.1 mini
 - gpt-4o: GPT-4o
@@ -61,8 +71,17 @@ Models:
 - claude-opus-5-6: Claude Opus 5.6
 - claude-sonnet-5-6: Claude Sonnet 5.6
 - claude-haiku-5-5: Claude Haiku 5.5
+- claude-fable-5-1: Claude Fable 5.1
+- claude-fable-5: Claude Fable 5
+- claude-opus-5-5: Claude Opus 5.5
+- claude-sonnet-5-5: Claude Sonnet 5.5
+- claude-opus-5: Claude Opus 5
+- claude-sonnet-5: Claude Sonnet 5
 - claude-opus-4-8: Claude Opus 4.8
+- claude-opus-4-7: Claude Opus 4.7
+- claude-opus-4-6: Claude Opus 4.6
 - claude-sonnet-4-6: Claude Sonnet 4.6
+- claude-opus-4-5: Claude Opus 4.5
 - claude-haiku-4-5: Claude Haiku 4.5
 - gemini-4-carbon: Gemini 4 Carbon
 - gemini-4-neon: Gemini 4 Neon
@@ -96,14 +115,18 @@ OpenAI gets this as a strict schema. Our code checks the answer against it again
           "anyOf": [
             {
               "enum": [
-                "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-5.6-sol",
-                "gpt-5.6-terra", "gpt-5.6-luna", "gpt-4.1", "gpt-4.1-mini", "gpt-4o",
-                "gpt-4o-mini", "claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6",
-                "claude-haiku-5-5", "claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5",
-                "gemini-4-carbon", "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen",
-                "gemini-3.8-flash", "gemini-3.5-flash-lite", "mistral-large-4",
-                "mistral-small-2603", "ministral-3b-2512", "mistral-5-flash", "deepseek-v4-pro",
-                "deepseek-flash", "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"
+                "gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-6.2-astra",
+                "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-5.6-sol", "gpt-5.6-terra",
+                "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.2",
+                "gpt-5.1", "gpt-4.1", "gpt-4.1-mini", "gpt-4o", "gpt-4o-mini", "claude-fable-5-2",
+                "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5", "claude-fable-5-1",
+                "claude-fable-5", "claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5",
+                "claude-sonnet-5", "claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6",
+                "claude-sonnet-4-6", "claude-opus-4-5", "claude-haiku-4-5", "gemini-4-carbon",
+                "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash",
+                "gemini-3.5-flash-lite", "mistral-large-4", "mistral-small-2603",
+                "ministral-3b-2512", "mistral-5-flash", "deepseek-v4-pro", "deepseek-flash",
+                "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"
               ],
               "type": "string"
             },

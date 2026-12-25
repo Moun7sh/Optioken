@@ -6,7 +6,7 @@ The home page uses this text. A test fails if the two differ.
 
 **Headline:** What could your AI stack save?
 
-**Subheadline:** Price your workloads on 33 models from six providers. See which cheaper setup still meets your quality bar, and why.
+**Subheadline:** Price your workloads on 52 models from six providers. See which cheaper setup still meets your quality bar, and why.
 
 **Primary button:** Calculate savings
 
