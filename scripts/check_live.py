@@ -31,8 +31,8 @@ def main(address: str) -> int:
         check("The database answers", health.status_code == 200)
         if health.status_code == 200:
             state = health.json()
-            print("     AI helper:", "on" if state["ai"] else "off, it has no key")
-            print("     Email:", "on" if state["email"] else "off, it has no key")
+            check("The AI helper has its key", state["ai"])
+            check("Email has its key and its sender", state["email"])
 
         made = web.post("/reports", json=EXAMPLE.model_dump() | {"draft": "check_live"})
         check("It saves a report", made.status_code == 200)
