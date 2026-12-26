@@ -78,6 +78,21 @@ def test_sending_the_form_twice_makes_no_second_lead_or_email(
     assert len(mail) == 1
 
 
+def test_price_alerts_are_only_promised_while_they_run(
+    client: TestClient,
+    report_id: str,
+    mail: list[dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+):
+    wanted = LEAD | {"alerts": True}
+    message = client.post(f"/lead/{report_id}", json=wanted).json()["message"]
+    assert "alerts are switched off" in message
+    assert saved()[0][-1] == 1  # kept for when they are back
+    monkeypatch.setenv("CRON_SECRET", "secret")
+    message = client.post(f"/lead/{report_id}", json=wanted).json()["message"]
+    assert "We will write when prices drop" in message
+
+
 def test_a_request_for_a_call_reaches_meterline(
     client: TestClient,
     report_id: str,

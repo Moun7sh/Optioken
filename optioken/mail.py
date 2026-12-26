@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 def _send(key: str, to: str, subject: str, **email: Any) -> bool:
     """Send one email. Resend ignores a second email with the same key for 24 hours."""
     config = settings()
-    if not (config.resend_key and config.from_email):
+    if not config.email_on:
         return False
     try:
         httpx2.post(

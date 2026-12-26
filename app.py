@@ -260,7 +260,12 @@ def contact(report_id: str, lead: store.Lead, request: Request) -> dict[str, str
     if lead.call:
         parts.append("Meterline has your request.")
     if lead.alerts:
-        parts.append("We will write when prices drop for this stack.")
+        config = settings()
+        parts.append(
+            "We will write when prices drop for this stack."
+            if config.email_on and config.cron_secret
+            else "We saved your price alert, but alerts are switched off at the moment."
+        )
     parts.append(
         "The report is on its way to your inbox."
         if emailed
@@ -317,5 +322,5 @@ def health() -> dict[str, object]:
     return {
         "status": "ok",
         "ai": bool(config.openai_key),
-        "email": bool(config.resend_key and config.from_email),
+        "email": config.email_on,
     }
