@@ -108,6 +108,18 @@ def test_a_number_the_quote_does_not_contain_is_a_guess(api: FakeApi):
     assert "requests" in draft.guesses
 
 
+@pytest.mark.parametrize(
+    ("quote", "per"), [("about 40k chats a month", "day"), ("about 40k chats", "month")]
+)
+def test_a_period_the_quote_does_not_state_is_a_guess(
+    quote: str, per: str, api: FakeApi
+):
+    volume = {"quote": quote, "value": 40000, "per": per}
+    api.openai = answer(CHATS | {"requests": volume})
+    [draft] = read(BRIEF)
+    assert "requests" in draft.guesses
+
+
 def test_an_exact_model_name_is_a_fact_and_a_family_is_a_guess(api: FakeApi):
     text = "Claude Sonnet 5.6 answers tickets, GPT-4o mini tags them, Gemini sums up."
     models = {
@@ -215,6 +227,13 @@ def test_only_the_real_cost_stays_on_the_budget(api: FakeApi):
     read(BRIEF)
     # 2,000 tokens in at the highest price of $0.125, and 900 out at $0.50.
     assert spent() == 2000 * 0.125 + 900 * 0.5
+
+
+def test_a_wrong_token_count_never_frees_up_budget(api: FakeApi):
+    api.openai = answer(CHATS, output=-100_000)
+    with pytest.raises(IntakeError):
+        read(BRIEF)
+    assert spent() > 2000  # the most this call could cost, not what it claims
 
 
 def test_a_day_of_abuse_stays_under_five_dollars(api: FakeApi):
