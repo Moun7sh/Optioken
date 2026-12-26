@@ -37,8 +37,8 @@ What would yours save? https://optioken.vercel.app
 
 1. > Three good tips will save you $2,673 a month on a $2,070 AI bill.
    >
-   > Cache your prompts: $849
-   > Move to a cheaper model: $1,216
+   > Cache your prompts: $849  
+   > Move to a cheaper model: $1,216  
    > Send easy requests to a small one: $608
    >
    > Each number is right. Together they are impossible.
