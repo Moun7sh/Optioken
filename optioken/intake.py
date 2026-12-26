@@ -46,8 +46,8 @@ Fields:
   newest model of that family in the list. If it describes a class of model, such as
   "GPT-4-class", choose the closest. If it names neither, return null.
 - requests: how many model calls are made. "value" is the number as written and "per" is
-  the period it covers. "40k chats a month" is 40000 per month. "A nightly job that tags
-  200k tickets" is 200000 per day. Never convert one period into another.
+  the period it covers, so quote both. "40k chats a month" is 40000 per month. "A nightly
+  job that tags 200k tickets" is 200000 per day. Never convert one period into another.
 - input: average prompt tokens per request, including the system prompt. If the text only
   hints at a size, such as "long system prompt" or "ten-page contracts", estimate it.
   1,000 words is about 1,300 tokens and a page is about 700.
@@ -340,7 +340,7 @@ def read(text: str) -> list[Draft]:
         give_back(budget, max(0, most - spent))
         found = Answer.model_validate_json(_answer_text(answer))
         drafts = [_draft(line, text) for line in found.lines]
-    except (KeyError, TypeError, ValueError, AttributeError) as error:
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError) as error:
         raise IntakeError(
             502, "The AI helper gave an answer that failed our checks."
         ) from error
