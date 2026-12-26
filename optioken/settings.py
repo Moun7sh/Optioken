@@ -14,6 +14,10 @@ class Settings(NamedTuple):
     cron_secret: str
     proxies: int  # how many proxies stand between a visitor and this app
 
+    @property
+    def email_on(self) -> bool:
+        return bool(self.resend_key and self.from_email)
+
 
 def settings() -> Settings:
     env = os.environ.get
