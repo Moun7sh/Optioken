@@ -70,7 +70,7 @@ On Vercel, with Postgres from Neon:
 2. On the project's Storage page, create a free Neon database in Washington, D.C., where Vercel runs the app. Connect it to Production only, so that test versions cannot write to your real data. This sets `DATABASE_URL`. For any other Postgres, set it to the pooled connection string yourself.
 3. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
 4. Add the other variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
-5. Redeploy, because Vercel gives new variables only to new deployments. Then run `python -m scripts.check_live` with your address. It saves a report, checks the protections and says whether the AI helper and email are on.
+5. Redeploy, because Vercel gives new variables only to new deployments. Then run `python -m scripts.check_live` with your address. It saves a report, checks the protections, and fails until the AI helper and email have their keys.
 6. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
 
 Vercel calls the price alerts once a day (`vercel.json`). Tables are created on first use.
