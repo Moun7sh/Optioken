@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Literal
 
-CHECKED = "2026-12-25"
+CHECKED = "2026-12-26"
 
 Size = Literal["flagship", "mid", "small"]
 # Only "current" models are ever recommended. The others can be the model in use today.
