@@ -30,6 +30,17 @@ CONTENT_POLICY = "; ".join(
     ]
 )
 
+# Any website may show this one page in a frame. It has no scripts and no forms.
+EMBED_POLICY = "; ".join(
+    [
+        "default-src 'none'",
+        "style-src 'self'",
+        "form-action 'none'",
+        "base-uri 'none'",
+        "frame-ancestors *",
+    ]
+)
+
 _env = Environment(
     loader=FileSystemLoader(TEMPLATES),
     autoescape=True,

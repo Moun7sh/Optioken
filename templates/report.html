@@ -84,6 +84,12 @@
       <button type="button" class="copy">Copy link</button>
       <button type="button" class="outline reuse">Change the inputs</button>
     </div>
+    <details>
+      <summary>Show it in a blog post</summary>
+      <p>Paste this line into the HTML of your post. Readers see both bills and can open the whole report.</p>
+      <textarea id="embed" rows="3" readonly aria-label="Code for a blog post">{{ '<script async src="%s/static/embed.js" data-report="%s"></script>'|format(origin, id) }}</textarea>
+      <button type="button" class="outline" id="copy-embed">Copy code</button>
+    </details>
   </div>
   <img src="{{ image }}" width="1200" height="630" alt="Link preview: {{ title }}" loading="lazy">
 </aside>

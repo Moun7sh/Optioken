@@ -1,6 +1,6 @@
 # Tests
 
-There are 436 tests: 415 in Python and 21 in TypeScript. On 26 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 438 tests: 417 in Python and 21 in TypeScript. On 26 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -250,7 +250,7 @@ The daily job that tells people when prices drop for their stack.
 - `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
 - `test_only_the_scheduler_can_start_the_job`
 
-### tests/test_app.py (39)
+### tests/test_app.py (40)
 
 The web server: pages, link previews, privacy, bad input and failures.
 
@@ -259,6 +259,7 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_a_move_is_a_step_to_take_even_when_it_saves_nothing`
 - `test_a_public_report_never_shows_who_made_it`
 - `test_link_previews_carry_the_savings`
+- `test_only_the_short_version_may_appear_on_other_websites`
 - `test_link_checkers_may_ask_without_a_body`
 - `test_the_example_needs_no_database`
 - `test_the_offer_fits_the_savings` (5 cases)
@@ -278,12 +279,13 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_every_answer_has_security_headers`
 - `test_pages_need_nothing_the_policy_forbids`
 
-### tests/test_browser.py (17)
+### tests/test_browser.py (18)
 
 The whole journey in a real browser. Needs Google Chrome.
 
 - `test_from_the_form_to_a_report_someone_else_opens`
 - `test_going_back_and_calculating_again_makes_the_same_report`
+- `test_a_report_can_be_shown_in_a_blog_post`
 - `test_leaving_an_email_address`
 - `test_an_ai_draft_waits_for_the_user`
 - `test_without_ai_the_form_still_works`

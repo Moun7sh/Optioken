@@ -22,7 +22,7 @@ from optioken.chart import bars
 from optioken.intake import Draft, IntakeError, read
 from optioken.limits import may_email, visit
 from optioken.mail import forward_call, send_report
-from optioken.pages import CONTENT_POLICY, render
+from optioken.pages import CONTENT_POLICY, EMBED_POLICY, render
 from optioken.report import BIG_SAVING, build_report, headline, verdict
 from optioken.settings import settings
 from optioken.tiers import REQUIREMENTS, TASKS
@@ -197,6 +197,15 @@ def show(report_id: str) -> HTMLResponse:
         bands=get_args(store.SpendBand),
     )
     return HTMLResponse(page, headers=CACHE)
+
+
+@app.api_route("/embed/{report_id}", methods=PAGE)
+def embed(report_id: str) -> HTMLResponse:
+    """The short version that static/embed.js puts into a blog post."""
+    report = _find(report_id)
+    title, _ = headline(report)
+    page = render("embed.html", title=title, report=report, id=report_id)
+    return HTMLResponse(page, headers=CACHE | {"Content-Security-Policy": EMBED_POLICY})
 
 
 @app.api_route("/image", methods=PAGE)

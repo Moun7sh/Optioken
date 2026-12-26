@@ -117,6 +117,32 @@ def test_going_back_and_calculating_again_makes_the_same_report(page: Page):
     assert page.url == first
 
 
+def test_a_report_can_be_shown_in_a_blog_post(
+    page: Page, address: str, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("ORIGIN", address)
+    page.goto("/")
+    page.get_by_role("button", name="Calculate savings").click()
+    page.wait_for_url("**/r/*")
+    report = page.url
+    title = page.get_by_role("heading", level=1).inner_text()
+    page.get_by_text("Show it in a blog post").click()
+    code = page.get_by_label("Code for a blog post").input_value()
+
+    # A blog on another website, with nothing from us but this code. Chrome asks before
+    # such a page may load anything from this computer, where the app runs in this test.
+    page.context.grant_permissions(["local-network-access"])
+    blog = f"{address.replace('127.0.0.1', 'localhost')}/post"
+    post = f"<p>What we found in our AI bill:</p>{code}"
+    page.route(blog, lambda route: route.fulfill(body=post, content_type="text/html"))
+    page.goto(blog)
+    widget = page.frame_locator("iframe")
+    expect(widget.get_by_role("heading")).to_have_text(title)
+    with page.expect_popup() as opened:
+        widget.get_by_role("link", name="See every step").click()
+    expect(opened.value).to_have_url(report)
+
+
 def test_leaving_an_email_address(page: Page, mail: list[dict[str, Any]]):
     page.goto("/")
     page.get_by_role("button", name="Calculate savings").click()

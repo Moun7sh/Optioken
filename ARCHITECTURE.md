@@ -24,6 +24,7 @@ flowchart TD
     cron["Daily price check"] --> db
     cron --> resend
     page -->|shared link| next([Next visitor]) --> form
+    db --> embed["/embed/id<br>short version for blog posts"] --> next
 ```
 
 | Where | What it does |
@@ -46,7 +47,7 @@ flowchart TD
 5. The browser shows the draft. No cost appears until the visitor confirms it. The draft stays in the browser, so a reload loses nothing.
 6. `POST /reports` validates the workloads again, because anyone can call it, and the engine prices them.
 7. The finished report is saved as a snapshot under a random 128-bit id. It keeps the prices and words it was made with, so a shared link never changes. Sending the same form twice gives the same report.
-8. `/r/{id}` is finished HTML and `/image/{id}` is its link preview. Neither holds personal data, so a CDN may keep both.
+8. `/r/{id}` is finished HTML, `/image/{id}` is its link preview, and `/embed/{id}` is a short version that `static/embed.js` puts into a blog post. None of them holds personal data, so a CDN may keep all three.
 9. A visitor can leave an email address. It goes into a separate table, and Resend sends the link.
 10. Once a day the server prices watched reports again, and writes to people whose stack became at least 5% cheaper.
 
@@ -132,6 +133,7 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 | Knowing more than we need | Limits store only a keyed hash of an address, and delete it after the hour or day. OpenAI is told not to store descriptions |
 | Changing one's mind | Every email has a link that deletes the sender's details |
 | Script injection | Templates escape everything, and a content security policy allows only our own files |
+| Another website frames our pages to trick a visitor | Browsers refuse. Only `/embed/{id}` may appear elsewhere, and it has no scripts and no forms |
 
 A public report is unlisted, not secret: anyone with the link can read the models, volumes and savings. The form says so above the button.
 

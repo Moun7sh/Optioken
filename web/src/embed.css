@@ -1,0 +1,87 @@
+/* The report in a frame on another website. The colours are those of app.css. */
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #17223a);
+  --text: light-dark(#101c3c, #f1f5ff);
+  --muted: light-dark(#4b5a75, #bcc9e3);
+  --stroke: light-dark(#d5ddee, #34435f);
+  --blue: light-dark(#1646d6, #9cbaff);
+  --bar: light-dark(#1646d6, #5b86ff);
+  --total: #8d9ab5;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 100vh;
+  padding: clamp(14px, 5vw, 20px);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--text);
+  font:
+    15px / 1.4 system-ui,
+    "Segoe UI",
+    Roboto,
+    Arial,
+    sans-serif;
+}
+h1 {
+  margin: 0;
+  font:
+    clamp(21px, 5vw, 28px) / 1.15 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  padding: 5px 12px 5px 0;
+  font-weight: 400;
+  text-align: left;
+}
+td:nth-child(2) {
+  width: 100%;
+}
+td:last-child {
+  padding-left: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+svg {
+  display: block;
+}
+rect {
+  fill: var(--total);
+}
+tr:last-child rect {
+  fill: var(--bar);
+}
+p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+}
+a {
+  color: var(--blue);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+small {
+  color: var(--muted);
+  font-size: 13px;
+}
