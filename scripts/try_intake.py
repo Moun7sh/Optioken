@@ -3,11 +3,16 @@
 The automated tests never call a model, so run this after every change to the prompt:
 
     python -m scripts.try_intake
+    python -m scripts.try_intake https://optioken.vercel.app
 
-It needs OPENAI_API_KEY and costs about a cent.
+The first line tries the code on this computer and needs OPENAI_API_KEY. The second asks
+a deployed copy, which has its own key and answers twelve times an hour. Either way, the
+seven cases cost about a cent.
 """
 
 import sys
+
+import httpx2
 
 from optioken.intake import Draft, IntakeError, read
 
@@ -79,11 +84,21 @@ def problems(drafts: list[Draft], expected: list[Facts]) -> list[str]:
     ]
 
 
-def main() -> int:
+def ask(text: str, address: str) -> list[Draft]:
+    if not address:
+        return read(text)
+    answer = httpx2.post(f"{address}/parse", json={"text": text}, timeout=60)
+    if answer.status_code != 200:
+        reason = answer.json()["detail"].partition(" Please fill")[0]
+        raise IntakeError(answer.status_code, reason)
+    return [Draft.model_validate(line) for line in answer.json()["lines"]]
+
+
+def main(address: str) -> int:
     failed = 0
     for text, expected in CASES:
         try:
-            found = problems(read(text), expected)
+            found = problems(ask(text, address), expected)
         except IntakeError as error:
             nothing_to_read = error.status == 422
             found = [] if nothing_to_read and not expected else [str(error)]
@@ -96,4 +111,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1].rstrip("/") if len(sys.argv) > 1 else ""))
