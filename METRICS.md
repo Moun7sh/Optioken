@@ -42,7 +42,7 @@ Where people give up. We count finished reports, not visits, so today we cannot 
 | After 200 reports | What it means | What we do |
 |---|---|---|
 | Fewer than 20 find $1,000 a month | We reach hobbyists | Change channels, not the product |
-| Fewer than 3 people ask for a call | They like the answer but do not want Meterline. `UNIT_ECONOMICS.md` needs 1.5% | Stop promoting, and test invoice links and price alerts instead |
+| Fewer than 4 people ask for a call | They like the answer but do not want Meterline. Below 1.53% we lose money on each customer (`UNIT_ECONOMICS.md`) | Stop promoting, and test invoice links and price alerts instead |
 | Fewer than 1 in 5 people who open the calculator finish | The form is too hard | Simplify it before finding more visitors |
 
 One number should not grow: people who tell us that a recommended model was not good enough. Each case means checking a quality tier, however many leads that week brought.

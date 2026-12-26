@@ -14,14 +14,14 @@ Every number is an assumption unless it has a link. Each one is stated, so you c
 
 That is a 15% margin, which one source calls [typical for thin cloud resale](https://www.cloudmagazin.com/en/2026/07/17/cloud-marketplace-when-partners-lose-out-on-margins/). A one-year contract brings $48,000 of revenue and **$7,200 of gross profit**. We count one year only.
 
-Our own tool makes the deal smaller. That is still the right order. A customer who commits to $10,000 and finds the savings later is left with capacity they cannot use, and does not renew.
+Our own tool makes the deal smaller. That is still the right order. A customer who commits to $10,000 and finds the savings later has bought capacity they cannot use, and does not renew.
 
 ## What a customer costs
 
 - An hour of our time costs $50.
-- 4% of reports lead to a call. 25% of calls lead to a contract. So one customer takes 100 reports and 4 calls.
+- 4% of reports lead to a call, and 25% of calls to a contract. So one customer takes 100 reports and 4 calls.
 - A call takes two hours with preparation, so 4 calls cost $400.
-- Paid plans for [hosting](https://vercel.com/pricing), [database](https://supabase.com/pricing) and [email](https://resend.com/pricing) cost $65 a month, about 50 cents a report. AI costs less than a cent. We leave both out.
+- [Hosting](https://vercel.com/pricing), [database](https://supabase.com/pricing), [email](https://resend.com/pricing) and AI cost about $66 for 100 reports. We leave that out.
 
 | Channel | Hours | Reports | Cost per report | Cost per customer |
 |---|---|---|---|---|
@@ -34,33 +34,39 @@ Our own tool makes the deal smaller. That is still the right order. A customer w
 | **First month together** | **52** | **100** | **$26** | **$3,000** |
 | Links in Meterline's invoices, once built | 6 | 30 | $10 | $1,400 |
 
-Cost per customer is 100 reports plus $400. Together the channels pay back in five months ($3,000 / $600). Personal reports barely break even. We would still send them in the first month, because they also start conversations.
+Personal reports barely break even, but they also start conversations.
 
 ## The conversion we need
 
-At $26 a report, a customer has to cost less than $7,200:
+A customer has to cost less than the $7,200 they bring:
 
 $26 / (call rate x close rate) + $100 / close rate < $7,200
 
-| | We assume | Break-even |
-|---|---|---|
-| Report to call | 4% | 1.5%, if 25% of calls close |
-| Call to customer | 25% | 10.4%, if 4% ask for a call |
-
-A [collection of benchmarks](https://konabayev.com/blog/b2b-saas-conversion-benchmarks-2026/) lists 20 to 25% from sales-qualified lead to customer, and warns that nobody knows how it was measured. We found no usable figure for report to call, so that is the first rate to measure.
+So at least 1.53% of reports must lead to a call if 25% of calls close. Or 10.4% of calls must close if 4% ask for one. [One collection of benchmarks](https://konabayev.com/blog/b2b-saas-conversion-benchmarks-2026/) lists 20 to 25% from sales-qualified lead to customer, and warns that nobody knows how it was measured. We found no figure for report to call, so we measure that first.
 
 ## $1M ARR in 18 months
 
-- $1,000,000 / $48,000 = 21 customers
-- 21 customers x 100 = 2,100 reports and 84 calls
-- If a contract takes two months to sign, those reports must come in the first 16 months: 131 a month
-- Cost: 2,100 x $26 + 84 x $100 = $63,000, against $151,200 of first-year gross profit
+If a contract takes two months to sign, all reports must come in the first 16 months.
 
-What would have to be true:
+| | Conservative | Base | Optimistic |
+|---|---|---|---|
+| Reports that lead to a call | 2% | 4% | 6% |
+| Calls that close | 15% | 25% | 30% |
+| Contract per month | $2,500 | $4,000 | $8,000 |
+| Margin | 10% | 15% | 20% |
+| Gross profit in one year | $3,000 | $7,200 | $19,200 |
+| Cost per customer | $9,333 | $3,000 | $1,778 |
+| Payback | 37 months | 5 months | 1 month |
+| Customers for $1M | 34 | 21 | 11 |
+| Reports a month | 709 | 132 | 39 |
 
-1. The tool makes 131 reports every month, against 100 in its launch month. Launches fade, so shared reports and invoice links have to carry it.
+The base case spends 2,100 x $26 + 84 x $100 = $63,000 to earn 21 x $7,200 = $151,200. The conservative case loses money on every customer, and `METRICS.md` says when we would stop.
+
+What would have to be true for the base case:
+
+1. The tool makes 132 reports every month, against 100 in its launch month. Launches fade, so shared reports and invoice links have to carry it.
 2. Customers still need $5,000 a month of capacity after optimising.
-3. Meterline can buy at 32% below list ($3,400 / $5,000). We trust this assumption least.
+3. Meterline buys at 32% below list ($3,400 / $5,000). We trust this assumption least.
 4. The first customers renew after a year.
 
-ARR also flatters a reseller. If only the margin counted as revenue, $1M would take 139 customers ($1,000,000 / $7,200).
+ARR flatters a reseller. If only the margin counted, $1M would take 139 customers.

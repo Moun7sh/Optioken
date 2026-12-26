@@ -31,7 +31,7 @@ A user is someone who makes a report with their own numbers. There is no paid bu
 | Days 5 to 25: send 60 engineering leads who have written about their LLM use a finished report of that workload, and ask what we got wrong | 1 in 4 corrects it | 15 |
 | Day 15: Show HN, "Check whether OpenAI's default caching raises your bill" | 300 visits, 1 in 10 finishes | 30 |
 | Days 16 to 20: post the same finding in r/LLMDevs and the Latent Space Discord, and offer it to TLDR AI | 100 visits, 1 in 10 finishes | 10 |
-| All month: each shared report asks its reader "What would yours save?" | 1 new user for every 6 | 15 |
+| All month: each shared report asks its reader "What would yours save?" | The 85 users above bring 15 more | 15 |
 | **Total** | | **100** |
 
 The Show HN leads with a finding because a calculator is not news. We [found](https://hn.algolia.com/?q=LLM+cost+calculator) eleven LLM cost tools posted there in 2026, and the best one got four points. The finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
