@@ -40,6 +40,12 @@ ROUTABLE: set[Task] = {
 COMMITMENT = 0.20
 
 
+def worth_it(cost: float, now: float) -> bool:
+    """Whether a change saves enough to bother. In whole cents, because a reader sees those
+    and because nobody should change anything to save less."""
+    return round(cost, 2) < round(now, 2) * WORTH_IT
+
+
 @dataclass(frozen=True)
 class Setup:
     """One way to run a workload."""
@@ -210,9 +216,10 @@ class Plan:
     @property
     def longer_answers(self) -> float:
         """How many times more output the new model may write before a move costs money."""
+        stay_cost = best_setup(self.line, self.current)[0]
         silent = monthly_cost(self.line.model_copy(update={"output": 0}), self.setup)
         writing = monthly_cost(self.line, self.setup) - silent
-        return (self.stages[2] - silent) / writing if writing else math.inf
+        return (stay_cost - silent) / writing if writing else math.inf
 
 
 def make_plan(line: Line, providers: list[str]) -> Plan:
@@ -226,10 +233,12 @@ def make_plan(line: Line, providers: list[str]) -> Plan:
     options = _candidates(line, tier, providers)
 
     setup = stay
-    if options:
-        cost, best = _pick(line, options)
-        if cost < stay_cost * (WORTH_IT if good_enough else 1):
-            setup = best
+    # The near tie we prefer may save too little where the cheapest model saves enough.
+    for cost, other in [_pick(line, options), options[0]] if options else []:
+        # Better answers for less money are worth a move of any size.
+        if worth_it(cost, stay_cost) or (cost < stay_cost and not good_enough):
+            setup = other
+            break
     moved = setup.model != current
     meets_requirement = good_enough or moved
 
@@ -244,14 +253,13 @@ def make_plan(line: Line, providers: list[str]) -> Plan:
 
     # A line that is already below the user's bar should not be routed even lower.
     route = _route(line, setup, providers) if meets_requirement else None
-    if route and route.cost >= stages[-1] * WORTH_IT:
+    if route and not worth_it(route.cost, stages[-1]):
         route = None
     stages.append(route.cost if route and line.routing_ok else stages[-1])
 
-    # List the recommendation first, then the next cheapest models that meet the bar.
-    if meets_requirement:
-        first = (best_setup(line, setup.model)[0], setup)
-        options = [first] + [o for o in options if o[1].model != setup.model]
+    # List the recommendation first, then the next cheapest models that meet the bar. A
+    # model the user keeps is left out if we could not recommend it to anyone else.
+    options.sort(key=lambda option: option[1].model != setup.model)
     return Plan(
         line=line,
         setup=setup,

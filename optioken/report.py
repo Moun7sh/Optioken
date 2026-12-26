@@ -18,11 +18,12 @@ from optioken.engine import (
     ROUTABLE,
     Plan,
     Setup,
+    best_setup,
     hit_rate,
     make_plan,
     text_growth,
 )
-from optioken.tiers import MAIN_TEST, TIER_NAMES, compare, place
+from optioken.tiers import MAIN_TEST, REQUIREMENTS, TIER_NAMES, compare, place
 from optioken.workload import Line, Work
 
 TASK_WORDS = {
@@ -105,6 +106,14 @@ def money(dollars: float) -> str:
     return f"${dollars:,.0f}" if dollars >= 100 else f"${dollars:,.2f}"
 
 
+def less(before: float, after: float) -> str:
+    """How much less, in percent. A bill that is not zero is never "100% less"."""
+    share = 1 - after / before if before else 0
+    if after:
+        share = min(share, 0.99)
+    return f"{share:.0%}"
+
+
 def long_date(iso_date: str) -> str:
     day = date.fromisoformat(iso_date)
     return f"{day.day} {day:%B %Y}"
@@ -172,19 +181,29 @@ def _scores(line: Line, old: Model, new: Model) -> tuple[str, str, str]:
     return name, style.format(before), style.format(after)
 
 
+def _clears(model: Model, line: Line) -> bool:
+    """Whether a model's published results meet the bar the user set."""
+    return place(model, line.task).tier > REQUIREMENTS.index(line.requirement)
+
+
 def _reason(plan: Plan) -> str:
     line, old, new = plan.line, plan.current, plan.setup.model
     task, bar = TASK_WORDS[line.task], BAR_WORDS[line.requirement]
     if not plan.stages[0]:
         return "This workload costs nothing at the volume you entered."
     if plan.moved:
-        less = 1 - plan.stages[3] / plan.stages[2]
-        _, before, after = compare(line.task, old, new)
-        claim = "scores higher" if after > before else f"still clears your {bar} bar"
+        saving = less(plan.stages[2], plan.stages[3])
+        price = "the same as" if saving == "0%" else f"{saving} less than"
+        start = f"{new.name} costs {price} {old.name} here"
         test, old_score, new_score = _scores(line, old, new)
+        evidence = f"for {task}: {new_score} against {old_score} on {test}."
+        _, before, after = compare(line.task, old, new)
+        if after > before:
+            return f"{start} and scores higher {evidence}"
+        if _clears(old, line):
+            return f"{start} and still clears your {bar} bar {evidence}"
         return (
-            f"{new.name} costs {less:.0%} less than {old.name} here and {claim} "
-            f"for {task}: {new_score} against {old_score} on {test}."
+            f"{start} and clears your {bar} bar for {task}, which {old.name} does not."
         )
     allowed = "" if plan.all_providers else " from the providers you allowed"
     if not plan.meets_requirement:
@@ -192,10 +211,14 @@ def _reason(plan: Plan) -> str:
             f"{old.name} is below your {bar} bar for {task}, and no cheaper "
             f"model{allowed} clears it."
         )
-    if any(cost < plan.options[0][0] for cost, _ in plan.options[1:]):
+    could_save = max(
+        (best_setup(line, old)[0] - cost for cost, _ in plan.options), default=0
+    )
+    if could_save > 0:
+        little = "5%" if round(could_save, 2) else "a cent a month"
         return (
-            f"Another model would save less than 5%, so moving off {old.name} is not "
-            "worth the work."
+            f"Another model would save less than {little}, so moving off {old.name} is "
+            "not worth the work."
         )
     if not place(old, line.task).tier:
         return f"{old.name} already works for you, and no stronger model{allowed} costs less."
@@ -335,11 +358,18 @@ def _switch_step(plan: Plan) -> tuple[str, str]:
 def _routing_step(plan: Plan) -> tuple[str, str]:
     task, share = TASK_WORDS[plan.line.task], f"{EASY_SHARE:.0%}"
     if plan.route:
-        return (
-            f"Send the easiest {share} to {plan.route.helper.name}",
+        helper = plan.route.helper
+        detail = (
             "RouteLLM kept 80% of the stronger model's advantage with about this share, "
-            "even on its hardest test.",
+            "even on its hardest test."
         )
+        if not _clears(helper, plan.line):
+            bar = BAR_WORDS[plan.line.requirement]
+            detail += (
+                f" On its own, {helper.name} misses your {bar} bar, so test which "
+                "requests it can take."
+            )
+        return f"Send the easiest {share} to {helper.name}", detail
     if plan.extra_route:
         return (
             "Routing",
@@ -378,7 +408,7 @@ def _assumptions(plan: Plan) -> list[str]:
             "Answers stay the same length on the new model, thinking tokens included."
         )
         longer = plan.longer_answers
-        if longer < 1000:
+        if 1.05 <= longer < 1000:
             times = f"{longer:.0f}" if longer >= 10 else f"{longer:.1f}"
             note += (
                 f" The move still saves money if they get up to {times} times longer."
@@ -399,8 +429,8 @@ def _assumptions(plan: Plan) -> list[str]:
             "DeepSeek is half price outside 35 peak hours a week. Traffic spread evenly "
             f"pays {new.realtime:.0%} of the peak price."
         )
-    if new.note and not new.shutdown:  # a shutdown is already a warning
-        notes.append(new.note)
+    # A special price on either model changes the result, so both have to be explained.
+    notes += dict.fromkeys(m.note for m in (plan.current, new) if m.note)
     return notes
 
 

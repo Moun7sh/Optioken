@@ -24,7 +24,7 @@
 <dl class="strip">
   <div><dt>Today</dt><dd>{{ report.start|money }} <small>a month</small></dd></div>
   <div><dt>Optimised</dt><dd>{{ report.cost|money }} <small>a month</small></dd></div>
-  <div><dt>Saved each month</dt><dd>{{ save }} <small>{{ report.percent|round|int }}% less</small></dd></div>
+  <div><dt>Saved each month</dt><dd>{{ save }} <small>{{ report.start|less(report.cost) }} less</small></dd></div>
   <div><dt>Saved each year</dt><dd>{{ (report.save * 12)|money }}</dd></div>
 </dl>
 
@@ -60,7 +60,7 @@
     {% endfor %}
     </tbody>
   </table>
-  <p class="note">The Meterline row assumes a flat 20% off list price for committed capacity, applied to the optimised bill.</p>
+  <p class="note">A year is twelve months like this one, at these prices. Meterline’s row assumes a flat 20% off list price for committed capacity, applied to the optimised bill.</p>
 </section>
 {% endif %}
 
@@ -90,23 +90,31 @@
 
 {% for row in report.rows %}
 {% set work = row.work %}
-{% set todo = row.steps|selectattr("saving")|list %}
+{# A move is a step to take even when it saves less than a cent. #}
+{% set move = "Model switch" if row.name != row.new_name else "" %}
 <section class="card workload-result">
   <div class="row">
     <div>
       <p class="eyebrow">{{ work.task }} · {{ work.requests|count }} requests a month</p>
       <h2>{% if row.name != row.new_name %}{{ row.name }} <span class="to">to</span> {{ row.new_name }}{% else %}Keep {{ row.name }}{% endif %}</h2>
     </div>
-    <p class="price">{% if row.save %}<s><span class="hide">Was </span>{{ row.start|money }}</s> {% endif %}<b>{{ row.cost|money }}</b> a month</p>
+    <p class="price">
+      {% if row.save %}
+      <s><span class="hide">Was </span>{{ row.start|money }}</s> <b>{{ row.cost|money }}</b> a month
+      <small>Saves {{ row.save|money }} a month, {{ (row.save * 12)|money }} a year</small>
+      {% else %}
+      <b>{{ row.cost|money }}</b> a month
+      {% endif %}
+    </p>
   </div>
   <p>{{ row.reason }}</p>
   {% for warning in row.warnings %}
   <p class="warning"><svg width="18" height="18" viewBox="0 0 24 24" role="img" aria-label="Warning"><path fill="currentColor" d="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z"/></svg> {{ warning }}</p>
   {% endfor %}
-  {% if todo %}
+  {% if row.save or move %}
   <h3>What to do</h3>
   <ol class="steps">
-    {% for step in todo %}
+    {% for step in row.steps if step.saving or step.lever == move %}
     <li><div><b>{{ step.title }}</b><p>{{ step.detail }}</p></div><span>{{ saving(step.saving) }}</span></li>
     {% endfor %}
   </ol>
@@ -135,7 +143,7 @@
     <summary>Inputs and assumptions</summary>
     <p>{{ work.input|count }} prompt tokens and {{ work.output|count }} answer tokens per request. {{ work.repeated|count }}% of each prompt repeats, and {{ work.delay|count }}% of requests can wait a day. Quality needed: {{ work.requirement|lower }}.</p>
     <ul>
-      {% for step in row.steps if not step.saving %}
+      {% for step in row.steps if not step.saving and step.lever != move %}
       <li>{{ step.lever }}: {{ step.detail }}</li>
       {% endfor %}
       {% for assumption in row.assumptions %}

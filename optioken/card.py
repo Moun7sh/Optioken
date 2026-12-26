@@ -6,7 +6,7 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from optioken.catalogue import MODELS, PROVIDERS
-from optioken.report import headline, money, verdict
+from optioken.report import headline, less, money, verdict
 
 SIZE = (1200, 630)
 SCALE = 2  # drawn at twice the size and shrunk, which gives smooth edges
@@ -72,7 +72,7 @@ def report_card(report: dict[str, Any]) -> bytes:
         canvas.text(end + 24, 296, "less a month", 56)
         canvas.bar(362, "Today", start, start, BLUE)
         canvas.bar(418, "Optimised", cost, start, CYAN)
-        share = f"{report['percent']:.0f}% off this LLM bill"
+        share = f"{less(report['start'], report['cost'])} off this LLM bill"
         canvas.text(LEFT, 512, f"{share}, {money(save * 12)} a year", 32, PALE)
     else:
         canvas.text(LEFT, 280, headline(report)[0], 68)

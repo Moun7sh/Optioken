@@ -628,6 +628,9 @@ thead th {
 .price s {
   color: var(--muted);
 }
+.price small {
+  display: block;
+}
 .to {
   color: var(--muted);
   font-weight: 400;
