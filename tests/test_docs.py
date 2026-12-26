@@ -30,9 +30,9 @@ TIERS = read("MODEL_TIERS.md")
 
 PRICE_LINE = re.compile(
     r"^- (?P<name>.+): input \$(?P<input>[\d.]+) / output \$(?P<output>[\d.]+) "
-    r"per 1M tokens -- (?P<url>https://\S+) -- checked (?P<date>\S+)"
+    r"per 1M tokens — (?P<url>https://\S+) — checked (?P<date>\S+)"
     r"(?:\n- Prompt caching: write \$(?P<write>[\d.]+) / read \$(?P<read>[\d.]+) "
-    r"per 1M tokens -- https://\S+ -- checked (?P=date))?$",
+    r"per 1M tokens — https://\S+ — checked (?P=date))?$",
     re.MULTILINE,
 )
 priced = {match["name"]: match for match in PRICE_LINE.finditer(PRICES)}
@@ -159,10 +159,11 @@ def test_a_conversation_that_is_filled_in_has_150_to_300_words():
 def test_the_build_log_has_one_entry_for_each_day():
     log = read("BUILD_LOG.md").split("\n## Assumptions")[0]
     days = re.split(r"^## ", log, flags=re.MULTILINE)[1:]
+    assert len(days) >= 6  # the length of the assignment
     first = date.fromisoformat(days[0].split()[3])
     for number, day in enumerate(days):
         title, hours, *_ = day.splitlines()
-        assert title == f"Day {number + 1} -- {first + timedelta(days=number)}"
+        assert title == f"Day {number + 1} — {first + timedelta(days=number)}"
         assert hours.startswith("**Hours worked:** "), title
         day_off = re.search(r" 0(?![.\d])", hours)
         fields = re.findall(r"^\*\*(.+?):\*\* \S", day, re.MULTILINE)[1:]
