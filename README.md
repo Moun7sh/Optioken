@@ -32,7 +32,14 @@ Optioken is a free tool by Meterline, a fictional company that sells committed L
 - Finds savings from batch prices, prompt caching, a cheaper model and routing, without counting a dollar twice.
 - Says so when there is little to save, and offers to write when prices drop.
 - Gives every report its own link and link preview, without your email or company.
+- Shows a report inside a blog post, with one script tag.
 - Asks for no account, and keeps working when AI is off.
+
+To show a report in a blog post, paste this where it should appear. `data-report` is the last part of the report's address.
+
+```html
+<script async src="https://optioken.vercel.app/static/embed.js" data-report="example"></script>
+```
 
 ## Quick start
 
@@ -100,4 +107,4 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [TESTS.md](TESTS.md) | Every automated test |
 | [BUILD_LOG.md](BUILD_LOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
-| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) and [LANDING_COPY.md](LANDING_COPY.md) | Who it is for, and how we talk to them |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | Who it is for, and how we talk to them |

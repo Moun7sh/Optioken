@@ -44,7 +44,7 @@ We have no OpenAI key yet. So we found this by giving both versions the same mad
 
 ## 4. How we used AI coding tools
 
-**Which ones, and for what.** OpenAI Codex wrote the first version on the morning of 25 December, in six commits. Claude Code then audited it, rebuilt the engine, the server and the pages, wrote the tests and drafted the documents, including this one. My part was the goal and the rules: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
+**Which ones, and for what.** OpenAI Codex wrote the first version on the morning of 25 December, in six commits. Claude Code then audited it, rebuilt the engine, the server and the pages, wrote the tests and drafted the documents, including this one. On 26 December we compared the project with a second copy, which had been reworked outside this repository. [YOU: Say which tool did that.] Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. My part was the goal and the rules: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
 
 **What we did not trust them with.**
 
@@ -52,7 +52,7 @@ We have no OpenAI key yet. So we found this by giving both versions the same mad
 - Arithmetic. No AI calculates a cost in this app.
 - Facts about people. The tools left interviews, hours and self-ratings blank.
 
-**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. It looked plausible, and all 18 of its tests passed, because they compared the code with its own numbers. The mistake only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so that a single busy person would have blocked everyone. A test caught that. And its report page called a stack "already efficient" while showing how to save $3,750 a month on it.
+**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. It looked plausible, and all 18 of its tests passed, because they compared the code with its own numbers. The mistake only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so that a single busy person would have blocked everyone. A test caught that. Its report page called a stack "already efficient" while showing how to save $3,750 a month on it. And a workload that cost less than a cent a month got an error page. 398 passing Python tests had missed that, because none of them tried so small a bill.
 
 [YOU: Add one mistake that you caught yourself: what the tool said, how you noticed, and what you did about it.]
 
