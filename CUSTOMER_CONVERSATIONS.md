@@ -10,7 +10,7 @@ People who pay for an LLM API and have seen the bill: a founder, a CTO, or the e
 
 A message you can send:
 
-> Hi [name], I am building a free tool that checks whether a team pays too much for LLM APIs. You run [product], so you have probably seen one of those bills. Could I ask you about it for 15 minutes this week? I am not selling anything, and I will show you what the tool says about your setup.
+> Hi [name], I am building a free tool that checks whether a team pays too much for LLM APIs. You run [product], so you have probably seen one of those bills. Could I ask you about it for 15 minutes, today or tomorrow? I am not selling anything, and I will show you what the tool says about your setup.
 
 ## Ask for permission first
 
