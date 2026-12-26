@@ -91,7 +91,7 @@ Where the bars come from:
 
 ## Scores and sources
 
-All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. GPT-5.2 and the GPT-5.4 models have no result at that level, so we list extra-high. Claude Fable 5, Opus 4.6 and Opus 4.7 only have one at maximum effort. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
+All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. Those of the current and preview models were checked again on 2026-12-26. GPT-5.2 and the GPT-5.4 models have no result at that level, so we list extra-high. Claude Fable 5, Opus 4.6 and Opus 4.7 only have one at maximum effort. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
 
 | Model and source | Progress | IFBench | AA-LCR | Omniscience | FrontierCode | AutomationBench | Terminal-Bench |
 |---|---|---|---|---|---|---|---|

@@ -27,7 +27,7 @@ These quotes are made up to show the layout. Nobody said them, and the live page
 
 ### How accurate is this?
 
-List prices come from each provider’s own pricing page, checked on 25 December 2026, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.
+List prices come from each provider’s own pricing page, checked on 26 December 2026, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.
 
 ### Is my data stored?
 
