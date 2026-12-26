@@ -31,14 +31,15 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 **Tomorrow:** Connect a database, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site and hold the first customer conversation.
 
 ## Day 6 — 2026-12-26
-**Hours worked:** Not tracked. The commits run from 15:38 to 17:24.  
+**Hours worked:** Not tracked. The commits run from 15:38 to 17:40.  
 **Shipped today:** A live site that saves its reports, and the fixes from a second audit.
 
 - **Deployment:** I connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
 - **Development:** With Claude Code I audited the whole project a second time. It found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. It also found moves that saved nothing and reasons that were not true (all in `7066fad`). An AI reading without a stated period now counts as a guess (`f17d469`), and price alerts are only promised while they can be sent (`7dd442d`).
-- **Local testing:** 436 automated tests. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
+- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that was reworked outside this repository. I compared the two and had both written again for this one.
+- **Local testing:** 438 automated tests. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
 - **Integration:** The database is connected. The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys.
-- **Documentation and verification:** I compared all 52 prices with the official pages again and found no difference. A script used the live site in a real browser like a stranger would. Lighthouse for mobile gave it 93 to 100 for performance, and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks (`74cb2e3`). `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case.
+- **Documentation and verification:** All 52 prices were compared with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would. Lighthouse for mobile gave it 93 to 100 for performance, and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks (`74cb2e3`). `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case.
 
 **Learned:** Vercel gives new variables only to new deployments, so the site kept saying that its database was not answering until it was deployed again. The free database falls asleep: after seven quiet minutes, the first answer took 1.4 seconds instead of about 0.7. Each query takes about 70 ms online, where our architecture page had claimed a few milliseconds. And 419 passing tests missed the crash, because none of them had a bill under a cent. Random workloads found it within seconds.
 
