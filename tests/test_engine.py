@@ -16,7 +16,7 @@ from optioken.engine import (
     monthly_cost,
 )
 from optioken.tiers import REQUIREMENTS, TASKS, place
-from tests.samples import line, plan
+from tests.samples import any_line, line, plan
 
 OPUS = MODELS["claude-opus-5-6"]
 BUSY = 1_000_000  # enough requests for the highest cache hit rate, 95%
@@ -150,20 +150,7 @@ def test_levers_overlap_instead_of_adding_up():
 def test_savings_add_up_for_any_workload():
     pick = random.Random(2026)
     for _ in range(1500):
-        model = pick.choice(list(MODELS.values()))
-        workload = line(
-            model=model.id,
-            requests=pick.choice([0, 3, 900, 40_000, 5_000_000]) * pick.random(),
-            input=pick.random() ** 3 * (model.context - model.max_output),
-            output=pick.random() ** 3 * model.max_output,
-            task=pick.choice(TASKS),
-            requirement=pick.choice(REQUIREMENTS),
-            repeated=pick.choice([0, 50, 100, pick.random() * 100]),
-            delay=pick.choice([0, 50, 100, pick.random() * 100]),
-            caching_on=pick.random() < 0.3,
-            batch_on=pick.random() < 0.3,
-            routing_ok=pick.random() < 0.5,
-        )
+        workload = any_line(pick)
         result = make_plan(workload, list(PROVIDERS))
         assert all(saving >= 0 for saving in result.savings), workload
         total = result.stages[0] - result.stages[-1]

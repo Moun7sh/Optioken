@@ -1,10 +1,16 @@
 """Totals and explanations shown on the report page."""
 
+import random
+import re
+
 import pytest
 
+from optioken.catalogue import MODELS
 from optioken.engine import LEVERS
-from optioken.report import Report, less
-from tests.samples import report
+from optioken.report import Report, build_report, less
+from optioken.tiers import REQUIREMENTS, TIER_NAMES, place
+from optioken.workload import Work
+from tests.samples import any_line, report
 
 
 def test_totals_cover_every_workload():
@@ -147,6 +153,22 @@ def test_a_model_below_the_bar_shows_what_the_upgrade_costs():
     assert row.warnings == [
         "To reach frontier quality, move to GPT-6.2 Sol. That costs the same."
     ]
+
+
+def test_any_workload_gets_an_honest_report():
+    pick = random.Random(2027)
+    for _ in range(500):
+        work = any_line(pick)
+        [row] = build_report(Work(lines=[work])).rows
+        bar = REQUIREMENTS.index(work.requirement) + 1
+        assert all(TIER_NAMES.index(option.tier) >= bar for option in row.options), work
+        if row.name != row.new_name:
+            # A move saves money, or leaves a model that misses the bar.
+            old = place(MODELS[work.model], work.task).tier
+            assert row.steps[2].saving > 0 or (bar > 1 and old < bar), work
+        steps = [f"{step.title} {step.detail}" for step in row.steps]
+        words = " ".join([row.reason, *row.warnings, *row.assumptions, *steps])
+        assert not re.search(r"\bnan\b|\binf\b|\$-|\b0% less", words), work
 
 
 def test_a_saved_report_reads_back_the_same():
