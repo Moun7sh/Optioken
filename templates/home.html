@@ -122,6 +122,7 @@
   </div>
   <details class="card" id="limits">
     <summary>Limit which providers we may suggest</summary>
+    <p>We never suggest a move to a provider you clear. Staying on your current model is always an option.</p>
     <div class="ticks">
       {% for provider in providers %}
       <label><input type="checkbox" name="provider" value="{{ provider }}" checked> {{ provider }}</label>
