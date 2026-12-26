@@ -7,6 +7,13 @@
 **Stuck on:** There is no OpenAI or Resend key yet, so the AI helper and email have only been tested against stand-ins. The usage import has only seen sample files, never a real export.  
 **Tomorrow:** Deploy, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site, and hold the first customer conversation. Ask there for a real usage export.
 
+## Day 2 -- 2026-12-26
+**Hours worked:** [YOU: your own hours, not the AI's]  
+**Shipped today:** Optioken is online at https://optioken.vercel.app. The first version went up late yesterday evening. Today it got its database, a free Postgres at Neon, so it can save reports. A script used the live site like a stranger would, partly in a real browser, and everything worked except the AI helper and email, which have no keys yet. Lighthouse gave the live pages 93 to 100 for performance and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks after a change to the hosting. The seven AI test cases can now run against the live site, so nobody has to copy the key to a laptop.  
+**Learned:** Vercel gives new variables only to new deployments, so the site kept saying that its database was not answering until we deployed it again. The free database goes to sleep when nobody uses it: after seven quiet minutes, the first answer took 1.4 seconds instead of about 0.7. And each query costs about 70 ms online, because it opens a new connection. Our architecture page had claimed a few milliseconds.  
+**Stuck on:** There is still no OpenAI or Resend key, and no customer conversation yet.  
+**Tomorrow:** Add the keys, run the seven cases against the real model and fix what it gets wrong, send a first real email, and hold the first conversation.
+
 <!-- Two spaces at the end of a line keep the lines apart on GitHub. Add an entry every day, on the day itself, in exactly this format, until all six days of the assignment are here. If you had the brief before 25 December, add those days too and renumber. For a day off, write 0 hours and one line why. -->
 
 ## Assumptions

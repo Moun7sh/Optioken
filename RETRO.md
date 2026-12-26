@@ -62,7 +62,7 @@ We have no OpenAI key yet. So we found this by giving both versions the same mad
 
 | | 1 to 10 | Facts to weigh |
 |---|---|---|
-| Discipline | [YOU] | Every commit so far is from one day, 25 December, and the build log has one entry. The history is truthful, but the brief asks for work on at least five days. |
+| Discipline | [YOU] | Most of the work landed on one day, 25 December, and the brief asks for work on at least five. The history is truthful, so it shows that. |
 | Code quality | [YOU] | Python and TypeScript are typed, linted and tested, and the engine is a set of plain functions. AI tools wrote nearly all of it, so the real question is how much of it you can explain and change. |
 | Design sense | [YOU] | The report answers the main question in its first line, works on a 320-pixel phone and in dark mode, and can be used from the keyboard. No outside user has tried it yet. |
 | Problem-solving | [YOU] | We reproduced each bug before we fixed it, and the audit's 17 are closed. Some answers came from reading provider documentation closely, such as who pays to write to a cache. |
