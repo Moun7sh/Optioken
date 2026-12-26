@@ -1,0 +1,1 @@
+"use strict";(()=>{var t=document.currentScript,r=encodeURIComponent(t.dataset.report??"example"),e=document.createElement("iframe");e.src=new URL(`/embed/${r}`,t.src).href;e.title="An AI bill before and after, by Optioken";e.loading="lazy";Object.assign(e.style,{display:"block",width:"100%",maxWidth:"640px",height:"260px",border:"0",borderRadius:"16px"});t.after(e);})();

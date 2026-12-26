@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="/static/embed.css">
+</head>
+<body>
+<main>
+<h1>{{ title }}</h1>
+<table>
+{% for name, cost in [("Today", report.start), ("Optimised", report.cost)] %}
+  <tr>
+    <th scope="row">{{ name }}</th>
+    <td><svg width="100%" height="18" aria-hidden="true"><rect width="{{ (100 * cost / report.start)|round(2) if report.start else 0 }}%" height="18" rx="4"/></svg></td>
+    <td>{{ cost|money }}</td>
+  </tr>
+{% endfor %}
+</table>
+<p>
+  <a href="/r/{{ id }}" target="_blank" rel="noopener">See every step</a>
+  <a href="/{{ "" if id == "example" else "?from=" ~ id }}" target="_blank" rel="noopener">What would yours save?</a>
+</p>
+<small>Bills per month at list prices of {{ report.checked|long_date }}, by Optioken</small>
+</main>
+</body>
+</html>

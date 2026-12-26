@@ -76,12 +76,13 @@ def test_a_public_report_never_shows_who_made_it(
         "alerts": True,
     }
     url = make(client, {"requests": 40_000})
-    before = client.get(url).text, client.get(url.replace("/r/", "/image/")).content
+    public = [url.replace("/r/", place) for place in ("/r/", "/embed/", "/image/")]
+    before = [client.get(place).content for place in public]
     client.post(url.replace("/r/", "/lead/"), json=lead)
-    after = client.get(url).text, client.get(url.replace("/r/", "/image/")).content
+    after = [client.get(place).content for place in public]
     assert before == after
-    for private in ("ada@example.com", "Analytical", "Countess"):
-        assert private not in after[0]
+    for private in (b"ada@example.com", b"Analytical", b"Countess"):
+        assert private not in after[0] + after[1]
 
 
 def test_link_previews_carry_the_savings(
@@ -104,6 +105,21 @@ def test_link_previews_carry_the_savings(
     assert card.headers["content-type"] == "image/png"
     size = (int(tags["og:image:width"]), int(tags["og:image:height"]))
     assert Image.open(io.BytesIO(card.content)).size == size == (1200, 630)
+
+
+def test_only_the_short_version_may_appear_on_other_websites(
+    client: TestClient, report_id: str
+):
+    short = client.get(f"/embed/{report_id}")
+    policy = short.headers["Content-Security-Policy"]
+    assert "frame-ancestors *" in policy
+    assert "default-src 'none'" in policy  # so it runs no scripts at all
+    assert not re.search(r"<script|<form|\sstyle=|\son\w+=", short.text)
+    assert 'content="noindex"' in short.text
+    for path in ("/", f"/r/{report_id}"):
+        policy = client.get(path).headers["Content-Security-Policy"]
+        assert "frame-ancestors 'none'" in policy
+    assert client.get("/embed/unknown", headers=BROWSER).status_code == 404
 
 
 def test_link_checkers_may_ask_without_a_body(client: TestClient, report_id: str):

@@ -8,17 +8,27 @@ start();
 const report = data<Report>("report");
 const id = location.pathname.split("/").pop() ?? "";
 
-async function copyLink(): Promise<void> {
+async function copy(text: string, done: string, blocked: string) {
   try {
-    await navigator.clipboard.writeText(location.href.split("#")[0] ?? "");
-    toast("Link copied.");
+    await navigator.clipboard.writeText(text);
+    toast(done);
   } catch {
-    toast("Copying is blocked here. Copy the address from the address bar.");
+    toast(`Copying is blocked here. ${blocked}`);
   }
 }
-$("copy").onclick = copyLink;
-for (const button of document.querySelectorAll<HTMLElement>(".copy"))
-  button.onclick = copyLink;
+for (const button of document.querySelectorAll<HTMLElement>("#copy, .copy"))
+  button.onclick = () =>
+    copy(
+      location.href.split("#")[0] ?? "",
+      "Link copied.",
+      "Copy the address from the address bar.",
+    );
+
+const code = $<HTMLTextAreaElement>("embed");
+$("copy-embed").onclick = () => {
+  code.select();
+  copy(code.value, "Code copied.", "Press Ctrl+C or Cmd+C.");
+};
 
 $("print").onclick = () => window.print();
 

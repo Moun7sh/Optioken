@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/home.ts src/report.ts src/app.css --bundle --minify --target=es2022 --outdir=../static && esbuild src/theme.ts --bundle --minify --target=es2022 --outdir=../templates",
+    "build": "esbuild src/home.ts src/report.ts src/embed.ts src/app.css src/embed.css --bundle --minify --target=es2022 --outdir=../static && esbuild src/theme.ts --bundle --minify --target=es2022 --outdir=../templates",
     "lint": "biome ci",
     "types": "tsc",
     "test": "node --test"
