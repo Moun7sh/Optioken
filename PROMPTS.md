@@ -28,8 +28,8 @@ Fields:
   newest model of that family in the list. If it describes a class of model, such as
   "GPT-4-class", choose the closest. If it names neither, return null.
 - requests: how many model calls are made. "value" is the number as written and "per" is
-  the period it covers. "40k chats a month" is 40000 per month. "A nightly job that tags
-  200k tickets" is 200000 per day. Never convert one period into another.
+  the period it covers, so quote both. "40k chats a month" is 40000 per month. "A nightly
+  job that tags 200k tickets" is 200000 per day. Never convert one period into another.
 - input: average prompt tokens per request, including the system prompt. If the text only
   hints at a size, such as "long system prompt" or "ten-page contracts", estimate it.
   1,000 words is about 1,300 tokens and a page is about 700.
@@ -233,7 +233,7 @@ OpenAI gets this as a strict schema. Our code checks the answer against it again
 
 1. An answer that is cut off, refused or outside the schema is thrown away. The visitor is asked to fill in the form instead.
 2. Every quote is looked up in the visitor's text. If the words are not there, the value is marked "our guess".
-3. A number counts as stated only if its quote contains that number. "40k chats" supports 40,000. "Long system prompt" supports no exact number, so the size we fill in is a guess.
+3. A number counts as stated only if its quote contains that number. "Long system prompt" supports no exact number, so the size we fill in is a guess. A volume must also have its period in the quote: "40k chats a month" is a fact, and "40k chats" is a guess.
 4. A model counts as stated only if the quote names that exact model. "Claude Sonnet" is a family, so the version we pick is a guess.
 5. Volumes are converted to a month in code.
 6. A missing prompt or answer length gets a typical value for that kind of task, marked as a guess. A missing model or volume stays empty, because only the visitor knows it.

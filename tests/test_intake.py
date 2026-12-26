@@ -151,6 +151,7 @@ def test_gaps_that_only_the_user_can_fill_stay_empty(api: FakeApi):
         {"requests": {"quote": None, "value": "40000", "per": "month"}},
         {"requests": {"quote": None, "value": 5, "per": "fortnight"}},
         {"requests": {"quote": None, "value": 10**9, "per": "minute"}},
+        {"requests": {"quote": None, "value": 1e308, "per": "minute"}},
         {"input": {"quote": None, "value": 10**9}},
         {"repeated": {"quote": None, "value": 140}},
         {"task": {"quote": None, "value": "Poetry"}},
