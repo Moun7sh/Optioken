@@ -1,6 +1,6 @@
 # Tests
 
-There are 419 tests: 398 in Python and 21 in TypeScript. On 25 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 436 tests: 415 in Python and 21 in TypeScript. On 26 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -29,12 +29,25 @@ You need no keys and no internet connection, because prepared answers stand in f
 | Proof that savings are not counted twice | `test_levers_overlap_instead_of_adding_up` prices batch and caching apart and together. `test_one_request_never_gets_the_batch_and_the_cache_discount` and `test_savings_add_up_for_any_workload` (1,500 random workloads) cover the rest |
 | At least two tests on validating the AI's answer | All of `test_intake.py`. Start with `test_an_answer_outside_the_schema_is_thrown_away` and `test_words_that_are_not_in_the_text_do_not_count_as_evidence` |
 
+## Difficult workloads
+
+| Case | Where to look |
+|---|---|
+| Nothing to pay, or less than a cent | `test_nothing_to_pay_means_nothing_to_save`, `test_a_workload_worth_less_than_a_cent_still_gets_a_report` |
+| Already efficient, or no cheaper model that is good enough | `test_the_offer_fits_the_savings`, `test_a_small_model_is_never_upgraded_and_called_a_saving` |
+| Savings under $50 and over $1,000 a month | `test_the_offer_fits_the_savings` |
+| No repeated text, or requests too far apart to find it in the cache | `test_caching_needs_the_minimum_prefix`, `test_caching_saves_nothing_when_requests_are_too_far_apart` |
+| Models without a batch or cache price | `test_batch_needs_a_batch_price`, `test_caching_needs_a_lower_price_for_cached_text` |
+| Several workloads at once | `test_totals_cover_every_workload`, `test_the_chart_adds_up_to_the_headline` |
+| A billion requests, very long prompts, fractions | `test_very_large_and_fractional_numbers`, `test_long_prompts_move_the_whole_request_to_the_higher_price` |
+| Anything else | `test_any_workload_gets_an_honest_report` builds 500 random reports |
+
 ## What no automated test covers
 
 - **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent. With the address of a deployed copy, it uses the key there.
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
 - **Real email.** Leave your own address on a report of the deployed app.
-- **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 26 December 2026 all eight checks passed. The same day, a script used the site in a real browser: the form, a report, the same report in a second browser, the contact form, the usage import and a phone-sized screen. The hourly limit also held when that visitor faked their network address.
+- **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 26 December 2026 eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. The same day, a script used the site in a real browser: the form, a report, the same report in a second browser, the contact form, the usage import and a phone-sized screen. The hourly limit also held when that visitor faked their network address.
 - **Accessibility rules.** We ran axe by hand on 17 page states, such as open dialogs, error messages and an imported file, in light and dark mode. It found no violations.
 
 ## Lighthouse on the live site
@@ -50,7 +63,7 @@ Measured on https://optioken.vercel.app on 26 December 2026 with Lighthouse 13.9
 
 ## Every test
 
-### tests/test_engine.py (33)
+### tests/test_engine.py (37)
 
 The cost engine, checked against sums worked out by hand.
 
@@ -63,6 +76,7 @@ The cost engine, checked against sums worked out by hand.
 - `test_batch_needs_a_batch_price`
 - `test_caching_pays_the_read_price_on_hits_and_the_write_price_on_misses`
 - `test_caching_needs_the_minimum_prefix`
+- `test_caching_needs_a_lower_price_for_cached_text`
 - `test_caching_saves_nothing_when_requests_are_too_far_apart`
 - `test_hit_rate_follows_the_gap_between_requests`
 - `test_automatic_caching_is_not_sold_as_a_saving`
@@ -74,9 +88,12 @@ The cost engine, checked against sums worked out by hand.
 - `test_a_small_model_is_never_upgraded_and_called_a_saving`
 - `test_older_and_preview_models_are_never_recommended`
 - `test_a_near_tie_stays_with_the_current_provider`
+- `test_a_near_tie_that_saves_too_little_gives_way_to_the_cheapest`
+- `test_a_move_must_save_at_least_a_cent`
 - `test_moving_to_a_current_claude_model_counts_its_extra_tokens`
 - `test_a_new_model_needs_room_for_long_prompts`
 - `test_only_allowed_providers_are_recommended`
+- `test_options_leave_out_a_kept_model_that_we_could_not_recommend`
 - `test_routing_sends_30_percent_to_the_small_model`
 - `test_routing_is_offered_but_not_counted_without_permission`
 - `test_routing_is_only_claimed_where_it_was_tested` (6 cases)
@@ -106,7 +123,7 @@ Quality tiers come from published scores.
 - `test_a_successor_never_ranks_below_the_model_it_replaces`
 - `test_models_are_compared_on_a_test_both_have_taken`
 
-### tests/test_report.py (11)
+### tests/test_report.py (18)
 
 Totals and explanations shown on the report page.
 
@@ -115,11 +132,17 @@ Totals and explanations shown on the report page.
 - `test_a_commitment_takes_20_percent_off_what_is_left_and_stays_out_of_the_total`
 - `test_an_empty_bill_has_no_percentage`
 - `test_the_reason_is_one_sentence_with_evidence`
+- `test_a_workload_worth_less_than_a_cent_still_gets_a_report` (2 cases)
+- `test_moving_off_a_model_that_misses_the_bar_says_so`
+- `test_a_bill_that_is_not_zero_is_never_100_percent_less`
 - `test_top_options_carry_price_tier_and_trade_off`
 - `test_every_lever_says_what_to_do_or_why_it_saves_nothing`
+- `test_routing_says_when_the_helper_misses_the_bar_on_its_own`
+- `test_a_price_that_is_about_to_change_is_explained`
 - `test_a_model_that_is_being_shut_down_gets_a_warning`
 - `test_a_real_drop_in_quality_gets_a_warning`
 - `test_a_model_below_the_bar_shows_what_the_upgrade_costs`
+- `test_any_workload_gets_an_honest_report`
 - `test_a_saved_report_reads_back_the_same`
 
 ### tests/test_docs.py (181)
@@ -178,27 +201,29 @@ Rate limits and the daily AI budget.
 - `test_each_visitor_has_an_hourly_limit`
 - `test_counters_do_not_contain_the_address`
 
-### tests/test_intake.py (34)
+### tests/test_intake.py (38)
 
 Checks on what the AI returns. The AI itself is replaced by prepared answers.
 
 - `test_the_example_in_the_brief`
 - `test_words_that_are_not_in_the_text_do_not_count_as_evidence`
 - `test_a_number_the_quote_does_not_contain_is_a_guess`
+- `test_a_period_the_quote_does_not_state_is_a_guess` (2 cases)
 - `test_an_exact_model_name_is_a_fact_and_a_family_is_a_guess`
 - `test_gaps_that_only_the_user_can_fill_stay_empty`
-- `test_an_answer_outside_the_schema_is_thrown_away` (10 cases)
+- `test_an_answer_outside_the_schema_is_thrown_away` (11 cases)
 - `test_a_broken_answer_leads_back_to_the_form` (11 cases)
 - `test_a_refusal_leads_back_to_the_form`
 - `test_text_without_a_workload_says_so`
 - `test_without_a_key_nothing_is_sent`
 - `test_a_timeout_keeps_its_money_set_aside`
 - `test_only_the_real_cost_stays_on_the_budget`
+- `test_a_wrong_token_count_never_frees_up_budget`
 - `test_a_day_of_abuse_stays_under_five_dollars`
 - `test_the_request_is_private_and_bounded`
 - `test_the_schema_is_strict_all_the_way_down`
 
-### tests/test_leads.py (19)
+### tests/test_leads.py (20)
 
 The contact form on a report: what is saved, what is emailed, and what stays private.
 
@@ -206,6 +231,7 @@ The contact form on a report: what is saved, what is emailed, and what stays pri
 - `test_a_failing_email_loses_neither_the_lead_nor_the_report` (2 cases)
 - `test_without_an_email_service_the_lead_is_still_saved`
 - `test_sending_the_form_twice_makes_no_second_lead_or_email`
+- `test_price_alerts_are_only_promised_while_they_run`
 - `test_a_request_for_a_call_reaches_meterline`
 - `test_a_bot_that_fills_in_the_hidden_field_is_ignored`
 - `test_bad_details_are_refused` (7 cases)
@@ -224,12 +250,13 @@ The daily job that tells people when prices drop for their stack.
 - `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
 - `test_only_the_scheduler_can_start_the_job`
 
-### tests/test_app.py (38)
+### tests/test_app.py (39)
 
 The web server: pages, link previews, privacy, bad input and failures.
 
 - `test_the_calculator_offers_every_model`
 - `test_a_report_shows_models_volumes_and_savings`
+- `test_a_move_is_a_step_to_take_even_when_it_saves_nothing`
 - `test_a_public_report_never_shows_who_made_it`
 - `test_link_previews_carry_the_savings`
 - `test_link_checkers_may_ask_without_a_body`

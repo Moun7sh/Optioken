@@ -42,7 +42,7 @@ flowchart TD
 1. A visitor describes what they run, or skips this and opens a usage file or fills in the form.
 2. `POST /parse` checks the text length and the visitor's hourly limit. It then sets aside the most this call can cost from the day's $5.
 3. GPT-6 Luna copies the facts into a strict JSON schema, each with the words it came from.
-4. Code checks the schema, looks up every quote in the text, converts volumes to a month and marks the rest as guesses. `PROMPTS.md` has the details.
+4. Code checks the schema, looks up every quote in the text, converts volumes to a month and marks the rest as guesses. A volume counts as a fact only if its quote also names the period. `PROMPTS.md` has the details.
 5. The browser shows the draft. No cost appears until the visitor confirms it. The draft stays in the browser, so a reload loses nothing.
 6. `POST /reports` validates the workloads again, because anyone can call it, and the engine prices them.
 7. The finished report is saved as a snapshot under a random 128-bit id. It keeps the prices and words it was made with, so a shared link never changes. Sending the same form twice gives the same report.
@@ -68,7 +68,7 @@ Batch jobs become a workload of their own, because they already cost half. So do
 
 ## How the cost engine works
 
-It prices the same traffic five times: as it runs today, then after each change. A saving is the difference between two neighbouring prices, so no dollar can be saved twice. This is the first workload of the [example report](README.md#screenshots), at prices of 25 December 2026:
+It prices the same traffic five times: as it runs today, then after each change. A saving is the difference between two neighbouring prices, so no dollar can be saved twice. This is the first workload of the [example report](README.md#screenshots), at prices of 26 December 2026:
 
 | Step | Monthly cost | Saving |
 |---|---|---|
@@ -88,7 +88,7 @@ Priced one at a time, the four changes would claim $7,002 a month on the example
 - Caching that a provider already does by default is part of today's cost, so we never sell it as a saving.
 - Cache hits follow from traffic. If requests come further apart than the cache lifetime, caching saves nothing. Misses pay the write price.
 - A model has to meet the user's bar for that kind of task (`MODEL_TIERS.md`), fit twice the average prompt, and be a current model.
-- Switching must save at least 5%, and near ties stay with the user's provider.
+- Switching must save at least 5% and at least a cent. Near ties stay with the user's provider.
 - Routing is counted only if the user allows it, and only for tasks the RouteLLM study covers.
 - Meterline's flat 20% is applied to the bill that is left, and shown apart from every total.
 
@@ -114,7 +114,7 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 ## Keeping AI cost and latency bounded
 
 - **Cost per call.** At most 1,800 characters in and 4,000 tokens out, thinking included. A token is at least one byte, so the size of the request in bytes is an upper limit for its tokens. At GPT-6 Luna's highest prices a call costs at most $0.0043. A typical one should cost about $0.0006.
-- **Cost per day.** Before each call the server sets aside its highest possible cost in one database statement, so simultaneous requests cannot pass $5 together. After the call it gives back what was not used. If a call times out, the money stays set aside, because OpenAI may still bill for it.
+- **Cost per day.** Before each call the server sets aside its highest possible cost in one database statement, so simultaneous requests cannot pass $5 together. After the call it gives back what was not used. If a call times out or reports an impossible token count, the money stays set aside, because OpenAI may still bill for it.
 - **When the $5 is gone.** Visitors read "The AI helper has used its budget for today and is back tomorrow. Please fill in the form below instead." Everything else keeps working. The budget resets at midnight UTC.
 - **A second lock.** Use a separate OpenAI project with its own [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits), in case the key leaks or this code is wrong.
 - **Latency.** Low reasoning effort, a 20-second timeout and no retries. The form stays usable while the AI reads. Calculating a report never waits for AI.
