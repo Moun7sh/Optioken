@@ -86,6 +86,15 @@ PER_MONTH: dict[Period, float] = {
     "month": 1,
     "year": 1 / 12,
 }
+# Words that state each period, so "nightly" supports "per day" and "a month" does not.
+PERIOD_WORDS: dict[Period, str] = {
+    "minute": r"minutes?|min",
+    "hour": r"hours?|hourly|hr",
+    "day": r"days?|daily|nights?|nightly",
+    "week": r"weeks?|weekly|wk",
+    "month": r"months?|monthly|mo",
+    "year": r"years?|yearly|annual|annually|yr",
+}
 FIELDS = (
     "model",
     "requests",
@@ -158,6 +167,13 @@ class Answer(_Strict):
     lines: list[_Workload] = Field(max_length=MAX_LINES)
 
 
+class _Usage(BaseModel):
+    """What a call was billed for. A wrong count must never free up budget."""
+
+    input_tokens: Annotated[int, Field(ge=0, strict=True)]
+    output_tokens: Annotated[int, Field(ge=0, strict=True)]
+
+
 class Draft(BaseModel):
     """One workload for the user to review. Empty values are for them to fill in."""
 
@@ -186,6 +202,14 @@ def _numbers(text: str) -> set[float]:
     )
     return {
         float(digits.replace(",", "")) * times.get(unit, 1) for digits, unit in found
+    }
+
+
+def _periods(text: str) -> set[Period]:
+    return {
+        period
+        for period, words in PERIOD_WORDS.items()
+        if re.search(rf"\b(?:{words})\b", _flat(text))
     }
 
 
@@ -238,7 +262,7 @@ def _draft(found: _Workload, text: str) -> Draft:
         if isinstance(reading, _Number):
             literal = reading.value in _numbers(reading.quote)
             if isinstance(reading, _Volume):
-                literal = literal and reading.per is not None
+                literal = literal and _periods(reading.quote) == {reading.per}
         elif isinstance(reading, _Model):
             literal = reading.value is not None and _names(reading.quote, reading.value)
         else:
@@ -311,8 +335,8 @@ def read(text: str) -> list[Draft]:
     except (httpx2.HTTPError, ValueError) as error:
         raise IntakeError(502, "The AI helper is not available right now.") from error
     try:
-        usage = answer["usage"]
-        spent = _cost(usage["input_tokens"], usage["output_tokens"])
+        usage = _Usage.model_validate(answer["usage"])
+        spent = _cost(usage.input_tokens, usage.output_tokens)
         give_back(budget, max(0, most - spent))
         found = Answer.model_validate_json(_answer_text(answer))
         drafts = [_draft(line, text) for line in found.lines]
