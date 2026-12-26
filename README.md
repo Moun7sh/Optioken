@@ -4,7 +4,7 @@
 
 Optioken shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 52 models.
 
-**Live app:** not deployed yet
+**Live app:** https://optioken.vercel.app (the AI helper and email are still off there, because their keys are missing)
 
 **Demo video:** 81 seconds, no sound ([download](demo.mp4))
 
@@ -67,10 +67,10 @@ To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn ap
 On Vercel, with Postgres from Neon:
 
 1. Import this repository in Vercel. It needs no build settings.
-2. Install Neon from the Vercel Marketplace and connect its database to the project. This sets `DATABASE_URL`. For any other Postgres, set it to the pooled connection string yourself.
+2. On the project's Storage page, create a free Neon database in Washington, D.C., where Vercel runs the app. Connect it to Production only, so that test versions cannot write to your real data. This sets `DATABASE_URL`. For any other Postgres, set it to the pooled connection string yourself.
 3. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
 4. Add the other variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
-5. Redeploy, because Vercel gives new variables only to new deployments. Then open `/health`. It should say `{"status":"ok","ai":true,"email":true}`.
+5. Redeploy, because Vercel gives new variables only to new deployments. Then run `python -m scripts.check_live` with your address. It saves a report, checks the protections and says whether the AI helper and email are on.
 6. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
 
 Vercel calls the price alerts once a day (`vercel.json`). Tables are created on first use.

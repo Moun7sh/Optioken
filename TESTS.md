@@ -29,14 +29,24 @@ You need no keys and no internet connection, because prepared answers stand in f
 | Proof that savings are not counted twice | `test_levers_overlap_instead_of_adding_up` prices batch and caching apart and together. `test_one_request_never_gets_the_batch_and_the_cache_discount` and `test_savings_add_up_for_any_workload` (1,500 random workloads) cover the rest |
 | At least two tests on validating the AI's answer | All of `test_intake.py`. Start with `test_an_answer_outside_the_schema_is_thrown_away` and `test_words_that_are_not_in_the_text_do_not_count_as_evidence` |
 
-## What no test covers
+## What no automated test covers
 
-- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent.
+- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent. With the address of a deployed copy, it uses the key there.
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
 - **Real email.** Leave your own address on a report of the deployed app.
-- **Vercel itself.** The app has not run there yet. On 25 December 2026, Vercel's build tool (version 57.0.0) packed it without errors, and the packed files ran on a laptop with Postgres. After you deploy, open `/health` and make a report.
-- **Lighthouse.** It has to run on the deployed address. On a local copy, the home page scored 95 to 98 for performance and the example report 100, and both scored 100 for accessibility and best practices (25 December 2026, Lighthouse 13.9.1, mobile). Real networks are slower, so expect less online.
+- **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 26 December 2026 all eight checks passed. The same day, a script used the site in a real browser: the form, a report, the same report in a second browser, the contact form, the usage import and a phone-sized screen. The hourly limit also held when that visitor faked their network address.
 - **Accessibility rules.** We ran axe by hand on 17 page states, such as open dialogs, error messages and an imported file, in light and dark mode. It found no violations.
+
+## Lighthouse on the live site
+
+Measured on https://optioken.vercel.app on 26 December 2026 with Lighthouse 13.9.1 for mobile, three times per page:
+
+| Page | Performance | Accessibility | Best practices |
+|---|---|---|---|
+| Home page | 93 to 100 | 100 | 100 |
+| Example report | 99 to 100 | 100 | 100 |
+| A saved report | 100 | 100 | 100 |
+| The brief asks for | 85 | 90 | 90 |
 
 ## Every test
 

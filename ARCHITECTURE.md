@@ -143,7 +143,7 @@ That is 7 reports a minute on average, and perhaps one or two a second at peak. 
 2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, we need 1,000. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
 3. **Storage.** A report takes about 8 KB, so 80 MB a day fills a free database in one to two weeks ([500 MB at Supabase](https://supabase.com/pricing), [1 GB at Neon](https://neon.com/pricing)). I would delete reports nobody opened for 90 days, unless someone left an email address.
 4. **Price alerts.** One request goes through every watched report, and Vercel stops a function after [300 seconds](https://vercel.com/docs/functions/limitations) on the free plan. The job would take the watchers in batches and remember where it stopped.
-5. **Database connections.** Each query opens its own connection through the provider's pooler. That is simple and safe for functions, and costs a few milliseconds. Long-running servers would keep a small pool instead.
+5. **Database connections.** Each query opens its own connection through the provider's pooler. That is simple and safe for functions, but it takes about 70 ms on the live site (measured on 26 December 2026), and saving a report needs two queries. I would keep a small pool of open connections on each server instead.
 6. **Link previews.** Drawing one takes about 70 ms, and the CDN keeps it for a day. If previews become the main load, I would draw each once when the report is saved.
 
 The engine, the snapshots and the cached pages would stay as they are.
