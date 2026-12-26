@@ -48,17 +48,17 @@ You need no keys and no internet connection, because prepared answers stand in f
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
 - **Real email.** Leave your own address on a report of the deployed app.
 - **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 26 December 2026 eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. The same day, a script used the site in a real browser: the form, a report, the same report in a second browser, the contact form, the usage import and a phone-sized screen. The hourly limit also held when that visitor faked their network address.
-- **Accessibility rules.** We ran axe by hand on 17 page states, such as open dialogs, error messages and an imported file, in light and dark mode. It found no violations.
+- **Accessibility rules.** We ran axe by hand on 18 page states, such as open dialogs, error messages, an imported file and the blog widget, in light and dark mode. It found no violations.
 
 ## Lighthouse on the live site
 
-Measured on https://optioken.vercel.app on 26 December 2026 with Lighthouse 13.9.1 for mobile, three times per page:
+Measured on https://optioken.vercel.app on 26 December 2026 with Lighthouse 13.9.1 for mobile, five times per page:
 
 | Page | Performance | Accessibility | Best practices |
 |---|---|---|---|
 | Home page | 93 to 100 | 100 | 100 |
 | Example report | 99 to 100 | 100 | 100 |
-| A saved report | 100 | 100 | 100 |
+| A saved report | 99 to 100 | 100 | 100 |
 | The brief asks for | 85 | 90 | 90 |
 
 ## Every test

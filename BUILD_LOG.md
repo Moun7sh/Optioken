@@ -31,12 +31,12 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 **Tomorrow:** Connect a database, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site and hold the first customer conversation.
 
 ## Day 6 — 2026-12-26
-**Hours worked:** Not tracked. The commits run from 15:38 to 17:40.  
+**Hours worked:** Not tracked. The commits run from 15:38 to 17:45.  
 **Shipped today:** A live site that saves its reports, and the fixes from a second audit.
 
 - **Deployment:** I connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
 - **Development:** With Claude Code I audited the whole project a second time. It found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. It also found moves that saved nothing and reasons that were not true (all in `7066fad`). An AI reading without a stated period now counts as a guess (`f17d469`), and price alerts are only promised while they can be sent (`7dd442d`).
-- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that was reworked outside this repository. I compared the two and had both written again for this one.
+- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that was reworked outside this repository. Claude Code compared the two and wrote both parts again for this one.
 - **Local testing:** 438 automated tests. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
 - **Integration:** The database is connected. The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys.
 - **Documentation and verification:** All 52 prices were compared with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would. Lighthouse for mobile gave it 93 to 100 for performance, and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks (`74cb2e3`). `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case.
