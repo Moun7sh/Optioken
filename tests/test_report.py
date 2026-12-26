@@ -3,7 +3,7 @@
 import pytest
 
 from optioken.engine import LEVERS
-from optioken.report import Report
+from optioken.report import Report, less
 from tests.samples import report
 
 
@@ -49,6 +49,45 @@ def test_the_reason_is_one_sentence_with_evidence():
     )
 
 
+@pytest.mark.parametrize(
+    ("requirement", "reason"),
+    [
+        (
+            "Cheapest that works",
+            "Another model would save less than a cent a month, so moving off GPT-4o "
+            "is not worth the work.",
+        ),
+        (
+            "Good enough",
+            "Claude Haiku 5.5 costs the same as GPT-4o here and scores higher for "
+            "document Q&A: 316 against 170 on the Progress Index.",
+        ),
+    ],
+)
+def test_a_workload_worth_less_than_a_cent_still_gets_a_report(requirement, reason):
+    # The report page once divided by this cost after it was rounded to $0.00.
+    tiny = {"model": "gpt-4o", "requests": 10, "input": 200, "output": 20, "delay": 100}
+    [row] = report(tiny | {"task": "RAG / Q&A", "requirement": requirement}).rows
+    assert (row.start, row.cost) == (0.01, 0)
+    assert row.reason == reason
+
+
+def test_moving_off_a_model_that_misses_the_bar_says_so():
+    # GPT-5.4 mini has the higher index, but is wrong too often for document Q&A.
+    long = {"model": "gpt-5.4-mini", "requests": 30_000, "input": 300_000}
+    [row] = report(long | {"task": "RAG / Q&A", "requirement": "Good enough"}).rows
+    assert row.reason.endswith(
+        "clears your good-enough bar for document Q&A, which GPT-5.4 mini does not."
+    )
+
+
+def test_a_bill_that_is_not_zero_is_never_100_percent_less():
+    assert less(100, 25) == "75%"
+    assert less(1000, 1) == "99%"
+    assert less(100, 0) == "100%"
+    assert less(0, 0) == "0%"
+
+
 def test_top_options_carry_price_tier_and_trade_off():
     allowed = ["OpenAI", "Anthropic"]
     options = report({"requests": 40_000}, providers=allowed).rows[0].options
@@ -67,6 +106,20 @@ def test_every_lever_says_what_to_do_or_why_it_saves_nothing():
     assert steps[1].detail == "These prompts share no repeated text."
     assert steps[2].title == "Move from Claude Opus 5.6 to Gemini Helium"
     assert "Not counted" in steps[3].detail
+
+
+def test_routing_says_when_the_helper_misses_the_bar_on_its_own():
+    routed = {"requests": 100_000, "routing_ok": True}
+    [row] = report(routed, providers=["Anthropic"]).rows
+    assert "Claude Haiku 5.5 misses your frontier bar" in row.steps[3].detail
+
+
+def test_a_price_that_is_about_to_change_is_explained():
+    # Google's price doubles on 1 January 2027, and we already use the higher one.
+    flash = {"model": "gemini-3.8-flash", "requests": 40_000}
+    [row] = report(flash | {"requirement": "Good enough"}).rows
+    assert row.name != row.new_name
+    assert any("half price until 31 December 2026" in note for note in row.assumptions)
 
 
 def test_a_model_that_is_being_shut_down_gets_a_warning():

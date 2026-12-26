@@ -89,6 +89,11 @@ def test_caching_needs_the_minimum_prefix():
     assert saved("Prompt caching", requests=BUSY, input=1024, repeated=50) > 0
 
 
+def test_caching_needs_a_lower_price_for_cached_text():
+    # Groq bills its Qwen preview at the full price, cached or not.
+    assert saved("Prompt caching", model="qwen/qwen3.8-27b", repeated=100) == 0
+
+
 def test_caching_saves_nothing_when_requests_are_too_far_apart():
     # The first version claimed a $1.95 saving on a $1.21 bill here.
     assert saved("Prompt caching", requests=12, input=20_000, repeated=100) == 0
@@ -212,6 +217,29 @@ def test_a_near_tie_stays_with_the_current_provider():
     assert result.setup.model.name == "Claude Haiku 5.5"
 
 
+def test_a_near_tie_that_saves_too_little_gives_way_to_the_cheapest():
+    small = {"model": "mistral-small-2603", "requests": 100_000, "input": 1500}
+    result = plan(
+        **small,
+        output=200,
+        repeated=40,
+        task="RAG / Q&A",
+        requirement="Cheapest that works",
+    )
+    # Claude Haiku 5.5 has the better score, but takes only 3% off. GPT-6 Luna costs
+    # 100,000 x (1,500 x $0.10 + 200 x $0.50) / 1,000,000 and takes off 7%.
+    assert result.setup.model.name == "GPT-6 Luna"
+    assert result.stages[2:4] == [26.80, 25.00]
+
+
+def test_a_move_must_save_at_least_a_cent():
+    tiny = {"model": "gpt-4o", "requests": 10, "input": 200, "output": 20, "delay": 100}
+    kept = plan(**tiny, requirement="Cheapest that works")
+    assert not kept.moved
+    # GPT-4o misses this bar, so better answers for the same money are worth a move.
+    assert plan(**tiny, requirement="Good enough").moved
+
+
 def test_moving_to_a_current_claude_model_counts_its_extra_tokens():
     haiku = MODELS["claude-haiku-5-5"]
     older = line(model="claude-sonnet-4-6", output=0)
@@ -238,6 +266,17 @@ def test_only_allowed_providers_are_recommended():
     result = plan(["Mistral"], requests=40_000, requirement="Good enough")
     assert result.setup.model.provider == "Mistral"
     assert {setup.model.provider for _, setup in result.options} == {"Mistral"}
+
+
+def test_options_leave_out_a_kept_model_that_we_could_not_recommend():
+    luna = {"model": "gpt-6-luna", "requirement": "Good enough"}
+    result = plan(["Anthropic"], **luna)
+    assert not result.moved
+    assert {setup.model.provider for _, setup in result.options} == {"Anthropic"}
+    assert plan([], **luna).options == []
+    # An older model, even though it is the cheapest one here.
+    older = plan(["OpenAI"], model="gpt-5.6-luna", requests=10, task="Summary")
+    assert all(setup.model.status == "current" for _, setup in older.options)
 
 
 # Routing

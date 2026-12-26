@@ -54,6 +54,14 @@ def test_a_report_shows_models_volumes_and_savings(client: TestClient):
     assert "$300" in page
     assert "$286" in page  # saved each month
     assert "$3,432" in page  # saved each year
+    assert "Saves $286 a month, $3,432 a year" in page  # for this workload
+
+
+def test_a_move_is_a_step_to_take_even_when_it_saves_nothing(client: TestClient):
+    tiny = {"model": "gpt-4o", "requests": 10, "input": 200, "output": 20}
+    page = client.get(make(client, tiny | {"delay": 100, "requirement": GOOD})).text
+    steps = page.split("What to do")[1].split("</ol>")[0]
+    assert "Move from GPT-4o to" in steps
 
 
 def test_a_public_report_never_shows_who_made_it(

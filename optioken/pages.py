@@ -7,7 +7,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from optioken.catalogue import CHECKED, MODELS, PROVIDERS
-from optioken.report import long_date, money, price
+from optioken.report import less, long_date, money, price
 from optioken.settings import settings
 
 TEMPLATES = Path(__file__).parent.parent / "templates"
@@ -38,6 +38,7 @@ _env = Environment(
 )
 _env.filters |= {
     "money": money,
+    "less": less,
     "price": price,
     "long_date": long_date,
     "count": lambda number: f"{number:,.10g}",

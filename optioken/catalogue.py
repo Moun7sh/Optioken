@@ -133,7 +133,8 @@ _google = partial(Model, provider="Google", context=1_048_576, max_output=65_536
 # Savings are projected over a year, so we already use the rule Google has announced.
 _gemini_4 = partial(
     _google,
-    note="Google charges 1.25x for cache writes from 12 January 2027. We include that.",
+    note="From 12 January 2027 Google charges 1.25x for Gemini 4 cache writes. We already "
+    "include that.",
 )
 _mistral = partial(Model, provider="Mistral")
 _deepseek = partial(
@@ -238,7 +239,7 @@ _ALL = [
             Scores(344, facts=43.7, coding=0.363, automation=0.786, terminal=0.561)),
     _google("gemini-3.8-flash", "Gemini 3.8 Flash", "mid", 1.50, 7.50, _gemini_3_cache(0.15, 1.50),
             Scores(321, reading=0.813, facts=23.3, coding=0.187, terminal=0.182),
-            note="Half price until 31 December 2026. We use the price from 1 January 2027."),
+            note="Gemini 3.8 Flash is half price until 31 December 2026. We use the full price."),
     _google("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", "small", 0.30, 2.50, _gemini_3_cache(0.03, 0.30),
             Scores(273, reading=0.760, facts=6.9, coding=0.060, automation=0.341, terminal=0.010)),
 
@@ -251,7 +252,7 @@ _ALL = [
              Scores(152, instructions=0.268, reading=0.170, terminal=0.0), context=256_000, max_output=256_000),
     _mistral("mistral-5-flash", "Mistral 5 Flash", "mid", 0.21, 0.60, _mistral_cache(0.025, 0.21),
              Scores(330, facts=8.2, coding=0.249, automation=0.793, terminal=0.444), context=1_000_000, max_output=256_000,
-             status="preview", note="Public preview since 17 December 2026, so we do not recommend it yet."),
+             status="preview", note="Mistral 5 Flash is a public preview since 17 December 2026, so we do not recommend it yet."),
 
     # DeepSeek sells two models. The list price is the peak rate.
     _deepseek("deepseek-v4-pro", "DeepSeek V4 Pro", "flagship", 1.32, 3.96, _deepseek_cache(0.044, 1.32),
@@ -263,7 +264,8 @@ _ALL = [
           Scores(240, 0.690, 0.520, -46.4, 0.0, 0.0, 0.0)),
     _groq("qwen/qwen3.8-27b", "Qwen3.8 27B", "mid", 0.80, 4, _groq_cache(0.80, 0.80),
           Scores(298, reading=0.820, facts=-6.4, coding=0.149, terminal=0.056), delayed=1.0,
-          status="preview", note="Groq says not to use this preview in production, so we do not recommend it."),
+          max_output=16_384, status="preview",
+          note="Groq says not to use its preview of Qwen3.8 27B in production, so we do not recommend it."),
     _groq("openai/gpt-oss-20b", "GPT-OSS 20B", "small", 0.17, 0.36, _groq_cache(0.09, 0.17),
           Scores(218, instructions=0.651, reading=0.347, terminal=0.0)),
 ]
