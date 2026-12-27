@@ -1,6 +1,6 @@
 # Build log
 
-This is my day-by-day log of building Optioken for this assignment. The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM IST.
+This is my day-by-day log of building Optioken for this assignment. The assessment opened on 21 December 2026 and closes on 27 December at 7 PM IST.
 
 **Development and GitHub dates.** I started development on 25 December. I worked locally that day and pushed to GitHub for the first time at 21:51, so the work began about twelve hours before anything was visible there. Each commit has the date on which I made it, not the date of the upload. My commits fall on three days, and the brief asks for five. I say so here instead of hiding it.
 
@@ -61,7 +61,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 
 **Stuck on:** Nobody has seen the AI helper or email work with the real services yet. I have not held a customer conversation either.
 
-**Tomorrow:** The last day. Add the keys, run the seven prompt cases on the real model, send a first real email, hold three customer conversations and submit before 11:59 PM.
+**Tomorrow:** The last day. Add the keys, run the seven prompt cases on the real model, send a first real email, hold three customer conversations and submit.
 
 ## Day 7 — 2026-12-27
 **Hours worked:** Not tracked. The first commit is from 09:10.  
