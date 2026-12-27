@@ -1,6 +1,18 @@
 # Tests
 
-There are 442 tests: 421 in Python and 21 in TypeScript. On 27 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 545 tests: 524 in Python and 21 in TypeScript. On 27 December 2026, 536 of them passed on Windows 11 with Python 3.13 and Node 24. Those that use the database also passed on Postgres 17. [CI](https://github.com/Moun7sh/Optioken/actions) repeats all 536 on Linux after every push, the Python ones on both databases.
+
+**The other nine have never run.** They call the real OpenAI and the real Resend, and I have no keys yet.
+
+## Three kinds of tests
+
+| Kind | What is real in it | Tests | Where |
+|---|---|---|---|
+| Unit | One part of the code on its own, such as the engine, the tiers or the settings. 185 of these check documents, for example that every price in `PRICING_SOURCES.md` equals the one in the code | 319 | `test_engine.py`, `test_workload.py`, `test_tiers.py`, `test_report.py`, `test_card.py`, `test_settings.py`, `test_docs.py`, `web/test/` |
+| Integration, with prepared answers | The whole app with a real database, and in `test_browser.py` with a real Chrome. Only OpenAI and Resend are replaced: `FakeApi` in `tests/conftest.py` returns answers that were written for the test | 217 | `test_calls.py`, `test_intake.py`, `test_leads.py`, `test_alerts.py`, `test_limits.py`, `test_store.py`, `test_app.py`, `test_browser.py` |
+| Live | Everything, including OpenAI and Resend | 9 | `test_live.py` |
+
+A prepared answer shows what the app does with that answer. It does not show that OpenAI would give it, or that an email arrives. For that you need the live tests and a look into an inbox.
 
 ## How to run them
 
@@ -20,6 +32,8 @@ You need no keys and no internet connection, because prepared answers stand in f
 - One file: `pytest tests/test_engine.py`
 - One test: `pytest -k test_levers_overlap_instead_of_adding_up`
 - On Postgres: set `TEST_DATABASE_URL` to its address. Each test works in a schema of its own and removes it afterwards. Two tests only make sense there and are skipped on SQLite.
+- With the real services: `RUN_LIVE_TESTS=1 pytest tests/test_live.py`, with your keys in the environment. It costs about a cent, and sends one email to an address that Resend keeps for tests. Without the keys, pytest skips these tests. [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md#check-that-it-works) has the command for Windows.
+- Linters and types: `ruff check .`, `ruff format --check .` and `mypy`, and in `web` also `npm run lint` and `npm run types`.
 
 ## The tests the brief asks for
 
@@ -44,11 +58,28 @@ You need no keys and no internet connection, because prepared answers stand in f
 
 `python -m scripts.second_opinion 12000` is not a test but a second calculation. It counts tokens where the engine mixes prices, and compares every amount. On 27 December 2026 all 97,678 amounts for 12,000 random workloads agreed. To see whether it would notice a mistake, I put three wrong numbers into the engine, one at a time. It reported each of them.
 
-## What no automated test covers
+## When a service fails or somebody sends nonsense
 
-- **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent. With the address of a deployed copy, it uses the key there.
+| Case | Where to look |
+|---|---|
+| The AI answers as it should, and the draft becomes a report | `test_the_example_in_the_brief`, `test_a_description_becomes_a_report_once_a_person_has_checked_it` |
+| Its answer is not JSON, or a field is missing or wrong | `test_a_broken_answer_leads_back_to_the_form`, `test_an_answer_outside_the_schema_is_thrown_away` |
+| No OpenAI key | `test_without_a_key_nothing_is_sent`, `test_without_ai_the_page_says_so_and_the_form_still_works` |
+| OpenAI is slow, busy or broken | `test_a_timeout_keeps_its_money_set_aside`, `test_a_short_problem_at_openai_goes_unnoticed`, `test_we_give_up_after_the_second_attempt`, `test_any_other_problem_is_final` |
+| A description that is empty, too long or about something else | `test_a_useless_description_is_never_sent`, `test_text_without_a_workload_says_so` |
+| A lead is saved, and both emails go out | `test_a_lead_is_saved_and_gets_the_report_link`, `test_meterline_hears_about_every_lead` |
+| A wrong or missing email address | `test_bad_details_are_refused`, `test_an_email_address_is_required` |
+| Resend fails, or has no key | `test_a_failing_email_loses_neither_the_lead_nor_the_report`, `test_without_an_email_service_the_lead_is_still_saved` |
+| The same form twice, or too many forms | `test_sending_the_form_twice_makes_no_second_lead_or_email`, `test_too_many_forms_from_one_address_are_refused`, `test_nobody_can_be_flooded_with_email` |
+| HTML or line breaks in what somebody types | `test_what_a_visitor_types_stays_text` |
+| A key or a visitor's text in the log | `test_no_error_repeats_the_key`, `test_the_log_names_the_problem_and_never_the_description` |
+| The database is down | `test_a_database_failure_is_explained` |
+
+## What has not been tested
+
+- **The real AI model.** Eight descriptions with known answers are ready, in `test_live.py`. `python -m scripts.try_intake https://optioken.vercel.app` sends the same eight through the live site, once it has a key.
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
-- **Real email.** Leave your own address on a report of the deployed app.
+- **Real email.** The live test shows whether Resend accepts one. Whether it arrives, you only see in your own inbox: leave your address on a report of the deployed app.
 - **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 27 December 2026, after the last change to the app, eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. A script also used the site in a real browser that day: a form with two workloads, a reload, the report, the same report in a second browser, its link preview, and screens down to 320 pixels. On 26 December it had sent the contact form and imported a usage file as well, and the hourly limit held when that visitor faked their network address.
 - **Accessibility rules.** I ran axe by hand on 18 page states, such as open dialogs, error messages, an imported file and the blog widget, in light and dark mode. It found no violations.
 

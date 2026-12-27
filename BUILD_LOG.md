@@ -65,7 +65,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 
 ## Day 7 — 2026-12-27
 **Hours worked:** Not tracked. The first commit is from 09:10.  
-**Shipped today:** Customer research from public sources, clearer advice and explanations in the report, a layout fix for small phones, and a script that checks the cost engine.
+**Shipped today:** Customer research from public sources, clearer explanations in the report, a script that checks the cost engine, safer handling of keys and failures, and an email to Meterline for every new lead.
 
 - **Build log:** I rewrote this log by area and in the first person. That also corrected a mistake: the first six commits of 25 December stood here five and a half hours too early.
 - **Git history (09:30):** I cleaned up the messages of 52 commits, which gave those commits new IDs but the same dates ([`a4d3a8b`](https://github.com/Moun7sh/Optioken/commit/a4d3a8b)).
@@ -76,14 +76,19 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 - **Report (11:48):** Every step to a new model now says to try it on your own examples first ([`9add3fc`](https://github.com/Moun7sh/Optioken/commit/9add3fc)). My documents had promised that, but the report only said it for a clear step down in quality.
 - **List price (12:11):** A test run on the live site showed $6,245 a month in the calculator, but $5,219 in the report for the same input. Both were right, because the report counts the caching that OpenAI does by default. Only a folded part of the page said so. The report now names the list price whenever the two differ ([`41cc3fc`](https://github.com/Moun7sh/Optioken/commit/41cc3fc)).
 - **Contact form (12:15):** Without a Resend key the site cannot send email, but visitors only learned that after they had left their address. The page now says it above the form ([`fe41d3d`](https://github.com/Moun7sh/Optioken/commit/fe41d3d)).
-- **Testing:** All 442 tests pass. The three new ones check that advice, the note about list prices, and every link between the documents ([`591765d`](https://github.com/Moun7sh/Optioken/commit/591765d)).
 - **Debugging (12:06):** GitHub's check failed after a push, although every test had passed on my computer. GitHub's fonts are wider than mine, and with them a very large amount stuck out 14 pixels on a small phone. The amount now moves below its text, and the test uses a wide font on every computer ([`341b555`](https://github.com/Moun7sh/Optioken/commit/341b555)).
+- **Keys and failures (13:21):** I entered broken settings on purpose. A key pasted with a line break ended up in the server log, a malformed database address put part of its password there, and the word "one" in place of the number 1 broke every page. All settings are now checked before they are used ([`221f672`](https://github.com/Moun7sh/Optioken/commit/221f672)). A call to OpenAI or Resend that fails for a moment gets one more attempt, and the home page no longer offers an AI helper that is switched off.
+- **Email (13:27):** Meterline only heard about visitors who asked for a call. Now it gets the details and the result of every new lead, and visitors get a thank-you that says what happens next ([`4256c2e`](https://github.com/Moun7sh/Optioken/commit/4256c2e)). The lead is saved first, so a failed email loses nothing. So far, all of this has only talked to a stand-in for Resend.
+- **Live tests (13:28):** Nine optional tests call the real OpenAI and Resend ([`3ce110b`](https://github.com/Moun7sh/Optioken/commit/3ce110b)). They need keys, so they have not run yet.
+- **Tidying up (13:34):** Rules of the cost engine that were written down twice now exist once, and the longest file is split into three ([`d5e1d72`](https://github.com/Moun7sh/Optioken/commit/d5e1d72)). I compared 12,001 random reports before and after, and they were identical.
+- **Guides (13:40):** [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) explains every setting. [ARCHITECTURE.md](ARCHITECTURE.md#how-the-cost-engine-works) now has the exact formulas and an example to check by hand, and a test compares that example with the engine ([`a5963ae`](https://github.com/Moun7sh/Optioken/commit/a5963ae)).
+- **Testing:** There are 545 tests now. 536 run on every push, and they pass. The other nine are the live tests.
 
-**Learned:** Public numbers can contradict a guess before any interview does. I had assumed that the engineering lead has to explain the bill, but in one survey half of the people see no clear owner of AI costs. And git shows each commit in the time zone of the computer that made it. My first six are in UTC and the rest in IST, so their clock times cannot be compared directly.
+**Learned:** Public numbers can contradict a guess before any interview does. I had assumed that the engineering lead has to explain the bill, but in one survey half of the people see no clear owner of AI costs. And git shows each commit in the time zone of the computer that made it. My first six are in UTC and the rest in IST, so their clock times cannot be compared directly. The afternoon showed that 442 passing tests had never tried a wrong setting.
 
 **Stuck on:** The same as yesterday: no OpenAI and Resend keys, and no customer conversations.
 
-**Tomorrow:** Nothing, because the deadline is tonight. Still to do today: the keys, the seven prompt cases on the real model, a first real email, three customer conversations and the submission form.
+**Tomorrow:** Nothing, because the deadline is tonight. Still to do today: the keys, the prompt cases on the real model, which are eight by now, a first real email, three customer conversations and the submission form.
 
 ## Assumptions
 

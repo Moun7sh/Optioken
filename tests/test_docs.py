@@ -239,6 +239,8 @@ def test_every_test_is_listed():
     tests += re.findall(r'^test\("(.+?)"', "\n".join(web), re.MULTILINE)
     listed = re.findall(r"^- `(.+?)`", read("TESTS.md"), re.MULTILINE)
     assert sorted(listed) == sorted(tests)
+    # The tables above the list name tests as well.
+    assert set(re.findall(r"`(test_\w+)`", read("TESTS.md"))) <= set(tests)
 
 
 @pytest.mark.skipif(not POSTGRES, reason="METRICS.md is written for Postgres")

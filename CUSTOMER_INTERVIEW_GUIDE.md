@@ -108,7 +108,7 @@ What I will change, and where:
 
 ### Hypothetical profile 1: an independent AI developer
 
-- **Likely problem (hypothetical):** They pay the bill alone. They picked a model on the first day and have not compared it with another since.
+- **Likely problem (hypothetical):** They pay the bill alone. They picked a model on the first day and have not compared it with another since, because reading price lists takes longer than the change itself.
 - **What they would want (hypothetical):** An answer within minutes, without an account or a sales call.
 - **Potential objections (hypothetical):** The bill is too small to be worth the work of switching. They do not know how many tokens a request uses.
 - **Features they may find useful (hypothetical):** No account, the import of a usage CSV, and a report that says so when there is little to save.
@@ -116,10 +116,10 @@ What I will change, and where:
 
 ### Hypothetical profile 2: a startup founder
 
-- **Likely problem (hypothetical):** The LLM bill grows faster than revenue. Nobody can say whether the model, the prompts or the volume is the reason.
+- **Likely problem (hypothetical):** The LLM bill grows faster than revenue. Nobody can say whether the model, the prompts or the volume is the reason, or what the bill will be when usage doubles.
 - **What they would want (hypothetical):** One figure for the possible savings each month, with reasons that an engineer can check.
 - **Potential objections (hypothetical):** A cheaper model could give customers worse answers. A tool from a company that sells LLM capacity could be a sales pitch.
-- **Features they may find useful (hypothetical):** The chart of what each change saves, a report link to pass on, and savings that never include Meterline's own offer.
+- **Features they may find useful (hypothetical):** The chart of what each change saves, saved scenarios that compare two volumes, a report link to pass on, and savings that never include Meterline's own offer.
 - **Questions that would test this:** 3, 7, 11 and 12.
 
 ### Hypothetical profile 3: a software engineer working with multiple LLM APIs

@@ -42,7 +42,7 @@ The fix for both was to ask for less. The model no longer converts anything. It 
 
 On 26 December the rule became stricter. "40k chats" could still be read as 40,000 a day and count as a fact. Now the quoted words have to name the period too.
 
-I have no OpenAI key yet, so the real model has never run this prompt. All of these faults were found by giving the code made-up answers. What the real model would get wrong is still open. `scripts/try_intake.py` holds seven inputs for that first run.
+I have no OpenAI key yet, so the real model has never run this prompt. All of these faults were found by giving the code made-up answers. What the real model would get wrong is still open. `scripts/try_intake.py` holds eight inputs for that first run.
 
 ## 4. How I used AI coding tools
 
@@ -56,7 +56,7 @@ My part was the goal, the rules and the decisions: audit first, prove every bug,
 
 **What I did not trust them with.** Prices, because a model repeats old ones with confidence. Each was read from the provider's page, and a test fails if `PRICING_SOURCES.md` and the engine differ. Arithmetic, so no AI calculates a cost in this app. And facts about people, such as interviews and working hours.
 
-**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. All 18 of its tests passed, because they compared the code with its own numbers. It only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so a single busy person would have blocked everyone. A test caught that.
+**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. All 18 of its tests passed, because they compared the code with its own numbers. It only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so a single busy person would have blocked everyone. A test caught that. Its code also wrote an API key into the log if the key had been pasted with a line break. That only came out on the last day, when I asked for a check of everything around the keys.
 
 **One mistake I caught myself.** The drafted documents said "we", as if a team had built this app. I work on it alone. I had that corrected on 27 December ([`cde9d15`](https://github.com/Moun7sh/Optioken/commit/cde9d15), [`f7d7332`](https://github.com/Moun7sh/Optioken/commit/f7d7332)).
 
@@ -65,9 +65,13 @@ My part was the goal, the rules and the decisions: audit first, prove every bug,
 | | 1 to 10 | Why |
 |---|---|---|
 | Discipline | 4 | I started four days after the assessment opened, committed on three days instead of five, and did not write down my hours. |
-| Code quality | 7 | The code is typed, linted and covered by 442 tests, but AI tools wrote nearly all of it, so this number depends on how well I can explain it. |
+| Code quality | 7 | The code is typed, linted and covered by 536 tests on every push, but AI tools wrote nearly all of it, so this number depends on how well I can explain it. |
 | Design sense | 7 | The report answers the main question in its first line and works on a small phone, in dark mode and with a keyboard, but no outside user has tried it yet. |
 | Problem-solving | 7 | All 17 bugs of the first audit were reproduced before they were fixed, but a crash on very small bills got past 419 tests and reached the live site. |
 | Product thinking | 5 | The app says so when there is nothing to save, but what I know about customers comes from public reports and not from a single conversation. |
+
+**What worked** were the random inputs, which found faults that nobody had thought of, and one file for all prices, which a test compares with my sources.
+
+**What is still open:** the AI helper has never met the real model, no real email has been sent, and no customer has told me whether this problem is worth solving. The first two only need keys. The third needs conversations.
 
 The two low numbers have the same cause. I started late, so the work that depends on other people was left for the last day. Next time I would write to possible customers on the first day, before writing any code, and commit small pieces every day.
