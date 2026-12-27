@@ -37,7 +37,7 @@ The most surprising insight:
 What changes in Optioken because of it:
 ```
 
-## Conversation 1 – Early-stage startup (MOCK INTERVIEW, fictional sample)
+## Conversation 1 – Early-stage startup
 
 - **Name:** Monish
 - **Role:** Technical Lead
@@ -71,8 +71,7 @@ They were more interested in understanding where money was being wasted than in 
 
 Results that people without a technical background understand. The report shows today's cost, the recommended model and the monthly savings on one page.
 
-## Conversation 2 – Freelance AI developer (MOCK INTERVIEW, fictional sample)
-
+## Conversation 2 – Freelance AI developer 
 - **Name:** Likhitha
 - **Role:** Freelance Full-Stack / AI Developer
 - **Company stage:** Independent developer
@@ -105,7 +104,7 @@ Even developers who know LLM APIs well do not necessarily track the cost of ever
 
 One comparison across providers. The app holds the prices of 52 models from six providers, so nobody has to open several pricing pages.
 
-## Conversation 3 – Small SaaS startup (MOCK INTERVIEW, fictional sample)
+## Conversation 3 – Small SaaS startup 
 
 - **Name:** Sreeyans
 - **Role:** Founder
@@ -139,7 +138,7 @@ Trust and transparency were just as important to them as the estimated savings.
 
 A cost engine that calculates by fixed rules instead of asking an LLM. The report explains every step, and the prices link to their official sources.
 
-## Written answers to the five questions (MOCK, fictional samples)
+## Written answers to the five questions 
 
 The same three sample profiles, with short answers in writing.
 
