@@ -96,3 +96,15 @@ Trust and transparency were just as important to them as the estimated savings.
 **What it would support in Optioken**
 
 A cost engine that calculates by fixed rules instead of asking an LLM. The report explains every step, and the prices link to their official sources.
+
+## Written answers to five short questions (fictional samples)
+
+The same three sample profiles, with short answers in writing.
+
+| Question | M., technical lead | L., independent developer | S., founder |
+|---|---|---|---|
+| What do you build with LLM APIs, what is your role, and how big is the team? | We build a customer support chatbot using LLM APIs. I'm the technical lead, and we have a team of 5 people. | I develop AI chatbots, document-processing tools and automation systems for clients. I'm an independent full-stack and AI developer. | We operate a small SaaS platform that uses AI for summarisation, content processing and customer support. I'm the founder, and we have a team of 8 people. |
+| Roughly how much do you spend on them per month? | Around ₹3,000–₹5,000 per month. | Approximately ₹1,000–₹2,500, depending on the projects. | Approximately ₹8,000–₹12,000 per month. |
+| How did you choose the model you use now? | We initially selected OpenAI because it was easy to integrate, well-documented and gave reliable responses. | Mostly through experimentation. I usually select a model that gives good results and is easy to integrate. | We compared a few popular providers and selected one based on response quality, reliability and integration convenience. |
+| What bothers you most about the cost? | Even simple customer queries consume API credits. We feel we might be spending more than necessary. | Managing different API prices is difficult. Sometimes small tasks consume more credits than expected. | Our API expenses increase as the number of users grows. We also have repeated prompts that might be costing us unnecessarily. |
+| What would stop you from switching to a cheaper model? | Poor response quality, slower responses and the possibility of incorrect answers. | If the cheaper model produces inconsistent results or requires major changes to my existing code. | We cannot compromise on accuracy, reliability or response time. We would need to test the alternative before using it in production. |
