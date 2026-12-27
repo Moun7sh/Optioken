@@ -241,7 +241,7 @@ def _warnings(plan: Plan) -> list[str]:
     if plan.moved and _steps_down(*compare(plan.line.task, old, plan.setup.model)):
         notes.append(
             f"{plan.setup.model.name} is a clear step down for "
-            f"{TASK_WORDS[plan.line.task]}. Test it on your own examples before you move."
+            f"{TASK_WORDS[plan.line.task]}."
         )
     if old.shutdown:
         notes.append(
@@ -347,7 +347,10 @@ def _switch_step(plan: Plan) -> tuple[str, str]:
     old, new = plan.current, plan.setup.model
     if not plan.moved:
         return "Model switch", _reason(plan)
-    detail = f"{_prices(new)} per million tokens, instead of {_prices(old)}."
+    detail = (
+        f"{_prices(new)} per million tokens, instead of {_prices(old)}. Try it on your own "
+        "examples first, because a published test has never seen them."
+    )
     if not new.cache.automatic and _shared_tokens(plan.line, new) >= (
         new.cache.min_tokens
     ):

@@ -1,6 +1,6 @@
 # Tests
 
-There are 439 tests: 418 in Python and 21 in TypeScript. On 27 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 440 tests: 419 in Python and 21 in TypeScript. On 27 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -143,6 +143,7 @@ Totals and explanations shown on the report page.
 - `test_a_price_that_is_about_to_change_is_explained`
 - `test_a_model_that_is_being_shut_down_gets_a_warning`
 - `test_a_real_drop_in_quality_gets_a_warning`
+- `test_every_new_model_comes_with_the_advice_to_try_it_first`
 - `test_a_model_below_the_bar_shows_what_the_upgrade_costs`
 - `test_any_workload_gets_an_honest_report`
 - `test_a_saved_report_reads_back_the_same`

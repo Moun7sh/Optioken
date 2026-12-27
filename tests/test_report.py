@@ -139,6 +139,14 @@ def test_a_real_drop_in_quality_gets_a_warning():
     assert "clear step down for code" in row.warnings[0]
 
 
+def test_every_new_model_comes_with_the_advice_to_try_it_first():
+    # Luna beats GPT-4.1 on published tests, yet people report worse answers from it.
+    line = {"model": "gpt-4.1", "requirement": "Good enough", "requests": 40_000}
+    row = report(line).rows[0]
+    assert row.new_name == "GPT-6 Luna"
+    assert "Try it on your own examples first" in row.steps[2].detail
+
+
 def test_a_model_below_the_bar_shows_what_the_upgrade_costs():
     # Gemini Helium costs $210 for this traffic and GPT-6 Luna costs $14.
     row = report({"model": "gpt-6-luna", "requests": 40_000}).rows[0]
