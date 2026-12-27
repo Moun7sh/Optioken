@@ -107,4 +107,5 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [TESTS.md](TESTS.md) | Every automated test |
 | [BUILD_LOG.md](BUILD_LOG.md), [DEVLOG.md](DEVLOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
-| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | Who it is for, and how to talk to them |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [its guide](CUSTOMER_INTERVIEW_GUIDE.md) and [its tracker](CUSTOMER_RESEARCH_TRACKER.md) | Talks with people who pay for LLM APIs. None has taken place yet |
+| [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | The words of the home page and of the launch |
