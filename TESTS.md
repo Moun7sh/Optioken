@@ -49,19 +49,19 @@ You need no keys and no internet connection, because prepared answers stand in f
 - **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent. With the address of a deployed copy, it uses the key there.
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
 - **Real email.** Leave your own address on a report of the deployed app.
-- **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 26 December 2026 eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. The same day, a script used the site in a real browser: the form, a report, the same report in a second browser, the contact form, the usage import and a phone-sized screen. The hourly limit also held when that visitor faked their network address.
+- **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 27 December 2026, after the last change to the app, eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. A script also used the site in a real browser that day: a form with two workloads, a reload, the report, the same report in a second browser, its link preview, and screens down to 320 pixels. On 26 December it had sent the contact form and imported a usage file as well, and the hourly limit held when that visitor faked their network address.
 - **Accessibility rules.** I ran axe by hand on 18 page states, such as open dialogs, error messages, an imported file and the blog widget, in light and dark mode. It found no violations.
 
 ## Lighthouse on the live site
 
-Measured on https://optioken.vercel.app on 26 December 2026 with Lighthouse 13.9.1 for mobile, five times per page:
+Measured on https://optioken.vercel.app with Lighthouse 13.9.1 for mobile: five times per page on 26 December 2026, and three times on 27 December, after the last change to the app.
 
-| Page | Performance | Accessibility | Best practices |
-|---|---|---|---|
-| Home page | 93 to 100 | 100 | 100 |
-| Example report | 99 to 100 | 100 | 100 |
-| A saved report | 99 to 100 | 100 | 100 |
-| The brief asks for | 85 | 90 | 90 |
+| Page | Performance, 26 December | Performance, 27 December | Accessibility | Best practices |
+|---|---|---|---|---|
+| Home page | 93 to 100 | 99 to 100 | 100 | 100 |
+| Example report | 99 to 100 | 100 | 100 | 100 |
+| A saved report | 99 to 100 | not measured again | 100 | 100 |
+| The brief asks for | 85 | 85 | 90 | 90 |
 
 ## Every test
 

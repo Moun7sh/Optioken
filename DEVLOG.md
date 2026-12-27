@@ -84,7 +84,7 @@ The [README](README.md#decisions) explains the five largest trade-offs. These al
 ## What I take from it
 
 - **Test with random inputs.** 419 passing tests missed the crash on tiny bills, because I had not thought of a bill that small. Random workloads found it within seconds.
-- **Check the deployed copy, not only the code.** The missing database address and the slow queries only showed online. Two amounts that did not match only showed when I used the site like a visitor.
+- **Check the deployed copy, not only the code.** The missing database address and the slow queries only showed online. Two amounts that did not match only showed in a test run from the form to the report.
 - **Let another computer run the tests.** GitHub's machine found a layout fault that the same tests had missed on mine.
 - **Read what people write about the models.** One forum thread showed a gap that no test could find.
 - **Commit smaller pieces.** On 25 and 26 December, 22 of my commits fall into five single minutes. So the history shows when I saved my work, not how it grew.
