@@ -52,10 +52,15 @@ def test_a_failing_email_loses_neither_the_lead_nor_the_report(
     assert len(saved()) == 1
     assert client.get(f"/r/{report_id}").status_code == 200
     # Trying again sends the email that is still missing.
+    attempts = len(mail)
     api.resend = httpx2.Response(200, json={})
-    client.post(f"/lead/{report_id}", json=LEAD)
-    assert len(mail) == 2
+    answer = client.post(f"/lead/{report_id}", json=LEAD)
+    assert "on its way to your inbox" in answer.json()["message"]
+    assert len(mail) == attempts + 1
     assert len(saved()) == 1
+    # Every attempt has the same key, so Resend delivers one email even if it had
+    # already accepted an earlier attempt.
+    assert len({request["headers"]["Idempotency-Key"] for request in mail}) == 1
 
 
 def test_without_an_email_service_the_lead_is_still_saved(

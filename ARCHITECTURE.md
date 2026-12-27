@@ -115,10 +115,10 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 ## Keeping AI cost and latency bounded
 
 - **Cost per call.** At most 1,800 characters in and 4,000 tokens out, thinking included. A token is at least one byte, so the size of the request in bytes is an upper limit for its tokens. At GPT-6 Luna's highest prices a call costs at most $0.0043. A typical one should cost about $0.0006.
-- **Cost per day.** Before each call the server sets aside its highest possible cost in one database statement, so simultaneous requests cannot pass $5 together. After the call it gives back what was not used. If a call times out or reports an impossible token count, the money stays set aside, because OpenAI may still bill for it.
+- **Cost per day.** Before each call the server sets aside the highest possible cost of both attempts in one database statement, so simultaneous requests cannot pass $5 together. After the call it gives back what was not used. An attempt that failed counts as the most it can cost, because OpenAI may still bill for it.
 - **When the $5 is gone.** Visitors read "The AI helper has used its budget for today and is back tomorrow. Please fill in the form below instead." Everything else keeps working. The budget resets at midnight UTC.
 - **A second lock.** Use a separate OpenAI project with its own [monthly spend limit](https://developers.openai.com/api/docs/guides/spend-limits), in case the key leaks or this code is wrong.
-- **Latency.** Low reasoning effort, a 20-second timeout and no retries. The form stays usable while the AI reads. Calculating a report never waits for AI.
+- **Latency.** Low reasoning effort and a 20-second timeout. A short problem at OpenAI gets one more attempt, and all of it ends after 25 seconds. The form stays usable while the AI reads. Calculating a report never waits for AI.
 
 ## Abuse and privacy
 

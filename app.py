@@ -9,7 +9,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -29,6 +29,8 @@ from optioken.tiers import REQUIREMENTS, TASKS
 from optioken.workload import EXAMPLE, MAX_LINES, SAMPLE, Work
 
 log = logging.getLogger("optioken")
+for problem in settings().problems:
+    log.warning(problem)
 
 MAX_BODY = 16_000  # bytes. Eight workloads need about 2,000.
 PAGE = ["GET", "HEAD"]
@@ -129,7 +131,6 @@ def offline(request: Request, error: store.StoreError) -> Response:
 
 @app.exception_handler(IntakeError)
 def unread(request: Request, error: IntakeError) -> Response:
-    log.warning("Intake failed: %s", error.__cause__ or error)
     return _failure(request, error.status, str(error))
 
 
@@ -163,6 +164,7 @@ def home() -> HTMLResponse:
         path="/",
         image="/image",
         catalogue=catalogue,
+        ai_on=settings().ai_on,
     )
     return HTMLResponse(page, headers=CACHE)
 
@@ -241,6 +243,8 @@ def create(submission: Submission, request: Request) -> dict[str, str]:
 
 
 class Description(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     text: str = Field(min_length=5, max_length=1800)
 
 
@@ -331,6 +335,6 @@ def health() -> dict[str, object]:
     config = settings()
     return {
         "status": "ok",
-        "ai": bool(config.openai_key),
+        "ai": config.ai_on,
         "email": config.email_on,
     }

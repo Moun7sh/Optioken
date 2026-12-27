@@ -1,4 +1,5 @@
-"""Checks on what the AI returns. The AI itself is replaced by prepared answers."""
+"""Checks on what the AI returns. Prepared answers stand in for the AI, so these tests
+show what the app does with an answer, and not that the AI gives a good one."""
 
 import json
 from typing import Any
@@ -10,7 +11,7 @@ from optioken import intake
 from optioken.intake import Answer, IntakeError, read
 from optioken.limits import AI_BUDGET, DAY, take
 from optioken.store import database
-from tests.conftest import FakeApi
+from tests.conftest import FakeApi, Reply
 
 pytestmark = pytest.mark.usefixtures("db")
 
@@ -66,6 +67,10 @@ def answer(
             "usage": {"input_tokens": 2000, "output_tokens": output},
         },
     )
+
+
+TOO_FAST = httpx2.Response(429, json={"error": {"code": "rate_limit_exceeded"}})
+NO_MONEY = httpx2.Response(429, json={"error": {"code": "credit_balance_exhausted"}})
 
 
 def spent() -> int:
@@ -172,6 +177,8 @@ def test_an_answer_outside_the_schema_is_thrown_away(bad: Any, api: FakeApi):
         answer(text="Sure! Here are your workloads:"),
         answer(text='{"lines": ['),
         answer(text="[]"),
+        answer(text="{}"),
+        answer({"model": {"quote": None, "value": "gpt-4o"}}),  # the rest is missing
         answer(CHATS, status="incomplete"),  # cut off
         answer(*[CHATS] * 9),
         httpx2.Response(200, json={"status": "completed"}),
@@ -187,6 +194,49 @@ def test_a_broken_answer_leads_back_to_the_form(response: Any, api: FakeApi):
     with pytest.raises(IntakeError) as failure:
         read(BRIEF)
     assert failure.value.status == 502
+
+
+@pytest.mark.parametrize("problem", [TOO_FAST, httpx2.Response(500)])
+def test_a_short_problem_at_openai_goes_unnoticed(problem: Reply, api: FakeApi):
+    api.openai = [problem, answer(CHATS)]
+    [draft] = read(BRIEF)
+    assert draft.values["requests"] == 40_000
+    assert len(api.prompts) == 2
+
+
+@pytest.mark.parametrize(
+    ("problem", "status", "advice"),
+    [
+        (TOO_FAST, 502, "is busy. Please try again, or fill in the form below."),
+        (httpx2.Response(503), 502, "is busy. Please try again, or fill in the form"),
+        (httpx2.ReadTimeout("slow"), 504, "too long. Please try again, or fill in"),
+        (answer(text="Sure!"), 502, "failed our checks. Please try again, or fill"),
+        # Trying again does not help here, so we do not suggest it.
+        (NO_MONEY, 502, "not available right now. Please fill in the form below"),
+        (httpx2.Response(401), 502, "not available right now. Please fill in the form"),
+    ],
+)
+def test_the_message_says_whether_trying_again_can_help(
+    problem: Reply, status: int, advice: str, api: FakeApi
+):
+    api.openai = problem
+    with pytest.raises(IntakeError) as failure:
+        read(BRIEF)
+    assert failure.value.status == status
+    assert advice in str(failure.value)
+
+
+def test_the_log_names_the_problem_and_never_the_description(
+    api: FakeApi, caplog: pytest.LogCaptureFixture
+):
+    """The home page promises that we do not save this text."""
+    for problem in (NO_MONEY, answer(CHATS | {"task": {"quote": BRIEF, "value": 5}})):
+        api.openai = problem
+        with pytest.raises(IntakeError):
+            read(BRIEF)
+    assert "OpenAI answered 429 (credit_balance_exhausted)" in caplog.text
+    assert "lines.0.task.value" in caplog.text
+    assert "support bot" not in caplog.text
 
 
 def test_a_refusal_leads_back_to_the_form(api: FakeApi):
@@ -214,13 +264,31 @@ def test_without_a_key_nothing_is_sent(api: FakeApi, monkeypatch: pytest.MonkeyP
     assert api.prompts == []
 
 
+def most(api: FakeApi) -> float:
+    """The most that the last request can cost: a token for each byte, and the longest
+    answer."""
+    size = len(json.dumps(api.prompts[-1]["json"], ensure_ascii=False).encode())
+    return size * 0.125 + intake.MAX_ANSWER * 0.5
+
+
 def test_a_timeout_keeps_its_money_set_aside(api: FakeApi):
     """OpenAI may still bill an answer that we stopped waiting for."""
     api.openai = httpx2.ReadTimeout("too slow")
     with pytest.raises(IntakeError) as failure:
         read(BRIEF)
     assert failure.value.status == 504
-    assert spent() > 0
+    assert 0 <= spent() - most(api) < 1
+
+
+def test_every_failed_attempt_counts_as_the_most_it_can_cost(api: FakeApi):
+    api.openai = [httpx2.Response(500), answer(CHATS, output=900)]
+    read(BRIEF)
+    assert 0 <= spent() - (most(api) + 2000 * 0.125 + 900 * 0.5) < 1
+    api.openai = httpx2.Response(500)
+    before = spent()
+    with pytest.raises(IntakeError):
+        read(BRIEF)
+    assert 0 <= spent() - before - 2 * most(api) < 2
 
 
 def test_only_the_real_cost_stays_on_the_budget(api: FakeApi):

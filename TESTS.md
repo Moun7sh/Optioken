@@ -125,7 +125,7 @@ Quality tiers come from published scores.
 - `test_a_successor_never_ranks_below_the_model_it_replaces`
 - `test_models_are_compared_on_a_test_both_have_taken`
 
-### tests/test_report.py (18)
+### tests/test_report.py (19)
 
 Totals and explanations shown on the report page.
 
@@ -148,7 +148,7 @@ Totals and explanations shown on the report page.
 - `test_any_workload_gets_an_honest_report`
 - `test_a_saved_report_reads_back_the_same`
 
-### tests/test_docs.py (182)
+### tests/test_docs.py (183)
 
 The documents: complete, as long as the brief asks, and in step with the code.
 
@@ -176,6 +176,29 @@ The picture people see when a link is shared, and the chart on the report.
 - `test_the_card_shows_the_savings`
 - `test_the_bars_lead_from_the_old_bill_to_the_new_one`
 - `test_an_empty_bill_has_no_chart`
+
+### tests/test_settings.py (22)
+
+Settings that people paste by hand, often with a mistake in them.
+
+- `test_a_correct_setup_has_no_problems`
+- `test_nothing_has_to_be_set`
+- `test_spaces_and_line_breaks_around_a_value_are_cut_off`
+- `test_a_value_that_cannot_be_right_counts_as_missing` (11 cases)
+- `test_a_broken_database_address_is_not_replaced_by_a_file` (7 cases)
+- `test_a_missing_partner_is_pointed_out`
+
+### tests/test_calls.py (31)
+
+Calls to OpenAI and Resend: when the app asks again, and what it may write in the log.
+
+- `test_a_problem_that_may_pass_gets_a_second_attempt` (7 cases)
+- `test_any_other_problem_is_final` (11 cases)
+- `test_we_give_up_after_the_second_attempt`
+- `test_the_service_decides_how_long_we_wait` (4 cases)
+- `test_a_slow_failure_leaves_no_time_for_a_second_attempt`
+- `test_a_timeout_can_be_told_apart`
+- `test_no_error_repeats_the_key` (6 cases)
 
 ### tests/test_store.py (9)
 
@@ -205,9 +228,9 @@ Rate limits and the daily AI budget.
 - `test_each_visitor_has_an_hourly_limit`
 - `test_counters_do_not_contain_the_address`
 
-### tests/test_intake.py (38)
+### tests/test_intake.py (50)
 
-Checks on what the AI returns. The AI itself is replaced by prepared answers.
+Checks on what the AI returns. Prepared answers stand in for the AI, so these tests show what the app does with an answer, and not that the AI gives a good one.
 
 - `test_the_example_in_the_brief`
 - `test_words_that_are_not_in_the_text_do_not_count_as_evidence`
@@ -216,11 +239,15 @@ Checks on what the AI returns. The AI itself is replaced by prepared answers.
 - `test_an_exact_model_name_is_a_fact_and_a_family_is_a_guess`
 - `test_gaps_that_only_the_user_can_fill_stay_empty`
 - `test_an_answer_outside_the_schema_is_thrown_away` (11 cases)
-- `test_a_broken_answer_leads_back_to_the_form` (11 cases)
+- `test_a_broken_answer_leads_back_to_the_form` (13 cases)
+- `test_a_short_problem_at_openai_goes_unnoticed` (2 cases)
+- `test_the_message_says_whether_trying_again_can_help` (6 cases)
+- `test_the_log_names_the_problem_and_never_the_description`
 - `test_a_refusal_leads_back_to_the_form`
 - `test_text_without_a_workload_says_so`
 - `test_without_a_key_nothing_is_sent`
 - `test_a_timeout_keeps_its_money_set_aside`
+- `test_every_failed_attempt_counts_as_the_most_it_can_cost`
 - `test_only_the_real_cost_stays_on_the_budget`
 - `test_a_wrong_token_count_never_frees_up_budget`
 - `test_a_day_of_abuse_stays_under_five_dollars`
@@ -254,7 +281,7 @@ The daily job that tells people when prices drop for their stack.
 - `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
 - `test_only_the_scheduler_can_start_the_job`
 
-### tests/test_app.py (41)
+### tests/test_app.py (49)
 
 The web server: pages, link previews, privacy, bad input and failures.
 
@@ -276,7 +303,9 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_long_requests_are_cut_off`
 - `test_too_many_reports_from_one_address_are_refused`
 - `test_the_calculator_works_while_ai_is_off`
-- `test_descriptions_have_a_maximum_length`
+- `test_the_home_page_says_when_ai_is_off`
+- `test_a_useless_description_is_never_sent` (7 cases)
+- `test_a_description_becomes_a_report_once_a_person_has_checked_it`
 - `test_people_get_a_page_and_scripts_get_json`
 - `test_a_database_failure_is_explained`
 - `test_an_unexpected_error_does_not_show_its_details`
@@ -284,7 +313,7 @@ The web server: pages, link previews, privacy, bad input and failures.
 - `test_every_answer_has_security_headers`
 - `test_pages_need_nothing_the_policy_forbids`
 
-### tests/test_browser.py (18)
+### tests/test_browser.py (19)
 
 The whole journey in a real browser. Needs Google Chrome.
 
@@ -293,7 +322,8 @@ The whole journey in a real browser. Needs Google Chrome.
 - `test_a_report_can_be_shown_in_a_blog_post`
 - `test_leaving_an_email_address`
 - `test_an_ai_draft_waits_for_the_user`
-- `test_without_ai_the_form_still_works`
+- `test_without_ai_the_page_says_so_and_the_form_still_works`
+- `test_when_ai_fails_nothing_is_lost_and_people_can_try_again`
 - `test_a_usage_export_fills_in_the_form_and_stays_in_the_browser`
 - `test_a_claude_export_waits_for_the_number_of_requests`
 - `test_impossible_values_never_reach_the_server`

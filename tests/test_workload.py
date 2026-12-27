@@ -1,4 +1,4 @@
-"""What we accept as a workload, and what we refuse."""
+"""What the app accepts as a workload, and what it refuses."""
 
 import pytest
 from pydantic import ValidationError

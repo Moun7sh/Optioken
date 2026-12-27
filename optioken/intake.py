@@ -7,25 +7,30 @@ say. People review the draft before any cost is calculated.
 """
 
 import json
+import logging
 import math
 import re
 from typing import Annotated, Any, Literal
 
-import httpx2
 from pydantic import (
     AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
+    ValidationError,
     WithJsonSchema,
 )
 
+from optioken.calls import ATTEMPTS, CallError, CallTimeout, post
 from optioken.catalogue import MODELS
 from optioken.limits import AI_BUDGET, DAY, give_back, take
 from optioken.settings import settings
 from optioken.tiers import Requirement, Task
 from optioken.workload import MAX_LINES, Line
 
+log = logging.getLogger(__name__)
+
+ADDRESS = "https://api.openai.com/v1/responses"
 READER = MODELS["gpt-6-luna"]
 MAX_ANSWER = 4000  # tokens, thinking included
 TIMEOUT = 20  # seconds
@@ -183,10 +188,13 @@ class Draft(BaseModel):
 
 
 class IntakeError(Exception):
-    """The form has to be filled in by hand. The message tells the user why."""
+    """There is no draft. The message tells the user why, and what to do now."""
 
-    def __init__(self, status: int, reason: str) -> None:
-        super().__init__(f"{reason} Please fill in the form below instead.")
+    def __init__(self, status: int, reason: str, again: bool = False) -> None:
+        advice = "fill in the form below instead"
+        if again:  # it may work the next time
+            advice = "try again, or fill in the form below"
+        super().__init__(f"{reason} Please {advice}.")
         self.status = status
 
 
@@ -292,12 +300,16 @@ def _answer_text(response: dict[str, Any]) -> str:
     raise ValueError("the model refused to answer")
 
 
-def read(text: str) -> list[Draft]:
-    """Ask the model to read a description, and check everything it returns."""
-    key = settings().openai_key
-    if not key:
-        raise IntakeError(503, "The AI helper is switched off.")
-    body = {
+def _fault(error: Exception) -> str:
+    """What is wrong with an answer. We never log its text, which quotes the visitor."""
+    if isinstance(error, ValidationError):
+        first = error.errors()[0]
+        return f"{'.'.join(map(str, first['loc']))}: {first['type']}"
+    return f"{type(error).__name__}: {error}"
+
+
+def _request(text: str) -> dict[str, Any]:
+    return {
         "model": READER.id,
         "instructions": PROMPT,
         "input": text,
@@ -313,39 +325,47 @@ def read(text: str) -> list[Draft]:
             }
         },
     }
-    # Set aside the most this call can cost before making it. A token is at least one
-    # byte, so the size of the request is an upper limit for its tokens.
+
+
+def read(text: str) -> list[Draft]:
+    """Ask the model to read a description, and check everything it returns."""
+    key = settings().openai_key
+    if not key:
+        raise IntakeError(503, "The AI helper is switched off at the moment.")
+    body = _request(text)
+    # Set aside the most that every attempt can cost before making the first. A token is
+    # at least one byte, so the size of the request is an upper limit for its tokens.
     most = _cost(len(json.dumps(body, ensure_ascii=False).encode()), MAX_ANSWER)
-    budget = take("ai", AI_BUDGET, DAY, most)
+    budget = take("ai", AI_BUDGET, DAY, ATTEMPTS * most)
     if not budget:
+        log.warning("Intake refused: today's AI budget is used up")
         raise IntakeError(
             503, "The AI helper has used its budget for today and is back tomorrow."
         )
     try:
-        response = httpx2.post(
-            "https://api.openai.com/v1/responses",
-            headers={"Authorization": f"Bearer {key}"},
-            json=body,
-            timeout=TIMEOUT,
-        )
-        answer = response.raise_for_status().json()
-    except httpx2.TimeoutException as error:
-        # We may still be billed for this call, so the money stays set aside.
-        raise IntakeError(504, "The AI helper took too long.") from error
-    except (httpx2.HTTPError, ValueError) as error:
+        answer, attempts = post("OpenAI", ADDRESS, key, body, seconds=TIMEOUT)
+    except CallError as error:
+        log.warning("Intake failed: %s", error)
+        # We may still be billed for an attempt that failed, so its money stays set aside.
+        give_back(budget, (ATTEMPTS - error.attempts) * most)
+        if isinstance(error, CallTimeout):
+            raise IntakeError(504, "The AI helper took too long.", True) from error
+        if error.wait is not None:
+            raise IntakeError(502, "The AI helper is busy.", True) from error
         raise IntakeError(502, "The AI helper is not available right now.") from error
     try:
         usage = _Usage.model_validate(answer["usage"])
-        spent = _cost(usage.input_tokens, usage.output_tokens)
-        give_back(budget, max(0, most - spent))
+        spent = _cost(usage.input_tokens, usage.output_tokens) + (attempts - 1) * most
+        give_back(budget, max(0, ATTEMPTS * most - spent))
         found = Answer.model_validate_json(_answer_text(answer))
         drafts = [_draft(line, text) for line in found.lines]
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError) as error:
+        log.warning("Intake failed: %s", _fault(error))
         raise IntakeError(
-            502, "The AI helper gave an answer that failed our checks."
+            502, "The AI helper gave an answer that failed our checks.", True
         ) from error
     if not drafts:
         raise IntakeError(
-            422, "We found no AI workload in that text. Say what you use AI for."
+            422, "We found no AI workload in that text. Say what you use AI for.", True
         )
     return drafts

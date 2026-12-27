@@ -16,19 +16,26 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
+from optioken import calls
 from tests.samples import SAMPLE
 
 POSTGRES = os.getenv("TEST_DATABASE_URL", "")
 
+Reply = httpx2.Response | Exception
+
 
 class FakeApi:
-    """Stands in for OpenAI and Resend, and remembers what we sent them."""
+    """Stands in for OpenAI and Resend, and remembers what we sent them.
+
+    A service gives one answer to everything, or a list of answers one after the other.
+    """
 
     def __init__(self) -> None:
-        self.openai: httpx2.Response | Exception = httpx2.Response(500)
-        self.resend: httpx2.Response | Exception = httpx2.Response(200, json={})
+        self.openai: Reply | list[Reply] = httpx2.Response(500)
+        self.resend: Reply | list[Reply] = httpx2.Response(200, json={})
         self.prompts: list[dict[str, Any]] = []
         self.emails: list[dict[str, Any]] = []
+        self.waits: list[float] = []  # seconds we would have waited between attempts
 
     def post(self, url: str, **request: Any) -> httpx2.Response:
         if "openai" in url:
@@ -37,9 +44,10 @@ class FakeApi:
         else:
             self.emails.append(request)
             answer = self.resend
+        if isinstance(answer, list):
+            answer = answer.pop(0)
         if isinstance(answer, Exception):
             raise answer
-        answer.request = httpx2.Request("POST", url)
         return answer
 
 
@@ -63,6 +71,7 @@ def api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeApi:
     monkeypatch.setenv("DATABASE", str(tmp_path / "test.db"))
     fake = FakeApi()
     monkeypatch.setattr(httpx2, "post", fake.post)
+    monkeypatch.setattr(calls, "sleep", fake.waits.append)
     return fake
 
 

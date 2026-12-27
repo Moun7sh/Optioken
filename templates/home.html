@@ -65,15 +65,20 @@
   <svg viewBox="0 0 410 210" aria-hidden="true"><path class="trail" d="M0 195C180 180 140 87 104 124S128 210 218 134"/><path class="plane" d="M149 89L395 14 306 160 231 122 201 173 201 107Z"/><path class="fold" d="M201 107L395 14 231 122 201 173Z"/><path class="shade" d="M201 173L231 122 260 137Z"/></svg>
 </header>
 
+{% set off = "" if ai_on else " disabled" %}
 <section class="card soft" aria-labelledby="describe">
   <div class="row">
     <h2 id="describe">Describe what you run</h2>
-    <button type="button" class="link" id="example">Use an example</button>
+    <button type="button" class="link" id="example"{{ off }}>Use an example</button>
   </div>
-  <textarea id="words" rows="3" maxlength="1800" aria-labelledby="describe" aria-describedby="words-hint" placeholder="We answer 40,000 support chats a month with Claude Sonnet…"></textarea>
+  <textarea id="words" rows="3" maxlength="1800" aria-labelledby="describe" aria-describedby="words-hint" placeholder="We answer 40,000 support chats a month with Claude Sonnet…"{{ off }}></textarea>
   <div class="row">
+    {% if ai_on %}
     <p id="words-hint">Optional. AI turns this into a form for you to check. The text goes to OpenAI, so leave out secrets and customer data.</p>
-    <button type="button" id="read">Fill in the form</button>
+    {% else %}
+    <p class="warning" id="words-hint">The AI helper is switched off at the moment. The calculator works without it, so fill in the form below.</p>
+    {% endif %}
+    <button type="button" id="read"{{ off }}>Fill in the form</button>
   </div>
   <p class="problem" id="read-problem" role="alert" hidden></p>
   <div class="row or">

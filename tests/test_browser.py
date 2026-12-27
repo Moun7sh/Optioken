@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import httpx2
 import pytest
 import uvicorn
 from playwright.sync_api import Browser, Page, expect, sync_playwright
@@ -188,16 +189,37 @@ def test_an_ai_draft_waits_for_the_user(
     page.wait_for_url("**/r/*")
 
 
-def test_without_ai_the_form_still_works(page: Page):
+def test_without_ai_the_page_says_so_and_the_form_still_works(page: Page):
     page.goto("/")
+    expect(page.get_by_text("The AI helper is switched off")).to_be_visible()
+    expect(page.locator("#words")).to_be_disabled()
+    expect(page.get_by_role("button", name="Fill in the form")).to_be_disabled()
     fill(page, requests=777)
-    page.locator("#words").fill("We run a chatbot on GPT-4o.")
-    page.get_by_role("button", name="Fill in the form").click()
-    page.get_by_role("button", name="Replace").click()
-    expect(page.locator("#read-problem")).to_contain_text("fill in the form below")
-    expect(page.locator("[name=requests]")).to_have_value("777")
     page.get_by_role("button", name="Calculate savings").click()
     page.wait_for_url("**/r/*")
+
+
+def test_when_ai_fails_nothing_is_lost_and_people_can_try_again(
+    page: Page, api: FakeApi, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    api.openai = httpx2.Response(500)
+    page.goto("/")
+    fill(page, requests=777)
+    page.locator("#words").fill(BRIEF)
+    page.get_by_role("button", name="Fill in the form").click()
+    page.get_by_role("button", name="Replace").click()
+    expect(page.locator("#read-problem")).to_contain_text(
+        "Please try again, or fill in the form below"
+    )
+    expect(page.locator("#words")).to_have_value(BRIEF)
+    expect(page.locator("[name=requests]")).to_have_value("777")
+
+    api.openai = answer(CHATS)
+    page.get_by_role("button", name="Fill in the form").click()
+    page.get_by_role("button", name="Replace").click()
+    expect(page.locator("[name=requests]")).to_have_value("40000")
+    expect(page.locator("#read-problem")).to_be_hidden()
 
 
 def choose_file(page: Page, text: str) -> None:

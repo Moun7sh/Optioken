@@ -17,6 +17,8 @@ from optioken.limits import PER_VISITOR
 from optioken.store import database
 from tests.conftest import FakeApi
 from tests.samples import SAMPLE
+from tests.test_intake import EMPTY
+from tests.test_intake import answer as ai_answer
 
 BROWSER = {"Accept": "text/html,application/xhtml+xml"}
 GOOD = "Good enough"
@@ -284,14 +286,77 @@ def test_the_calculator_works_while_ai_is_off(client: TestClient, api: FakeApi):
     make(client, {})
 
 
-def test_descriptions_have_a_maximum_length(client: TestClient, api: FakeApi):
-    assert client.post("/parse", json={"text": "x" * 1801}).status_code == 422
-    assert client.post("/parse", json={"text": "x"}).status_code == 422
+def test_the_home_page_says_when_ai_is_off(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    page = client.get("/").text
+    assert "The AI helper is switched off at the moment" in page
+    assert '<button type="button" id="read" disabled>' in page
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    page = client.get("/").text
+    assert "switched off" not in page
+    assert '<button type="button" id="read">' in page
+
+
+@pytest.mark.parametrize(
+    "text", ["x" * 1801, "x", "", " " * 50, "\n\n\n\n\n\n", None, 5]
+)
+def test_a_useless_description_is_never_sent(
+    text: Any, client: TestClient, api: FakeApi, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    assert client.post("/parse", json={"text": text}).status_code == 422
     assert api.prompts == []
 
 
+def test_a_description_becomes_a_report_once_a_person_has_checked_it(
+    client: TestClient, api: FakeApi, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    text = (
+        "I run a customer support chatbot with around 10,000 requests every month. "
+        "Most requests are short, and I need reasonably accurate answers."
+    )
+    api.openai = ai_answer(
+        EMPTY
+        | {
+            "requests": {
+                "quote": "around 10,000 requests every month",
+                "value": 10000,
+                "per": "month",
+            },
+            "input": {"quote": "Most requests are short", "value": 300},
+            "task": {"quote": "a customer support chatbot", "value": "Chat"},
+            "requirement": {
+                "quote": "reasonably accurate answers",
+                "value": "Good enough",
+            },
+        }
+    )
+    [draft] = client.post("/parse", json={"text": text}).json()["lines"]
+    assert draft["values"] == {
+        "model": None,  # the text does not name one, so we do not invent one
+        "requests": 10_000,
+        "input": 300,
+        "output": 300,
+        "task": "Chat",
+        "requirement": "Good enough",
+        "repeated": 0,
+        "delay": 0,
+    }
+    assert draft["guesses"] == ["input", "output", "repeated", "delay"]
+    # An unfinished draft cannot be calculated.
+    assert client.post("/reports", json={"lines": [draft["values"]]}).status_code == 422
+    checked = draft["values"] | {"model": "gpt-4o"}
+    made = client.post("/reports", json={"lines": [checked]})
+    assert made.status_code == 200
+    # 10,000 requests x (300 tokens in x $2.50 + 300 out x $10) per million.
+    assert "$37.50" in client.get(made.json()["url"]).text
+
+
 def test_people_get_a_page_and_scripts_get_json(client: TestClient):
-    for path in ("/nothing", "/r/unknown", "/image/unknown"):
+    # Postgres refuses a NUL character. That is no reason to call the database broken.
+    for path in ("/nothing", "/r/unknown", "/image/unknown", "/r/%00", "/r/%FF"):
         page = client.get(path, headers=BROWSER)
         assert page.status_code == 404
         assert "We cannot find that page" in page.text

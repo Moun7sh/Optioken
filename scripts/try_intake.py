@@ -1,13 +1,13 @@
 """Tries the intake prompt on the real model, and checks what comes back.
 
-The automated tests never call a model, so run this after every change to the prompt:
+CI never calls a model, so run this after every change to the prompt:
 
     python -m scripts.try_intake
     python -m scripts.try_intake https://optioken.vercel.app
 
 The first line tries the code on this computer and needs OPENAI_API_KEY. The second asks
 a deployed copy, which has its own key and answers twelve times an hour. Either way, the
-seven cases cost about a cent.
+eight cases cost about a cent.
 """
 
 import sys
@@ -69,11 +69,23 @@ CASES: list[tuple[str, list[Facts]]] = [
             }
         ],
     ),
+    (  # No model and no exact sizes, so the draft must not pretend to know them.
+        "I run a customer support chatbot with around 10,000 requests every month. Most "
+        "requests are short, and I need reasonably accurate answers.",
+        [
+            {
+                "model": None,
+                "requests": 10_000,
+                "task": "Chat",
+                "requirement": "Good enough",
+            }
+        ],
+    ),
     ("We sell handmade candles online.", []),
 ]
 
 
-def problems(drafts: list[Draft], expected: list[Facts]) -> list[str]:
+def _differences(drafts: list[Draft], expected: list[Facts]) -> list[str]:
     if len(drafts) != len(expected):
         return [f"{len(drafts)} workloads instead of {len(expected)}"]
     return [
@@ -84,24 +96,29 @@ def problems(drafts: list[Draft], expected: list[Facts]) -> list[str]:
     ]
 
 
-def ask(text: str, address: str) -> list[Draft]:
+def _ask(text: str, address: str) -> list[Draft]:
     if not address:
         return read(text)
     answer = httpx2.post(f"{address}/parse", json={"text": text}, timeout=60)
     if answer.status_code != 200:
-        reason = answer.json()["detail"].partition(" Please fill")[0]
+        reason = answer.json()["detail"].partition(" Please ")[0]
         raise IntakeError(answer.status_code, reason)
     return [Draft.model_validate(line) for line in answer.json()["lines"]]
+
+
+def problems(text: str, expected: list[Facts], address: str = "") -> list[str]:
+    """What is wrong with the draft that the real model makes of a description."""
+    try:
+        return _differences(_ask(text, address), expected)
+    except IntakeError as error:
+        nothing_to_read = error.status == 422
+        return [] if nothing_to_read and not expected else [str(error)]
 
 
 def main(address: str) -> int:
     failed = 0
     for text, expected in CASES:
-        try:
-            found = problems(ask(text, address), expected)
-        except IntakeError as error:
-            nothing_to_read = error.status == 422
-            found = [] if nothing_to_read and not expected else [str(error)]
+        found = problems(text, expected, address)
         failed += bool(found)
         print("FAIL" if found else "ok  ", text)
         for problem in found:

@@ -213,7 +213,7 @@ def test_the_prompt_page_shows_what_we_send():
 
 
 def test_the_readme_explains_every_setting():
-    used = set(re.findall(r'env\("([A-Z_]+)"', read("optioken/settings.py")))
+    used = set(re.findall(r'env\(\s*"([A-Z_]+)"', read("optioken/settings.py")))
     # Hosts set these themselves.
     used -= {"POSTGRES_URL", "VERCEL", "VERCEL_PROJECT_PRODUCTION_URL"}
     assert used == set(re.findall(r"^([A-Z_]+)=", read(".env.example"), re.MULTILINE))

@@ -75,6 +75,8 @@ class StoreError(Exception):
 
 class Database:
     def __init__(self, address: str) -> None:
+        if not address:
+            raise StoreError("The database address cannot be used.")
         self.address = address
         self.postgres = address.startswith(("postgres://", "postgresql://"))
         try:
@@ -94,6 +96,8 @@ class Database:
 
     def run(self, query: LiteralString, *values: str | float | None) -> list[Any]:
         """Run one statement and return its rows."""
+        # Postgres refuses this character in a text, and nothing we save needs it.
+        values = tuple(v.replace("\0", "") if isinstance(v, str) else v for v in values)
         try:
             if self.postgres:
                 with self._connect() as connection:

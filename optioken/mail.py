@@ -4,11 +4,12 @@ Nothing a visitor types is ever put in an email to someone else, so our forms ca
 used to send messages in our name.
 """
 
+import hashlib
+import json
 import logging
 from typing import Any
 
-import httpx2
-
+from optioken.calls import CallError, post
 from optioken.pages import render
 from optioken.report import headline, money
 from optioken.settings import settings
@@ -17,23 +18,26 @@ from optioken.store import Lead
 log = logging.getLogger(__name__)
 
 
-def _send(key: str, to: str, subject: str, **email: Any) -> bool:
-    """Send one email. Resend ignores a second email with the same key for 24 hours."""
+def _send(to: str, subject: str, **email: Any) -> bool:
+    """Hand one email to Resend. True means accepted, not that it has arrived."""
     config = settings()
     if not config.email_on:
         return False
+    message = {"from": config.from_email, "to": [to], "subject": subject} | email
+    # Resend sends an email with the same key only once in 24 hours. The key comes from
+    # the content, so asking again after a failure can never deliver the same email twice.
+    key = hashlib.sha256(json.dumps(message).encode()).hexdigest()
     try:
-        httpx2.post(
+        post(
+            "Resend",
             "https://api.resend.com/emails",
-            headers={
-                "Authorization": f"Bearer {config.resend_key}",
-                "Idempotency-Key": key,
-            },
-            json={"from": config.from_email, "to": [to], "subject": subject} | email,
-            timeout=8,
-        ).raise_for_status()
-    except httpx2.HTTPError as error:
-        log.warning("Email was not sent: %s", error)
+            config.resend_key,
+            message,
+            seconds=8,
+            headers={"Idempotency-Key": key},
+        )
+    except CallError as error:
+        log.warning("An email was not sent: %s", error)
         return False
     return True
 
@@ -55,7 +59,7 @@ def send_report(to: str, token: str, report_id: str, report: dict[str, Any]) -> 
         "Your email address and company are not on it.",
         forget=_delete_link(token),
     )
-    return _send(f"report-{token}", to, subject, html=html)
+    return _send(to, subject, html=html)
 
 
 def send_alert(
@@ -75,7 +79,6 @@ def send_alert(
         forget=_delete_link(token),
     )
     return _send(
-        f"alert-{report_id}",
         to,
         subject,
         html=html,
@@ -100,7 +103,6 @@ def forward_call(lead: Lead, token: str, report_id: str, save: float) -> None:
         f"Report: {settings().origin}/r/{report_id}",
     ]
     _send(
-        f"call-{token}",
         inbox,
         "Someone wants to talk to Meterline",
         text="\n".join(lines),
