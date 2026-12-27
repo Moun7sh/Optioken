@@ -1,6 +1,6 @@
 # Tests
 
-There are 441 tests: 420 in Python and 21 in TypeScript. On 27 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
+There are 442 tests: 421 in Python and 21 in TypeScript. On 27 December 2026 all of them passed on Windows 11 with Python 3.13 and Node 24, and in CI on Linux. The Python tests also passed with Postgres 17 instead of SQLite. CI runs both on every push.
 
 ## How to run them
 
@@ -254,12 +254,13 @@ The daily job that tells people when prices drop for their stack.
 - `test_a_report_we_can_no_longer_price_does_not_stop_the_others`
 - `test_only_the_scheduler_can_start_the_job`
 
-### tests/test_app.py (40)
+### tests/test_app.py (41)
 
 The web server: pages, link previews, privacy, bad input and failures.
 
 - `test_the_calculator_offers_every_model`
 - `test_a_report_shows_models_volumes_and_savings`
+- `test_a_bill_that_differs_from_the_list_price_is_explained`
 - `test_a_move_is_a_step_to_take_even_when_it_saves_nothing`
 - `test_a_public_report_never_shows_who_made_it`
 - `test_link_previews_carry_the_savings`

@@ -18,6 +18,7 @@ from optioken.engine import (
     ROUTABLE,
     Plan,
     Setup,
+    at_list_price,
     best_setup,
     hit_rate,
     make_plan,
@@ -99,6 +100,7 @@ class Report(BaseModel):
     levers: dict[str, float]
     extra: float  # routing the user did not allow, so it is not in any total
     commitment: float  # Meterline's 20% on what is left, also not in any total
+    list_price: float  # what the calculator showed. Today's bill can differ from it
     checked: str
 
 
@@ -510,5 +512,6 @@ def build_report(work: Work) -> Report:
         },
         extra=round(sum(row.extra for row in rows), 2),
         commitment=round(cost * COMMITMENT, 2),
+        list_price=round(sum(at_list_price(line) for line in work.lines), 2),
         checked=CHECKED,
     )

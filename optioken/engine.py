@@ -90,6 +90,12 @@ def _prompt_cost(
     return shared + stored * cache.write + rest * model.input
 
 
+def at_list_price(line: Line) -> float:
+    """Dollars per month without any discount or surcharge, as the calculator shows it."""
+    model = MODELS[line.model]
+    return line.requests * (line.input * model.input + line.output * model.output) / 1e6
+
+
 def monthly_cost(line: Line, setup: Setup, share: float = 1) -> float:
     """Dollars per month for a share of the workload's requests."""
     model = setup.model

@@ -57,6 +57,16 @@ def test_a_report_shows_models_volumes_and_savings(client: TestClient):
     assert "Saves $286 a month, $3,432 a year" in page  # for this workload
 
 
+def test_a_bill_that_differs_from_the_list_price_is_explained(client: TestClient):
+    # 400,000 x (3,000 x $2 + 400 x $8) / 1,000,000 is $3,680, as the calculator shows.
+    # OpenAI caches what repeats by default, so today's bill is lower.
+    line = {"model": "gpt-4.1", "requests": 400_000, "input": 3000, "output": 400}
+    repeats = client.get(make(client, line | {"repeated": 60})).text
+    assert "At plain list price, as in the calculator" in repeats
+    assert "this stack costs $3,680 a month" in repeats
+    assert "At plain list price" not in client.get(make(client, line)).text
+
+
 def test_a_move_is_a_step_to_take_even_when_it_saves_nothing(client: TestClient):
     tiny = {"model": "gpt-4o", "requests": 10, "input": 200, "output": 20}
     page = client.get(make(client, tiny | {"delay": 100, "requirement": GOOD})).text
