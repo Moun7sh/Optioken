@@ -177,7 +177,7 @@ The picture people see when a link is shared, and the chart on the report.
 - `test_the_bars_lead_from_the_old_bill_to_the_new_one`
 - `test_an_empty_bill_has_no_chart`
 
-### tests/test_settings.py (22)
+### tests/test_settings.py (23)
 
 Settings that people paste by hand, often with a mistake in them.
 
@@ -187,6 +187,7 @@ Settings that people paste by hand, often with a mistake in them.
 - `test_a_value_that_cannot_be_right_counts_as_missing` (11 cases)
 - `test_a_broken_database_address_is_not_replaced_by_a_file` (7 cases)
 - `test_a_missing_partner_is_pointed_out`
+- `test_vercel_needs_a_database`
 
 ### tests/test_calls.py (31)
 
@@ -214,7 +215,7 @@ Saving reports and leads. Runs on SQLite, and on Postgres in CI.
 - `test_an_unreachable_database_is_a_store_error`
 - `test_a_server_can_start_while_a_backup_reads_the_tables`
 
-### tests/test_limits.py (16)
+### tests/test_limits.py (17)
 
 Rate limits and the daily AI budget.
 
@@ -226,6 +227,7 @@ Rate limits and the daily AI budget.
 - `test_a_visitor_cannot_pretend_to_be_someone_else` (8 cases)
 - `test_vercel_counts_as_one_proxy`
 - `test_each_visitor_has_an_hourly_limit`
+- `test_every_spelling_of_an_address_is_one_inbox`
 - `test_counters_do_not_contain_the_address`
 
 ### tests/test_intake.py (50)
@@ -254,18 +256,24 @@ Checks on what the AI returns. Prepared answers stand in for the AI, so these te
 - `test_the_request_is_private_and_bounded`
 - `test_the_schema_is_strict_all_the_way_down`
 
-### tests/test_leads.py (20)
+### tests/test_leads.py (35)
 
 The contact form on a report: what is saved, what is emailed, and what stays private.
 
 - `test_a_lead_is_saved_and_gets_the_report_link`
-- `test_a_failing_email_loses_neither_the_lead_nor_the_report` (2 cases)
+- `test_the_email_says_what_happens_next`
+- `test_a_failing_email_loses_neither_the_lead_nor_the_report` (4 cases)
 - `test_without_an_email_service_the_lead_is_still_saved`
 - `test_sending_the_form_twice_makes_no_second_lead_or_email`
 - `test_price_alerts_are_only_promised_while_they_run`
-- `test_a_request_for_a_call_reaches_meterline`
+- `test_meterline_hears_about_every_lead` (2 cases)
+- `test_a_failing_notification_changes_nothing_for_the_visitor`
+- `test_a_second_form_repeats_or_completes_what_meterline_knows`
+- `test_what_a_visitor_types_stays_text`
+- `test_too_many_forms_from_one_address_are_refused`
 - `test_a_bot_that_fills_in_the_hidden_field_is_ignored`
-- `test_bad_details_are_refused` (7 cases)
+- `test_bad_details_are_refused` (13 cases)
+- `test_an_email_address_is_required`
 - `test_nobody_can_be_flooded_with_email`
 - `test_what_a_visitor_types_is_never_emailed_to_someone_else`
 - `test_a_lead_needs_a_real_report` (2 cases)

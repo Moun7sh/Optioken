@@ -21,7 +21,7 @@ from optioken.catalogue import MODELS
 from optioken.chart import bars
 from optioken.intake import Draft, IntakeError, read
 from optioken.limits import may_email, visit
-from optioken.mail import forward_call, send_report
+from optioken.mail import forward_lead, send_report
 from optioken.pages import CONTENT_POLICY, EMBED_POLICY, render
 from optioken.report import BIG_SAVING, build_report, headline, verdict
 from optioken.settings import settings
@@ -263,13 +263,13 @@ def contact(report_id: str, lead: store.Lead, request: Request) -> dict[str, str
         raise HTTPException(404, "Make your own report first.")
     report = _find(report_id)
     # Saved before anything is sent, so a failing email never loses a lead.
-    token, emailed = store.save_lead(report_id, lead, report["cost"])
-    if lead.call:
-        forward_call(lead, token, report_id, report["save"])
+    saved = store.save_lead(report_id, lead, report["cost"])
+    emailed = saved.emailed
     if not emailed and may_email(lead.email):
-        emailed = send_report(lead.email, token, report_id, report)
+        emailed = send_report(lead, saved.token, report_id, report)
         if emailed:
-            store.mark_emailed(token)
+            store.mark_emailed(saved.token)
+    forward_lead(lead, saved, report_id, report)
     # The same answer whether or not we knew this address, so nobody can find out.
     parts = []
     if lead.call:

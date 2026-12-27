@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal, LiteralString, NamedTuple
 import psycopg
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
-from optioken.settings import settings
+from optioken.settings import EMAIL, settings
 
 TABLES = """
 create table if not exists reports (
@@ -154,9 +154,17 @@ def load_report(report_id: str) -> str | None:
 
 
 def _check_email(value: str) -> str:
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+    if not re.fullmatch(EMAIL, value):
         raise ValueError("Enter a complete email address, such as ada@example.com.")
     return value
+
+
+def _one_line(value: str) -> str:
+    return " ".join(re.sub(r"[\0-\x1f\x7f]", " ", value).split())
+
+
+# Without line breaks, nobody can add lines of their own to the email Meterline gets.
+OneLine = Annotated[str, AfterValidator(_one_line)]
 
 
 class Lead(BaseModel):
@@ -165,19 +173,27 @@ class Lead(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     email: Annotated[str, AfterValidator(_check_email)] = Field(max_length=254)
-    company: str = Field(default="", max_length=80)
-    role: str = Field(default="", max_length=80)
+    company: OneLine = Field(default="", max_length=80)
+    role: OneLine = Field(default="", max_length=80)
     band: SpendBand = ""
     call: bool = False
     alerts: bool = False
     website: str = Field(default="", max_length=200)  # hidden, so only bots fill it in
 
 
-def save_lead(report_id: str, lead: Lead, cost: float) -> tuple[str, bool]:
-    """Save a lead once per report. Sending the form again only adds what is new.
+class SavedLead(NamedTuple):
+    """A lead as we have it now, with everything that earlier forms said."""
 
-    Returns the private token for its delete link, and whether we emailed it before.
-    """
+    token: str  # private, for the link that deletes it
+    emailed: bool  # whether the report is already on its way
+    company: str
+    role: str
+    band: str
+    created_at: int
+
+
+def save_lead(report_id: str, lead: Lead, cost: float) -> SavedLead:
+    """Save a lead once per report. Sending the form again only adds what is new."""
     rows = database().run(
         """
         insert into leads (
@@ -194,7 +210,7 @@ def save_lead(report_id: str, lead: Lead, cost: float) -> tuple[str, bool]:
                 else leads.wants_call end,
             wants_alerts = case when excluded.wants_alerts = 1 then 1
                 else leads.wants_alerts end
-        returning token, emailed_at
+        returning token, emailed_at is not null, company, role, band, created_at
         """,
         report_id,
         lead.email.lower(),
@@ -207,8 +223,8 @@ def save_lead(report_id: str, lead: Lead, cost: float) -> tuple[str, bool]:
         secrets.token_urlsafe(16),
         _now(),
     )
-    token, emailed_at = rows[0]
-    return token, emailed_at is not None
+    token, emailed, *details = rows[0]
+    return SavedLead(token, bool(emailed), *details)
 
 
 def mark_emailed(token: str) -> None:

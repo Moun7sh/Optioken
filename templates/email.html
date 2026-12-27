@@ -7,9 +7,20 @@
 {% for line in lines %}
 <p style="margin:0 0 20px">{{ line }}</p>
 {% endfor %}
+{% if facts %}
+<table style="width:100%;margin:0 0 24px;border-collapse:collapse;font-size:15px">
+{% for name, value in facts.items() %}
+<tr style="border-top:1px solid #d5ddee"><th scope="row" style="width:34%;padding:8px 12px 8px 0;text-align:left;vertical-align:top;font-weight:normal;color:#4b5a75">{{ name }}</th><td style="padding:8px 0;vertical-align:top;overflow-wrap:anywhere">{{ value }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
 <p style="margin:0 0 24px"><a href="{{ url }}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#1749df;color:#ffffff;font-weight:bold;text-decoration:none">{{ button }}</a></p>
 <p style="margin:0;font-size:14px;color:#4b5a75">{{ note }}</p>
 </div>
+{% if forget %}
 <p style="max-width:520px;margin:20px auto 0;font-size:13px;color:#4b5a75">You get this because someone entered this address on Optioken. <a href="{{ forget }}" style="color:#1646d6">Delete my details</a></p>
+{% else %}
+<p style="max-width:520px;margin:20px auto 0;font-size:13px;color:#4b5a75">You get this because new leads from Optioken go to this address.</p>
+{% endif %}
 </body>
 </html>

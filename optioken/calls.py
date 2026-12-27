@@ -18,8 +18,12 @@ log = logging.getLogger(__name__)
 ATTEMPTS = 2
 # Problems that often pass within a second. Both services also answer 429 when an account
 # has no money or quota left, and asking again does not change that.
-PASSING = {500, 502, 503}
-TOO_FAST = {"rate_limit_exceeded", "slow_down"}
+PASSING_STATUS = {500, 502, 503}
+PASSING_CODES = {
+    "rate_limit_exceeded",
+    "slow_down",
+    "concurrent_idempotent_requests",  # Resend is still busy with the same email
+}
 
 
 class CallError(Exception):
@@ -55,7 +59,7 @@ def _wait(response: httpx2.Response, code: str) -> float | None:
     """How long to wait before asking again, or None if that would not help."""
     if response.headers.get("x-should-retry") == "false":
         return None
-    if response.status_code not in PASSING and code not in TOO_FAST:
+    if response.status_code not in PASSING_STATUS and code not in PASSING_CODES:
         return None
     for name, seconds in (("retry-after-ms", 0.001), ("retry-after", 1)):
         value = response.headers.get(name, "")

@@ -100,11 +100,16 @@ def test_a_broken_database_address_is_not_replaced_by_a_file(
 def test_a_missing_partner_is_pointed_out(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("RESEND_KEY", "re_abc")
     assert not settings().email_on
-    assert settings().problems == (
-        "Email stays off, because RESEND_KEY needs a FROM_EMAIL.",
-    )
+    assert settings().problems == ("Email stays off, because FROM_EMAIL is missing.",)
     monkeypatch.setenv("FROM_EMAIL", "reports@example.com")
-    assert settings().problems == ()
+    assert settings().email_on
+    assert settings().problems == (
+        "Nobody hears about new leads, because LEADS_EMAIL is missing.",
+        "Price alerts stay off, because CRON_SECRET is missing.",
+    )
+
+
+def test_vercel_needs_a_database(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("VERCEL", "1")
     [problem] = settings().problems
     assert problem.startswith("DATABASE_URL is missing")

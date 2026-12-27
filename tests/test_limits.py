@@ -6,8 +6,15 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi import HTTPException, Request
 
-from optioken import limits
-from optioken.limits import HOUR, PER_VISITOR, address, give_back, take, visit
+from optioken.limits import (
+    HOUR,
+    PER_VISITOR,
+    address,
+    give_back,
+    may_email,
+    take,
+    visit,
+)
 from optioken.store import database
 
 pytestmark = pytest.mark.usefixtures("db")
@@ -90,9 +97,16 @@ def test_each_visitor_has_an_hourly_limit():
     visit(request("203.0.113.10"), "lead")
 
 
+def test_every_spelling_of_an_address_is_one_inbox():
+    for spelling in ("ada@example.com", "Ada@Example.com", "ada+1@example.com"):
+        assert may_email(spelling)
+    assert not may_email("ada+2@example.com")
+    assert may_email("eve@example.com")
+
+
 def test_counters_do_not_contain_the_address():
     visit(request(), "lead")
-    limits.may_email("ada@example.com")
+    may_email("ada@example.com")
     keys = str(database().run("select key from counters"))
     assert "203.0.113.9" not in keys
-    assert "ada" not in keys
+    assert "example" not in keys  # not "ada", which a hash can contain by chance

@@ -1,19 +1,20 @@
 """Sends email through Resend.
 
-Nothing a visitor types is ever put in an email to someone else, so our forms cannot be
-used to send messages in our name.
+Visitors only ever get text that we wrote, so nobody can use our forms to send messages in
+our name. What a visitor typed goes to Meterline alone, and always as text, not as HTML.
 """
 
 import hashlib
 import json
 import logging
+from datetime import UTC, datetime
 from typing import Any
 
 from optioken.calls import CallError, post
 from optioken.pages import render
-from optioken.report import headline, money
+from optioken.report import TASK_WORDS, headline, long_date, money
 from optioken.settings import settings
-from optioken.store import Lead
+from optioken.store import Lead, SavedLead
 
 log = logging.getLogger(__name__)
 
@@ -42,24 +43,39 @@ def _send(to: str, subject: str, **email: Any) -> bool:
     return True
 
 
+def _report_link(report_id: str) -> str:
+    return f"{settings().origin}/r/{report_id}"
+
+
 def _delete_link(token: str) -> str:
     return f"{settings().origin}/forget/{token}"
 
 
-def send_report(to: str, token: str, report_id: str, report: dict[str, Any]) -> bool:
+def send_report(lead: Lead, token: str, report_id: str, report: dict[str, Any]) -> bool:
+    """Thank a visitor, and send them the link to their report."""
     title, summary = headline(report)
-    subject = f"Your LLM cost report: {title[0].lower()}{title[1:]}"
+    lines = ["Thank you for using Optioken. Here is the report you asked for.", summary]
+    if lead.call:
+        lines.append(
+            "Meterline has your request for a call and will write to you at this address."
+        )
+    if lead.alerts and settings().alerts_on:
+        lines.append(
+            "We check prices once a day, and write when this stack could cost at least "
+            "5% less."
+        )
     html = render(
         "email.html",
         title=title,
-        lines=[summary],
+        lines=lines,
         button="Open the report",
-        url=f"{settings().origin}/r/{report_id}",
-        note="Anyone with the link can see the models, volumes and savings. "
-        "Your email address and company are not on it.",
+        url=_report_link(report_id),
+        note="It says what to change first and why. Anyone with the link can see the "
+        "models, volumes and savings, but not your email address or company.",
         forget=_delete_link(token),
     )
-    return _send(to, subject, html=html)
+    subject = f"Your LLM cost report: {title[0].lower()}{title[1:]}"
+    return _send(lead.email, subject, html=html)
 
 
 def send_alert(
@@ -74,7 +90,7 @@ def send_alert(
             f"a month. It was {money(before)} when we last wrote to you."
         ],
         button="See what changed",
-        url=f"{settings().origin}/r/{report_id}",
+        url=_report_link(report_id),
         note="You asked us to tell you when prices drop for this stack.",
         forget=_delete_link(token),
     )
@@ -89,22 +105,51 @@ def send_alert(
     )
 
 
-def forward_call(lead: Lead, token: str, report_id: str, save: float) -> None:
-    """Tell Meterline that someone wants to talk."""
+def _workload(row: dict[str, Any]) -> str:
+    work = row["work"]
+    today = (
+        f"{row['name']} for {TASK_WORDS[work['task']]}, {work['requests']:,.0f} "
+        f"requests a month, {money(row['start'])} today."
+    )
+    if row["save"] < 0.01:
+        return f"{today} Nothing to save."
+    return f"{today} Could be {money(row['cost'])} with {row['new_name']}."
+
+
+def forward_lead(
+    lead: Lead, saved: SavedLead, report_id: str, report: dict[str, Any]
+) -> bool:
+    """Tell Meterline who left their details, and what their report says."""
     inbox = settings().leads_email
     if not inbox:
-        return
-    lines = [
-        f"Email: {lead.email}",
-        f"Company: {lead.company or 'not given'}",
-        f"Role: {lead.role or 'not given'}",
-        f"Monthly LLM spend: {lead.band or 'not given'}",
-        f"Savings found: {money(save)} a month",
-        f"Report: {settings().origin}/r/{report_id}",
+        return False
+    wishes = [
+        *(["a call"] if lead.call else []),
+        "the report by email",
+        *(["price alerts"] if lead.alerts else []),
     ]
-    _send(
-        inbox,
-        "Someone wants to talk to Meterline",
-        text="\n".join(lines),
-        reply_to=lead.email,
+    sent = datetime.fromtimestamp(saved.created_at, UTC)
+    facts = {
+        "Email": lead.email,
+        "Company": saved.company or "Not given",
+        "Role": saved.role or "Not given",
+        "Monthly LLM spend": saved.band or "Not given",
+        "Asked for": ", ".join(wishes),
+        "Savings found": f"{money(report['save'])} a month, {money(report['save'] * 12)} "
+        "a year",
+        **{f"Workload {n}": _workload(row) for n, row in enumerate(report["rows"], 1)},
+        "Sent": f"{long_date(sent.date().isoformat())}, {sent:%H:%M} UTC",
+    }
+    subject = (
+        "Someone wants to talk to Meterline" if lead.call else "New lead from Optioken"
     )
+    html = render(
+        "email.html",
+        title=subject,
+        lines=["Reply to this email to answer them."],
+        facts=facts,
+        button="Open the report",
+        url=_report_link(report_id),
+        note="The first four values come from the visitor, and nobody has checked them.",
+    )
+    return _send(inbox, subject, html=html, reply_to=lead.email)

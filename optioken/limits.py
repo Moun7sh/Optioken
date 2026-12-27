@@ -6,6 +6,7 @@ an hour or a UTC day, and is deleted after that.
 
 import hashlib
 import ipaddress
+import re
 import time
 
 from fastapi import HTTPException, Request
@@ -96,4 +97,6 @@ def visit(request: Request, action: str) -> None:
 
 def may_email(recipient: str) -> bool:
     """Nobody can use our forms to flood someone else's inbox."""
-    return bool(take(f"mail:{_disguise(recipient.lower())}", PER_RECIPIENT, DAY))
+    # Mail to ada+anything@example.com arrives at ada@example.com.
+    inbox = re.sub(r"\+.*@", "@", recipient.lower())
+    return bool(take(f"mail:{_disguise(inbox)}", PER_RECIPIENT, DAY))

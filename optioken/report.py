@@ -162,7 +162,7 @@ def headline(report: Mapping[str, Any]) -> tuple[str, str]:
         case "save":
             return (
                 f"This stack could cost {save} less a month",
-                f"The bill would go from {start} to {cost} a month. That is "
+                f"The bill would go from {start} to {cost} a month. That saves "
                 f"{money(report['save'] * 12)} a year.",
             )
 

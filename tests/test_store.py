@@ -47,8 +47,10 @@ def test_a_lead_is_saved_once_per_report_and_only_gains_details():
     report_id = save_report("data", "request")
     first = Lead(email="ada@example.com", company="Acme", alerts=True)
     again = Lead(email="Ada@Example.com", role="CTO", call=True)
-    token, _ = save_lead(report_id, first, 10)
-    assert save_lead(report_id, again, 10) == (token, False)
+    saved = save_lead(report_id, first, 10)
+    # What Meterline hears about includes what the first form said.
+    assert save_lead(report_id, again, 10) == saved._replace(role="CTO")
+    assert (saved.company, saved.emailed) == ("Acme", False)
     rows = database().run(
         "select email, company, role, wants_call, wants_alerts from leads"
     )
@@ -58,10 +60,10 @@ def test_a_lead_is_saved_once_per_report_and_only_gains_details():
 def test_a_deleted_lead_is_gone():
     report_id = save_report("data", "request")
     lead = Lead(email="ada@example.com", alerts=True)
-    token, _ = save_lead(report_id, lead, 10)
+    saved = save_lead(report_id, lead, 10)
     delete_lead("someone else's token")
     assert len(watchers()) == 1
-    delete_lead(token)
+    delete_lead(saved.token)
     assert database().run("select * from leads") == []
 
 

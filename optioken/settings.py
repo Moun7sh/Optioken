@@ -82,8 +82,14 @@ def settings() -> Settings:
         rf"{EMAIL}|[^<>\r\n]+<{EMAIL}>",
         "an address like reports@example.com or Optioken <reports@example.com>",
     )
+    leads_email = env("LEADS_EMAIL", EMAIL, "one email address")
+    cron_secret = env("CRON_SECRET", _KEY, one_word)
     if resend_key and not from_email:
-        problems.append("Email stays off, because RESEND_KEY needs a FROM_EMAIL.")
+        problems.append("Email stays off, because FROM_EMAIL is missing.")
+    if resend_key and from_email and not leads_email:
+        problems.append("Nobody hears about new leads, because LEADS_EMAIL is missing.")
+    if resend_key and from_email and not cron_secret:
+        problems.append("Price alerts stay off, because CRON_SECRET is missing.")
 
     return Settings(
         origin=(
@@ -93,8 +99,8 @@ def settings() -> Settings:
         openai_key=env("OPENAI_API_KEY", _KEY, one_word),
         resend_key=resend_key,
         from_email=from_email,
-        leads_email=env("LEADS_EMAIL", EMAIL, "one email address"),
-        cron_secret=env("CRON_SECRET", _KEY, one_word),
+        leads_email=leads_email,
+        cron_secret=cron_secret,
         proxies=int(
             env("TRUSTED_PROXIES", r"\d{1,2}", "a whole number")
             or (1 if on_vercel else 0)

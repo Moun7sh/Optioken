@@ -31,7 +31,7 @@ List prices come from each provider’s own pricing page, checked on 26 December
 
 ### Is my data stored?
 
-Your draft and any usage file you choose stay in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role are kept apart from the report and never shown on it. Every email we send has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
+Your draft and any usage file you choose stay in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role go to Meterline. They are kept apart from the report and never shown on it. Every email you get has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
 
 ### Will a cheaper model be good enough?
 
