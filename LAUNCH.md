@@ -13,7 +13,7 @@ Take a support chatbot that answers 120,000 requests a month with Claude Sonnet 
 | Tip | On its own | One after the other |
 |---|---|---|
 | Cache the text that repeats | $849 | $849 |
-| Move to a cheaper model that is just as good for the job | $1,216 | $439 |
+| Move to a cheaper model that scores at least as well on a published test | $1,216 | $439 |
 | Send the easiest 30% to a small model | $608 | $222 |
 | **Together** | **$2,673** | **$1,510** |
 

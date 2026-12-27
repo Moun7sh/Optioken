@@ -6,7 +6,7 @@ Optioken shows what your LLM bill could be. Describe the work you send to AI mod
 
 **Live app:** https://optioken.vercel.app (the AI helper and email are still off there, because their keys are missing)
 
-**Demo video:** 81 seconds, no sound ([download](demo.mp4))
+**Demo video:** 81 seconds, no sound. It plays here on GitHub, and you can also [download it](https://github.com/Moun7sh/Optioken/raw/main/demo.mp4).
 
 https://github.com/user-attachments/assets/16a1b65a-ce0c-40fe-820a-52667de311be
 
