@@ -25,7 +25,7 @@ Everything below is desk research from 27 December 2026. Public reports and post
 
 ## Competitors
 
-I read these pages on 27 December 2026. "Not stated" means that I did not find it there.
+These pages were checked on 27 December 2026. "Not stated" means that the answer was not found there.
 
 | Tool | What it does | What it needs first | Does it name a cheaper model that is good enough? | Price |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ I read these pages on 27 December 2026. "Not stated" means that I did not find i
 
 **Where the others are better.** Frugon, Langfuse and Helicone work with real requests, while Optioken works with averages. Frugon can try your own prompts. The LLM Cost Calculator prices the growing prompts of an agent step by step. Another [calculator](https://3ammarketer.com/data/model-pricing/calculator) covers 452 models with a dated price history. A router saves money on every request without further work.
 
-**What I found on none of these pages.** One plan with all four changes in which each dollar counts once, and a quality bar for each kind of task with a source for every score.
+**Not found on any of these pages.** One plan with all four changes in which each dollar counts once, and a quality bar for each kind of task with a source for every score.
 
 **Alternatives to Meterline's offer.** OpenAI's Reserved Tier and Azure's reservations (insight 6), and a contract negotiated with a provider *(assumption)*.
 

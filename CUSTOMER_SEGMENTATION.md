@@ -30,7 +30,7 @@ Who would use Optioken, who would buy from Meterline, and how much of that I rea
 |---|---|
 | **Problems** | They pay for every surprise themselves. One developer [wrote](https://news.ycombinator.com/item?id=48591866) that forgotten system prompt tokens led to a $340 invoice. That is one post, not a statistic |
 | **What they use today** | Free calculators. [Ten LLM cost tools](https://hn.algolia.com/?dateEnd=1798329600&dateRange=custom&dateStart=1767225600&query=LLM%20cost%20calculator&sort=byPopularity&type=show_hn) were posted on Hacker News in 2026 alone. Or they start with the smallest model *(assumption)* |
-| **Willingness to pay** | None for an analysis *(assumption)*. Every calculator I found is free, and so is [Frugon](https://github.com/Rodiun/frugon), an open-source tool that reads request logs |
+| **Willingness to pay** | None for an analysis *(assumption)*. Every calculator in the [comparison](CUSTOMER_INSIGHTS.md#competitors) is free, and so is [Frugon](https://github.com/Rodiun/frugon), an open-source tool that reads request logs |
 | **Why they would act** | A quick check before a launch or after a surprise, without an account |
 | **What would stop them** | The amount. Half of a $200 bill is $100, and switching takes work. Optioken calls a saving under $50 a month small instead of selling it |
 | **Tested by** | Questions 2, 5 and 8 |
