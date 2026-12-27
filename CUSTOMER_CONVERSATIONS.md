@@ -1,6 +1,6 @@
 # Customer conversations
 
-**MOCK INTERVIEWS: the three conversations on this page are fictional sample conversations, created for documentation drafting.** They are not real customer interviews. The names, roles, spending figures and quotes are illustrative.
+**MOCK INTERVIEWS: the three conversations on this page are mock conversations, created for documentation drafting.** They are not real customer interviews. The names, roles, spending figures and quotes are illustrative.
 
 **Genuine interviews must replace all three before the final submission.** So far, 0 of 3 have taken place, and nobody has agreed to be quoted.
 
@@ -57,7 +57,7 @@ As usage grew, they noticed that even simple requests consumed API credits. They
 
 They wanted to know whether smaller models could handle repetitive tasks without affecting the quality of the answers. For an early-stage startup, even small monthly savings would be useful.
 
-**Sample quotes (fictional)**
+**Sample quotes (mock)**
 
 1. "We mostly use the same model for everything because we haven't had time to compare alternatives."
 2. "For simple customer queries, I don't think we always need an expensive model."
@@ -90,7 +90,7 @@ One challenge was choosing the right model for each task. They usually begin wit
 
 They had heard about prompt caching and cheaper models, but had not calculated how much these could save in their projects. Keeping price information for several providers was inconvenient.
 
-**Sample quotes (fictional)**
+**Sample quotes (mock)**
 
 1. "When developing for clients, I usually choose a model that works rather than spending hours comparing prices."
 2. "Some tasks are very simple, but we still end up using the same expensive model."
@@ -124,7 +124,7 @@ They knew that prompt caching and batch processing could reduce costs, but had n
 
 Switching models is not always easy for them. The team has to make sure that another model is reliable enough before using it in production. They were interested in a tool that estimates savings without access to their API credentials.
 
-**Sample quotes (fictional)**
+**Sample quotes (mock)**
 
 1. "We want to reduce API costs, but changing models without testing quality is risky."
 2. "Our system sends many similar requests, so caching could probably help us."

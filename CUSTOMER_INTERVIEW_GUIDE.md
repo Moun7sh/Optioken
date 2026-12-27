@@ -1,6 +1,6 @@
 # Customer interview guide
 
-How to hold the three conversations that the brief asks for: 10 to 15 minutes each, with people who pay for an LLM API. [CUSTOMER_RESEARCH_TRACKER.md](CUSTOMER_RESEARCH_TRACKER.md) shows where each one stands, and [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) holds fictional samples until real results replace them. What public sources already say is in [CUSTOMER_PROBLEM_VALIDATION.md](CUSTOMER_PROBLEM_VALIDATION.md).
+How to hold the three conversations that the brief asks for: 10 to 15 minutes each, with people who pay for an LLM API. [CUSTOMER_RESEARCH_TRACKER.md](CUSTOMER_RESEARCH_TRACKER.md) shows where each one stands, and [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) holds mock samples until real results replace them. What public sources already say is in [CUSTOMER_PROBLEM_VALIDATION.md](CUSTOMER_PROBLEM_VALIDATION.md).
 
 ## Rules
 
@@ -104,7 +104,7 @@ What I will change, and where:
 
 ## Sample Customer Feedback (Illustrative Only)
 
-**Nobody said any of this.** The three profiles below are hypothetical. No person, company or interview is behind them, and they are not customer validation. I wrote them to prepare my questions. The three conversations in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) are fictional samples too, until real ones replace them.
+**Nobody said any of this.** The three profiles below are hypothetical. No person, company or interview is behind them, and they are not customer validation. I wrote them to prepare my questions. The three conversations in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) are mock samples too, until real ones replace them.
 
 ### Hypothetical profile 1: an independent AI developer
 
