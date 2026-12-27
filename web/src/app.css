@@ -659,10 +659,13 @@ thead th {
 }
 .steps li {
   display: flex;
-  justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 4px 24px;
   padding: 12px 0;
   border-top: 1px solid var(--stroke);
+}
+.steps div {
+  flex: 1 1 140px;
 }
 .steps li:first-child {
   border: 0;
@@ -671,6 +674,7 @@ thead th {
   margin-top: 2px;
 }
 .steps span {
+  margin-left: auto;
   font-weight: 650;
   white-space: nowrap;
 }
