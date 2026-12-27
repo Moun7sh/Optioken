@@ -4,7 +4,7 @@ How to hold the three conversations that the brief asks for: 10 to 15 minutes ea
 
 ## Rules
 
-- Only real conversations count. A post that somebody wrote online is not an interview.
+- Only real conversations count. A post that somebody wrote online is not an interview, and neither is the [illustrative section](#sample-customer-feedback-illustrative-only) at the end.
 - Quotes are word for word. If the exact words are gone, it is not a quote.
 - Names and unapproved notes stay out of this public repository.
 - An answer that contradicts the product is worth more than a compliment.
@@ -26,11 +26,17 @@ A founder, a CTO or the engineer who runs the feature, at a company that pays fo
 | [r/LLMDevs](https://www.reddit.com/r/LLMDevs/) | Ask the moderators before you post | It removes self-promotion |
 | Local AI and startup meetups | Ask after a talk | Too slow for a deadline within days |
 
-A message you can send:
+## Outreach message
 
-> Hi [name], I am building a free tool that checks whether a team pays too much for LLM APIs. You run [product], so you have probably seen one of those bills. Could I ask you about it for 15 minutes, today or tomorrow? I am not selling anything, and I will show you what the tool says about your setup.
+To one person:
 
-If nobody answers within a day, send one reminder. Then ask someone else.
+> Hi [name], I'm building a free tool that shows where a team can spend less on LLM APIs. You run [product], so you have probably seen one of those bills. Could I ask you about it for 15 minutes, today if possible? I'm not selling anything. I'd like to quote you in the project's public notes, but only if you agree, and by initials if you prefer.
+
+In a community that allows such questions:
+
+> I'm building a free calculator for LLM API costs, and I'd like to learn from people who pay such a bill. When did yours last surprise you, and what did you do about it? If you have 15 minutes for a call today, please send me a message.
+
+Fit the second sentence to each person. If nobody answers within a day, send one reminder. Then ask someone else.
 
 ## Ask for permission first
 
@@ -95,3 +101,33 @@ What I will change, and where:
 2. Put what they agreed to into [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), in 150 to 300 words.
 3. Update the tracker: the status, and what the conversation says about each guess.
 4. Change the product, [GTM.md](GTM.md) or [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) only where a conversation gives a reason, and name the conversation in the commit message. If it changed nothing, say so and why.
+
+## Sample Customer Feedback (Illustrative Only)
+
+**Nobody said any of this.** The three profiles below are hypothetical. No person, company or interview is behind them, and they are not customer validation. I wrote them to prepare my questions. Real answers belong only in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), where all three conversations are still pending.
+
+### Hypothetical profile 1: an independent AI developer
+
+- **Likely problem (hypothetical):** They pay the bill alone. They picked a model on the first day and have not compared it with another since.
+- **What they would want (hypothetical):** An answer within minutes, without an account or a sales call.
+- **Potential objections (hypothetical):** The bill is too small to be worth the work of switching. They do not know how many tokens a request uses.
+- **Features they may find useful (hypothetical):** No account, the import of a usage CSV, and a report that says so when there is little to save.
+- **Questions that would test this:** 2, 5 and 8.
+
+### Hypothetical profile 2: a startup founder
+
+- **Likely problem (hypothetical):** The LLM bill grows faster than revenue. Nobody can say whether the model, the prompts or the volume is the reason.
+- **What they would want (hypothetical):** One figure for the possible savings each month, with reasons that an engineer can check.
+- **Potential objections (hypothetical):** A cheaper model could give customers worse answers. A tool from a company that sells LLM capacity could be a sales pitch.
+- **Features they may find useful (hypothetical):** The chart of what each change saves, a report link to pass on, and savings that never include Meterline's own offer.
+- **Questions that would test this:** 3, 7, 11 and 12.
+
+### Hypothetical profile 3: a software engineer working with multiple LLM APIs
+
+- **Likely problem (hypothetical):** Every provider bills caching, batch work and long prompts differently. List prices alone do not show which model is cheaper.
+- **What they would want (hypothetical):** The cost of the same traffic at several providers, with each provider's own rules applied.
+- **Potential objections (hypothetical):** Published test scores say little about their own task. Averages hide how different their requests are. Another provider means new prompts and new tests.
+- **Features they may find useful (hypothetical):** Up to eight workloads in one report, the three cheapest models that meet the quality bar, and the choice to leave providers out.
+- **Questions that would test this:** 4, 6, 7, 9 and 10.
+
+If a real conversation contradicts a profile, the person is right, and I correct or remove the profile.

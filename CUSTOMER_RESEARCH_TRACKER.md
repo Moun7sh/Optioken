@@ -1,6 +1,6 @@
 # Customer research tracker
 
-**As of 27 December 2026, no conversation has taken place.** The brief asks for three.
+**As of 27 December 2026, the preparation is done, but customer validation has not started.** The brief asks for three conversations, and none has taken place.
 
 | Not contacted | Contacted | Scheduled | Completed |
 |---|---|---|---|
@@ -8,27 +8,30 @@
 
 This page is public, so it shows roles and never names. [CUSTOMER_INTERVIEW_GUIDE.md](CUSTOMER_INTERVIEW_GUIDE.md) says how to ask and what to ask.
 
-## People
+## Prospects
 
-These ten rows are a search plan, not people who have agreed to anything. There are ten because not everyone answers.
+These ten rows are a search plan, not people who have agreed to anything. There are ten because not everyone answers. A dash means that nothing has happened yet.
 
-| Code | Looking for | Where | Status | Last step |
-|---|---|---|---|---|
-| P1 | Founder or CTO, pre-seed or seed | People I know | Not contacted | |
-| P2 | Founder or CTO, pre-seed or seed | People I know | Not contacted | |
-| P3 | Engineer who runs an LLM feature | People I know | Not contacted | |
-| P4 | Engineer who runs an LLM feature | Alumni | Not contacted | |
-| P5 | Engineering lead, seed or Series A | Alumni | Not contacted | |
-| P6 | CTO, seed or Series A | LinkedIn, through a shared contact | Not contacted | |
-| P7 | Engineering lead, Series A | LinkedIn, through a shared contact | Not contacted | |
-| P8 | Someone who wrote about their LLM costs | The contact they publish | Not contacted | |
-| P9 | Developer who pays for an API | Latent Space Discord | Not contacted | |
-| P10 | Developer who pays for an API | OpenAI developer forum | Not contacted | |
+| Prospect | Contact method | Status | Date contacted | Response | Interview date | Key findings | Permission to quote |
+|---|---|---|---|---|---|---|---|
+| **P1** Founder or CTO, pre-seed or seed | Direct message to someone I know | Not contacted | – | – | – | – | – |
+| **P2** Founder or CTO, pre-seed or seed | Direct message to someone I know | Not contacted | – | – | – | – | – |
+| **P3** Engineer who runs an LLM feature | Direct message to someone I know | Not contacted | – | – | – | – | – |
+| **P4** Engineer who runs an LLM feature | Message to someone from my university | Not contacted | – | – | – | – | – |
+| **P5** Engineering lead, seed or Series A | Message to someone from my university | Not contacted | – | – | – | – | – |
+| **P6** CTO, seed or Series A | LinkedIn, through a shared contact | Not contacted | – | – | – | – | – |
+| **P7** Engineering lead, Series A | LinkedIn, through a shared contact | Not contacted | – | – | – | – | – |
+| **P8** Someone who wrote about their LLM costs | The contact they publish | Not contacted | – | – | – | – | – |
+| **P9** Developer who pays for an API | Question in the Latent Space Discord | Not contacted | – | – | – | – | – |
+| **P10** Developer who pays for an API | Answer in the OpenAI developer forum | Not contacted | – | – | – | – | – |
 
-- **Not contacted:** nobody has been asked yet.
-- **Contacted:** a message is out. The last step gives its date.
-- **Scheduled:** they said yes, and there is a time.
-- **Completed:** the conversation took place, and its form in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is filled in.
+- **Prospect:** a role and a stage, never a name or a company.
+- **Status:** Not contacted, Contacted (a message is out), Scheduled (they said yes, and there is a time) or Completed (the conversation took place, and its form in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is filled in).
+- **Response:** yes, no or no answer.
+- **Key findings:** one sentence, with the letters of the guesses below that it supports or contradicts.
+- **Permission to quote:** yes with initials, yes by role only, or no. Without a yes, I quote nothing.
+
+The [hypothetical profiles](CUSTOMER_INTERVIEW_GUIDE.md#sample-customer-feedback-illustrative-only) in the guide are not prospects and count for nothing here.
 
 ## What the product guesses
 

@@ -70,7 +70,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 - **Build log:** I rewrote this log by area and in the first person. That also corrected a mistake: the first six commits of 25 December stood here five and a half hours too early.
 - **Other documents:** I completed what `RETRO.md` says about Optioken-Plus. I added `DEVLOG.md` with technical notes, because the submission form asks for it (`e98611e`). The other documents now say "I" as well, except the marketing texts.
 - **Git history:** I cleaned up the messages of 52 commits, which gave those commits new IDs but the same dates (`a4d3a8b`).
-- **Customer research:** I prepared the three conversations with a guide and a public tracker (`20b6ea5`). The tracker lists seven guesses behind the product, and what changes if a conversation contradicts one. No conversation has taken place yet.
+- **Customer research:** I prepared the three conversations with a guide and a public tracker (`20b6ea5`). The tracker lists seven guesses behind the product, and what changes if a conversation contradicts one. The guide also has three hypothetical customer profiles that help me prepare my questions. They are labelled as made up, and they are not evidence. No conversation has taken place yet.
 - **Cost engine:** Anyone can now repeat yesterday's second calculation with `python -m scripts.second_opinion 12000` (`fbedea8`). All 97,678 amounts agreed. It also noticed three wrong numbers that I put into the engine, one at a time, to test it.
 - **Testing:** All 439 tests pass.
 
