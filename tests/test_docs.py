@@ -10,9 +10,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from optioken.catalogue import CHECKED, MODELS, PROVIDERS, Model
+from optioken.engine import make_plan
 from optioken.intake import PROMPT, Answer
 from optioken.store import database
 from optioken.tiers import TASKS, place
+from optioken.workload import EXAMPLE
 from tests.conftest import POSTGRES
 from tests.samples import SAMPLE
 
@@ -106,6 +108,7 @@ LOG_FIELDS = ["Shipped today", "Learned", "Stuck on", "Tomorrow"]
         "BUILD_LOG.md",
         "CUSTOMER_CONVERSATIONS.md",
         "DEVLOG.md",
+        "ENVIRONMENT_SETUP.md",
         "GTM.md",
         "LANDING_COPY.md",
         "METRICS.md",
@@ -212,12 +215,21 @@ def test_the_prompt_page_shows_what_we_send():
     assert json.loads(schema) == Answer.model_json_schema()
 
 
-def test_the_readme_explains_every_setting():
+def test_the_worked_example_is_what_the_engine_calculates():
+    example = read("ARCHITECTURE.md").split("### An example to check by hand")[1]
+    rows = re.findall(r"\| \$([\d,.]+) \| (?:\$([\d,.]+) )?\|$", example, re.MULTILINE)
+    plan = make_plan(EXAMPLE.lines[0], list(PROVIDERS))
+    assert [cost for cost, _ in rows] == [f"{cost:,.2f}" for cost in plan.stages]
+    assert [saved for _, saved in rows[1:]] == [f"{s:,.2f}" for s in plan.savings]
+
+
+def test_the_readme_and_the_setup_guide_explain_every_setting():
     used = set(re.findall(r'env\(\s*"([A-Z_]+)"', read("optioken/settings.py")))
     # Hosts set these themselves.
     used -= {"POSTGRES_URL", "VERCEL", "VERCEL_PROJECT_PRODUCTION_URL"}
     assert used == set(re.findall(r"^([A-Z_]+)=", read(".env.example"), re.MULTILINE))
-    assert used <= set(re.findall(r"`([A-Z_]+)`", read("README.md")))
+    for page in ("README.md", "ENVIRONMENT_SETUP.md"):
+        assert used <= set(re.findall(r"`([A-Z_]+)`", read(page))), page
 
 
 def test_every_test_is_listed():

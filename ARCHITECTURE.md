@@ -20,7 +20,7 @@ flowchart TD
     db --> image["/image/id<br>link preview with the savings"]
     page -->|email, optional| lead["POST /lead/id"]
     lead --> db
-    lead --> resend["Resend<br>email with the report link"]
+    lead --> resend["Resend<br>the report to the visitor,<br>the lead to Meterline"]
     cron["Daily price check"] --> db
     cron --> resend
     page -->|shared link| next([Next visitor]) --> form
@@ -30,15 +30,19 @@ flowchart TD
 | Where | What it does |
 |---|---|
 | `app.py` | Routes, security headers and error pages |
+| `optioken/workload.py` | What a visitor may enter. Everything is checked here, once |
 | `optioken/catalogue.py`, `tiers.py` | 52 models with their prices and test scores, and the quality bars |
 | `optioken/engine.py` | All cost arithmetic |
 | `optioken/advice.py` | Explains a plan in sentences: steps, reasons, warnings and assumptions |
 | `optioken/report.py` | Adds up all workloads, and words the result |
-| `optioken/words.py` | Number formats and names that the pages, emails and image share |
-| `optioken/intake.py` | The only AI call |
-| `optioken/store.py`, `limits.py` | Database, rate limits and the AI budget |
-| `optioken/mail.py`, `alerts.py` | Email and price-drop alerts |
+| `optioken/intake.py` | The only AI call, and the checks on its answer |
+| `optioken/calls.py` | Calls to OpenAI and Resend: a time limit, one retry and errors without secrets |
+| `optioken/mail.py`, `alerts.py` | Email, and the daily price check |
+| `optioken/store.py`, `limits.py` | Database, hourly limits and the AI budget |
+| `optioken/settings.py` | Reads and checks the [environment variables](ENVIRONMENT_SETUP.md) |
+| `optioken/pages.py`, `chart.py`, `card.py`, `words.py` | HTML, the chart, the link preview, and number formats |
 | `web/src` | The browser code, built into `static/` |
+| `scripts` | Tools to run by hand, such as a second calculation and a check of the live site |
 
 ## From a sentence to a report
 
@@ -50,7 +54,7 @@ flowchart TD
 6. `POST /reports` validates the workloads again, because anyone can call it, and the engine prices them.
 7. The finished report is saved as a snapshot under a random 128-bit id. It keeps the prices and words it was made with, so a shared link never changes. Sending the same form twice gives the same report.
 8. `/r/{id}` is finished HTML, `/image/{id}` is its link preview, and `/embed/{id}` is a short version that `static/embed.js` puts into a blog post. None of them holds personal data, so a CDN may keep all three.
-9. A visitor can leave an email address. It goes into a separate table, and Resend sends the link.
+9. A visitor can leave contact details. They go into a separate table, and [two emails](#leads-and-email) follow.
 10. Once a day the server prices watched reports again, and writes to people whose stack became at least 5% cheaper.
 
 ## From a usage file to a draft
@@ -69,23 +73,89 @@ A visitor can also choose the usage CSV from their OpenAI or Claude console. `we
 
 Batch jobs become a workload of their own, because they already cost half. So do OpenAI's Flex requests, which cost the same as batch. Faster tiers cost more, but the app prices them as standard, so today's cost comes out too low for that traffic.
 
+## In the browser
+
+There are two pages with scripts, and no framework. The calculator holds a list of drafts in memory and draws the form from it.
+
+| File in `web/src` | Its job |
+|---|---|
+| `home.ts` | The buttons of the calculator page: AI text, usage file, model list, saved scenarios, calculate |
+| `planner.ts` | Keeps the drafts, the form and the browser's storage in step |
+| `draft.ts`, `usage.ts`, `csv.ts`, `format.ts` | Plain functions without a page, so tests can call them directly |
+| `report.ts` | Copying the link, exporting, and sending the contact form |
+| `dom.ts` | Shared helpers, such as sending JSON with a 30-second limit |
+
+It calls the server in three places: `POST /parse` for a description, `POST /reports` to calculate and `POST /lead/{id}` for contact details. A refusal comes back as one sentence, which appears next to the button that caused it. The total beside the form is only the plain list price. Every saving is worked out on the server.
+
 ## How the cost engine works
 
-It prices the same traffic five times: as it runs today, then after each change. A saving is the difference between two neighbouring prices, so no dollar can be saved twice. This is the first workload of the [example report](README.md#screenshots), at prices of 26 December 2026:
+It prices the same traffic five times: as it runs today, then after each change. A saving is the difference between two neighbouring prices, so no dollar can be saved twice.
 
-| Step | Monthly cost | Saving |
+### The price of one setup
+
+A setup is a model, with or without batch and with or without caching. `monthly_cost` in `optioken/engine.py` prices it like this:
+
+```text
+monthly cost  = (real-time requests x (prompt + answer)
+                 + requests that wait x (plain prompt + answer) x 50%) / 1,000,000
+
+plain prompt  = prompt tokens x input price
+cached prompt = repeated tokens x (hit rate x read price + (1 - hit rate) x write price)
+                + the other tokens x input price, or the plain prompt if that is cheaper
+answer        = answer tokens x output price
+hit rate      = 1 - e^(-requests per minute x minutes the cache lasts), at most 95%
+```
+
+Prices are dollars per million tokens, as providers publish them, and volumes are per month. Dividing by a million at the end is the only conversion. A year is twelve such months.
+
+Some models change these numbers:
+
+- **More tokens for the same text.** Current Claude models count about 30% more, so moving there is priced with 30% more tokens. The engine never assumes fewer.
+- **Long prompts.** Above a limit, the whole request costs more. For OpenAI's newer models it is 272,000 tokens, with twice the input and 1.5 times the output price.
+- **Caching by default.** OpenAI's newer models and Gemini 4 also store text that never repeats, and charge more for it. That is part of today's cost, and caching only what repeats removes it.
+- **Peak hours.** DeepSeek costs half outside 35 peak hours a week. Traffic spread evenly pays 60% of the peak price, and its cache prices still apply to work that waits.
+
+### The levers, in order
+
+| Step | What it saves | Which traffic |
 |---|---|---|
-| Claude Sonnet 4.6, as it runs today | $2,070.00 | |
-| 1. Batch: nothing here can wait | $2,070.00 | $0 |
-| 2. Cache the 2,800 tokens that repeat | $1,220.76 | $849.24 |
-| 3. Move to GPT-6.2 Sol | $781.92 | $438.84 |
-| 4. Send the easiest 30% to GPT-6 Luna | $559.55 | $222.37 |
-
-Priced one at a time, the four changes would claim $7,002 a month on the example's $5,478 bill. In sequence they save $4,343.
+| Today | | The current model, with batch and caching as the visitor uses them now |
+| 1. Batch | Today, minus the same with batch | Requests that can wait. No request also gets the cache discount |
+| 2. Caching | Step 1, minus the same with the repeated text cached | Prompts whose repeated part reaches the provider's minimum |
+| 3. Model downgrade | Step 2, minus the cheapest model that meets the bar, in its cheapest setup | Everything |
+| 4. Routing | Step 3, minus 70% of the requests on that model and 30% on the cheapest small one | Only with the visitor's permission, and never code or agents |
+| Committed capacity | 20% of what is left | Meterline's assumed discount. It is shown apart and never in a total |
 
 **Why this order.** It goes from least to most work and risk. Batch and caching change how you pay, and the same model still answers. A new model needs testing. Routing needs testing and new infrastructure. A team that stops after any step keeps exactly the savings shown up to there.
 
-**Rules that keep savings honest**
+### An example to check by hand
+
+This is the first workload of the [example report](README.md#screenshots), at prices of 26 December 2026: 120,000 requests a month with 4,000 tokens in and 350 out, and 70% of the prompt repeats.
+
+| Step | One request, in millionths of a dollar | Monthly cost | Saving |
+|---|---|---|---|
+| Claude Sonnet 4.6, as it runs today | 4,000 x 3 + 350 x 15 = 17,250 | $2,070.00 | |
+| 1. Batch: nothing here can wait | 17,250 | $2,070.00 | $0.00 |
+| 2. Cache the 2,800 tokens that repeat | 2,800 x (95% x 0.30 + 5% x 3.75) + 1,200 x 3 + 350 x 15 = 10,173 | $1,220.76 | $849.24 |
+| 3. Move to GPT-6.2 Sol | 2,800 x (95% x 0.10 + 5% x 2.50) + 1,200 x 2 + 350 x 10 = 6,516 | $781.92 | $438.84 |
+| 4. Send the easiest 30% to GPT-6 Luna, where a request costs 339.1 | 70% x 6,516 + 30% x 339.1 = 4,662.93 | $559.55 | $222.37 |
+
+Priced one at a time, the four changes would claim $7,002 a month on the bill of all three workloads, which is $5,478. In sequence they save $4,343.
+
+### Unusual input
+
+| Case | What happens |
+|---|---|
+| A model the app does not know | The server refuses it. The usage import names such models, with their share of the tokens |
+| A model without a price | It cannot be added. Both prices are required, and a test compares them with `PRICING_SOURCES.md` |
+| A provider without a batch or cache price | The list price applies, so that step saves nothing, and the report says why |
+| Negative numbers, 140%, or more tokens than the model accepts | Refused with a sentence before the engine runs |
+| No requests, or no tokens | The workload costs $0, and no percentage is taken of zero |
+| Amounts under a cent | Costs are compared in whole cents, as the reader sees them |
+| Up to a billion requests | Each step is rounded to cents, so the amounts shown always add up |
+| A model below the visitor's own bar | It stays unless a better one costs less. The report says what reaching the bar would cost |
+
+### Rules that keep savings honest
 
 - A request gets the batch or the cache discount, never both, unless the provider's price list combines them.
 - Caching that a provider already does by default is part of today's cost, so it never counts as a saving. If today's bill differs from the plain list price, the report names both.
@@ -95,7 +165,9 @@ Priced one at a time, the four changes would claim $7,002 a month on the example
 - Routing is counted only if the user allows it, and only for tasks the RouteLLM study covers.
 - Meterline's flat 20% is applied to the bill that is left, and shown apart from every total.
 
-**How wrong can it be?** These are the assumptions that matter, and what the example would still save if each were too kind:
+### How wrong can it be?
+
+These are the assumptions that matter, and what the example would still save if each were too kind:
 
 | Assumption | Too kind if | Example saves, instead of $4,343 |
 |---|---|---|
@@ -105,6 +177,61 @@ Priced one at a time, the four changes would claim $7,002 a month on the example
 | All three at once | | $2,886 |
 
 The largest risk is not in the table. A benchmark cannot tell whether a cheaper model is good enough for your prompts, so the report says to test it first.
+
+## Leads and email
+
+1. `POST /lead/{id}` counts the visitor's hourly limit, ignores bots and checks the fields. The email has to be one plain address, because "Win a prize <ada@example.com>" would put a stranger's words into Ada's inbox.
+2. The lead is saved before anything is sent. There is one row for each report and address, and a second form only adds what is new.
+3. The visitor gets a thank-you with the report link, what happens next and a link that deletes their details. This is sent once per report.
+4. Meterline gets the contact details, what the visitor asked for, their workloads, the savings and the time. A reply goes to the visitor.
+5. The page says what really happened, such as "We could not email the report, so copy its link to keep it."
+
+| If | Then |
+|---|---|
+| Resend is slow, down or refuses | The lead stays saved. A short problem gets one more attempt, and each of the two emails holds the visitor up for 10 seconds at most |
+| The same form is sent twice | One row and one email. The key that Resend checks is a hash of the content, so it drops a repeat for 24 hours |
+| Someone types HTML or line breaks | They become plain text on one line |
+| The keys are missing | Leads are saved, and the page says that email is switched off |
+
+An email that Resend refused is not sent again later. Sending the form again does that, and the lead is in the database either way.
+
+## Database
+
+Three tables in Postgres online, and the same three in a SQLite file on a laptop:
+
+```mermaid
+erDiagram
+    reports ||--o{ leads : "gets"
+    reports |o--o{ reports : "leads to"
+    reports {
+        text id PK "random, 128 bits, part of the link"
+        text request_key UK "hash of the form, so sending it twice makes one report"
+        text parent FK "the report that led here"
+        integer from_alert "made by a price alert, not by a visitor"
+        text data "the finished report as JSON"
+        bigint created_at
+    }
+    leads {
+        text report_id PK, FK
+        text email PK
+        text company
+        text role
+        text band "monthly spend"
+        integer wants_call
+        integer wants_alerts
+        double alert_cost "the cost we last told them about"
+        text token UK "for the link that deletes this row"
+        bigint emailed_at
+        bigint created_at
+    }
+    counters {
+        text key PK "what is counted, and a keyed hash of who"
+        bigint value
+        bigint expires_at
+    }
+```
+
+A report is stored finished, as one document, because nobody ever searches inside it. Contact details never go into that document, so a report cannot leak them. The tables are created on first use and have not changed since the first release, so there are no migrations yet.
 
 ## Why this stack
 
@@ -128,13 +255,14 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 |---|---|
 | One visitor floods the site | 12 AI drafts, 12 lead forms and 90 reports an hour for each IP address. IPv6 is counted per /64 block |
 | Faked addresses | The app trusts `X-Forwarded-For` only as far as `TRUSTED_PROXIES` says |
-| Someone floods another person's inbox | 3 emails a day for each recipient, and nothing a visitor types is sent to anyone but Meterline |
+| Someone floods another person's inbox | 3 emails a day for each inbox, where `ada+1@` counts as `ada@`. Nothing a visitor types is sent to anyone but Meterline |
 | Huge requests | Reading stops at 16 KB |
 | Bots | A hidden field that only bots fill in |
 | Leaking who made a report | Email, company and role are in another table and never reach the page |
 | Knowing more than necessary | Limits store only a keyed hash of an address, and delete it after the hour or day. OpenAI is told not to store descriptions |
 | Changing one's mind | Every email has a link that deletes the sender's details |
-| Script injection | Templates escape everything, and a content security policy allows only the app's own files |
+| Script injection | Pages and emails escape everything, and a content security policy allows only the app's own files |
+| A key ends up in the log | Errors name the service, the status and a short code. They never repeat a key, a setting or what a service answered |
 | Another website frames these pages to trick a visitor | Browsers refuse. Only `/embed/{id}` may appear elsewhere, and it has no scripts and no forms |
 
 A public report is unlisted, not secret: anyone with the link can read the models, volumes and savings. The form says so above the button.
@@ -144,7 +272,7 @@ A public report is unlisted, not secret: anyone with the link can read the model
 That is 7 reports a minute on average, and perhaps one or two a second at peak. Pricing one takes about 2 ms, so computing is not the problem. These would break, in this order:
 
 1. **The AI budget.** 10,000 descriptions at $0.0006 come to $6 a day. I would first reuse the draft when the same text comes in again, then raise the cap on purpose.
-2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, that makes 1,000. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
+2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, that makes 2,000, because Meterline gets one too. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
 3. **Storage.** A report takes about 8 KB, so 80 MB a day fills a free database in one to two weeks ([500 MB at Supabase](https://supabase.com/pricing), [1 GB at Neon](https://neon.com/pricing)). I would delete reports nobody opened for 90 days, unless someone left an email address.
 4. **Price alerts.** One request goes through every watched report, and Vercel stops a function after [300 seconds](https://vercel.com/docs/functions/limitations) on the free plan. The job would take the watchers in batches and remember where it stopped.
 5. **Database connections.** Each query opens its own connection through the provider's pooler. That is simple and safe for functions, but it takes about 70 ms on the live site (measured on 26 December 2026), and saving a report needs two queries. I would keep a small pool of open connections on each server instead.

@@ -41,6 +41,18 @@ To show a report in a blog post, paste this where it should appear. `data-report
 <script async src="https://optioken.vercel.app/static/embed.js" data-report="example"></script>
 ```
 
+## Built with
+
+| Part | Choice |
+|---|---|
+| Server | Python 3.13 with FastAPI, Pydantic and Jinja |
+| Browser | TypeScript without a framework, bundled by esbuild |
+| Data | Postgres at Neon online, a SQLite file on a laptop |
+| Services | OpenAI's Responses API for the AI helper, Resend for email, Vercel for hosting |
+| Checks | pytest, Playwright, mypy, Ruff, Biome and GitHub Actions |
+
+[ARCHITECTURE.md](ARCHITECTURE.md) has the diagram, the formulas and the reasons.
+
 ## Quick start
 
 You need Python 3.13.
@@ -57,17 +69,31 @@ Open http://localhost:8000. You need no keys and no database: reports go into a 
 
 To switch them on, copy `.env.example` to `.env`, fill it in and run `uvicorn app:app --env-file .env`.
 
+The browser code lives in `web/`. After changing it, run `npm ci` once and then `npm run build` there.
+
+## Settings
+
+Only `DATABASE_URL` is mandatory, and only online. [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) says where each value comes from and where to enter it.
+
 | Variable | What it is for | Without it |
 |---|---|---|
-| `DATABASE_URL` | Postgres address | Data goes into the SQLite file named in `DATABASE` |
+| `DATABASE_URL` | Postgres address | Data goes into the SQLite file named in `DATABASE`, which Vercel does not keep |
 | `OPENAI_API_KEY` | The AI helper | Visitors fill in the form by hand |
 | `RESEND_KEY`, `FROM_EMAIL` | Email through Resend, from a domain you own | Leads are saved, but nobody gets an email |
-| `LEADS_EMAIL` | Who hears about requests for a call | Requests are only in the database |
+| `LEADS_EMAIL` | Who hears about new leads | Leads are only in the database |
 | `CRON_SECRET` | Protects the daily price alerts | No alerts are sent |
 | `ORIGIN` | Public address, for emails and link previews | Vercel's own address, or localhost |
 | `TRUSTED_PROXIES` | How many proxies stand in front, so that limits count the right visitor | 1 on Vercel, 0 elsewhere |
 
-`TESTS.md` explains how to run the checks. The browser code lives in `web/`. After changing it, run `npm ci` once and then `npm run build` there.
+## Tests
+
+```sh
+pytest
+ruff check . && ruff format --check . && mypy
+cd web && npm ci && npm test && npm run lint && npm run types
+```
+
+They need no keys and no internet connection. GitHub runs all of them on every push, on SQLite and on Postgres. [TESTS.md](TESTS.md) lists every test and says what none of them covers.
 
 ## Deploy
 
@@ -76,7 +102,7 @@ On Vercel, with Postgres from Neon:
 1. Import this repository in Vercel. It needs no build settings.
 2. On the project's Storage page, create a free Neon database in Washington, D.C., where Vercel runs the app. Connect it to Production only, so that test versions cannot write to your real data. This sets `DATABASE_URL`. For any other Postgres, set it to the pooled connection string yourself.
 3. Add a domain in Resend and wait until it is verified. Without one, Resend only delivers to your own address.
-4. Add the other variables from the table above. `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
+4. Add the other variables, as described in [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md#on-vercel). `ORIGIN` and `TRUSTED_PROXIES` can stay empty.
 5. Redeploy, because Vercel gives new variables only to new deployments. Then run `python -m scripts.check_live` with your address. It saves a report, checks the protections, and fails until the AI helper and email have their keys.
 6. Set a monthly spend limit for the key in the OpenAI dashboard, as a second lock.
 
@@ -88,6 +114,16 @@ Anywhere else, use the Dockerfile. It keeps a SQLite file on the `/data` volume 
 docker build --tag optioken .
 docker run --publish 8000:8000 --volume optioken:/data optioken
 ```
+
+## Known limitations
+
+- **The AI helper has never run with the real model.** I have no OpenAI key yet, so it is off on the live site. Its code is tested with prepared answers.
+- **No real email has been sent.** That needs a Resend key and a verified domain. Leads are saved either way.
+- **Prices are from 26 December 2026.** They do not update themselves. I compare them with the official pages, change `catalogue.py` and deploy.
+- **Quality tiers come from public tests**, which have never seen your prompts. The 30% for routing comes from one study.
+- **The usage import has only seen sample files**, because neither provider documents the columns.
+- **An email that Resend refuses is not sent again later**, unless the visitor sends the form again.
+- **No customer has confirmed the problem yet.** [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is still waiting for three real conversations.
 
 ## Decisions
 
@@ -101,7 +137,8 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 
 | | |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Data flow, how the engine works, limits and scaling |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Data flow, the formulas, database, limits and scaling |
+| [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) | Every setting, and where to enter it |
 | [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md) | Where every price and quality tier comes from |
 | [PROMPTS.md](PROMPTS.md) | The prompt, its schema and what did not work |
 | [TESTS.md](TESTS.md) | Every automated test |
