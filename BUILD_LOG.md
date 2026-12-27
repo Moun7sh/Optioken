@@ -36,7 +36,7 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 
 - **Deployment:** I connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
 - **Development:** With Claude Code I audited the whole project a second time. It found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. It also found moves that saved nothing and reasons that were not true (all in `7066fad`). An AI reading without a stated period now counts as a guess (`f17d469`), and price alerts are only promised while they can be sent (`7dd442d`).
-- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that was reworked outside this repository. Claude Code compared the two and wrote both parts again for this one.
+- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that ChatGPT had reworked. Claude Code compared the two and wrote both parts again for this one.
 - **Local testing:** 438 automated tests. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
 - **Integration:** The database is connected. The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys.
 - **Documentation and verification:** All 52 prices were compared with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would. Lighthouse for mobile gave it 93 to 100 for performance, and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks (`74cb2e3`). `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case.
@@ -47,11 +47,21 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 
 **Tomorrow:** The last day. Add the keys, run the seven prompt cases on the real model, send a first real email, hold three customer conversations and submit before 11:59 PM.
 
+## Day 7 — 2026-12-27
+**Hours worked:** Not tracked. The first commit is from 09:10.  
+**Shipped today:** So far, one correction: `RETRO.md` now names all three AI coding tools, Codex, Claude Code and ChatGPT, which made Optioken-Plus. All 438 tests passed again.
+
+**Learned:** Nothing new yet.
+
+**Stuck on:** The same as yesterday: no OpenAI and Resend keys, and no customer conversations.
+
+**Tomorrow:** Nothing, because the deadline is tonight. Still to do today: the keys, the seven prompt cases on the real model, a first real email, three customer conversations and the submission form.
+
 ## Assumptions
 
 The brief leaves some things open. This is what we assumed:
 
-- The six days of this log start on the day the assessment opened, 21 December. The deadline is the evening of the seventh date, 27 December.
+- The six days start on the day the assessment opened, 21 December. The deadline is the evening of the seventh date, 27 December, so that day has an entry too.
 - Meterline's 20% applies to the bill that is left after the other savings, because that is what a customer would commit to. It is never part of a total.
 - 30% of requests are easy enough for a small model. The share comes from the RouteLLM study. Code and agents were not in it, so we claim no routing savings there.
 - Requests arrive evenly through the month, so the chance of a cache hit follows from volume and cache lifetime.

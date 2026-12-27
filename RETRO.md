@@ -44,7 +44,7 @@ We have no OpenAI key yet. So we found this by giving both versions the same mad
 
 ## 4. How we used AI coding tools
 
-**Which ones, and for what.** OpenAI Codex wrote the first version on the morning of 25 December, in six commits. Claude Code then audited it, rebuilt the engine, the server and the pages, wrote the tests and drafted the documents, including this one. On 26 December we compared the project with a second copy, which had been reworked outside this repository. [YOU: Say which tool did that.] Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. My part was the goal and the rules: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
+**Which ones, and for what.** OpenAI Codex wrote the first version on the morning of 25 December, in six commits. Claude Code then audited it, rebuilt the engine, the server and the pages, wrote the tests and drafted the documents, including this one. On 26 December ChatGPT reworked a second copy of the project, Optioken-Plus, and Claude Code compared the two. Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. Its price for Gemini 3.8 Flash is not. That price was right on the day, but it doubles on 1 January, and our reports show savings for a year. My part was the goal and the rules: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
 
 **What we did not trust them with.**
 
