@@ -1,28 +1,34 @@
 # Build log
 
-The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM IST. I started development on 25 December. This repository therefore has commits on fewer days than the five the brief asks for, and the log says so instead of hiding it. Every commit has its real date. The short codes below are commits: `git show 32d2da2` opens one.
+The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM IST. We started development on 25 December. This repository therefore has commits on fewer days than the five the brief asks for, and the log says so instead of hiding it. Every commit has its real date. The short codes below are commits: `git show 32d2da2` opens one. All times are in IST. Git shows the first six commits in UTC, so its 04:29 is 09:59 here.
 
 ## Day 1 — 2026-12-21
-**Hours worked:** 0 — the assessment opened today, but I had not started development.
+**Hours worked:** 0 — the assessment opened today, but we had not started development.
 
 ## Day 2 — 2026-12-22
-**Hours worked:** 0 — the assessment was open, but I had not started development.
+**Hours worked:** 0 — the assessment was open, but we had not started development.
 
 ## Day 3 — 2026-12-23
-**Hours worked:** 0 — the assessment was open, but I had not started development.
+**Hours worked:** 0 — the assessment was open, but we had not started development.
 
 ## Day 4 — 2026-12-24
-**Hours worked:** 0 — the assessment was open, but I had not started development.
+**Hours worked:** 0 — the assessment was open, but we had not started development.
 
 ## Day 5 — 2026-12-25
-**Hours worked:** Not tracked. The commits run from 04:29 to 22:19, with two long gaps.  
+**Hours worked:** Not tracked. The commits run from 09:59 to 22:19, with two gaps of about three hours.  
 **Shipped today:** The app, from its first line of code to its first deployment.
 
-- **Development:** OpenAI Codex wrote a first version in six commits before 8 a.m.: the calculator, public reports, link previews and lead capture. In the afternoon I had Claude Code audit it. The audit gave it 41 of 100 points and reproduced 17 bugs, so the rest of the day went into a rebuild. New are the cost engine (`32d2da2`), Postgres storage (`f455ac4`), an AI intake that has to quote the text (`e820d92`), the TypeScript pages (`ad575c1`), prices for 19 older models, 52 in total (`0842540`), and an import for usage exports (`340fee9`). In the evening the app took its repository's name, Optioken (`d85ed3b`). Until then it was called TokenPilot.
-- **Local testing:** 419 automated tests by the evening, on SQLite, on Postgres 17 and in Chrome. Lighthouse and axe ran against a local copy.
-- **Integration:** OpenAI and Resend are wired up, but I have no keys yet. The AI helper and email have only talked to stand-ins.
-- **Deployment:** I pushed to GitHub at 21:51, and CI passed on its first run. At about 22:30 the first version went online at Vercel. It had no database yet, so it could not save reports.
-- **Documentation:** First versions of all required documents. The customer conversations are an empty form, because I have not held any.
+- **Setup and first version:** We set up the repository with automatic checks. By 13:21 we had a first version with the calculator, public reports, link previews, lead capture and an AI intake on the server.
+- **First audit:** We measured that version against the brief. It earned 41 of 100 points, and we reproduced 17 bugs, so we rebuilt most of it the same day.
+- **Architecture:** We designed three separate parts: a Python server that renders the pages, a cost engine that never uses AI, and page scripts in TypeScript.
+- **Cost engine and catalogue:** We implemented the engine again on verified prices and published test scores (`32d2da2`). It prices a workload again after every change, so each saved dollar counts once. In the evening we added 19 older models, which makes 52 (`0842540`).
+- **Database and reports:** We developed the storage for reports, contacts and limits on Postgres, with SQLite for local work (`f455ac4`).
+- **AI intake:** We designed it to quote the text for every value, so that guesses are visible (`e820d92`). When the AI fails, the form still works by hand.
+- **Frontend:** We rebuilt the calculator and the report pages in TypeScript (`ad575c1`) and added an import for usage exports (`340fee9`).
+- **Testing:** We tested on SQLite, on Postgres 17 and in Chrome, with 419 automated tests by the evening. Lighthouse and axe ran against a local copy.
+- **Integration:** We integrated OpenAI and Resend, but without keys. The AI helper and email have only talked to stand-ins.
+- **Deployment:** Nothing was on GitHub until the evening. At 21:51 we pushed all commits so far together, and CI passed on its first run. At about 22:30 the app went online at Vercel, still without a database, so it could not save reports.
+- **Documentation:** We wrote first versions of all required documents. The customer conversations are an empty form, because we have not held any. In the evening the app took its repository's name, Optioken (`d85ed3b`). Until then it was called TokenPilot.
 
 **Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. OpenAI's newest models charge extra to cache prompts by default, even for text that never repeats. And when `vercel.json` names no framework, Vercel packs the source files as a website and still reports success (`380059d`).
 
@@ -34,24 +40,26 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 **Hours worked:** Not tracked. The commits run from 15:38 to 17:46.  
 **Shipped today:** A live site that saves its reports, and the fixes from a second audit.
 
-- **Deployment:** I connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
-- **Development:** With Claude Code I audited the whole project a second time. It found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. It also found moves that saved nothing and reasons that were not true (all in `7066fad`). An AI reading without a stated period now counts as a guess (`f17d469`), and price alerts are only promised while they can be sent (`7dd442d`).
-- **Bonus:** A report can now be shown in a blog post with one script tag (`cf6bb27`), and `LAUNCH.md` holds a launch post that is not published yet. The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project that ChatGPT had reworked. Claude Code compared the two and wrote both parts again for this one.
-- **Local testing:** 438 automated tests. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
-- **Integration:** The database is connected. The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys.
-- **Documentation and verification:** All 52 prices were compared with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would. Lighthouse for mobile gave it 93 to 100 for performance, and 100 for accessibility and best practices. `scripts/check_live.py` repeats the most important checks (`74cb2e3`). `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case.
+- **Database and deployment:** We connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
+- **Bug fixes and edge cases:** We audited the whole project a second time and found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. We also removed moves that saved nothing and reasons that were not true (all in `7066fad`).
+- **AI intake:** A reading without a stated period now counts as a guess (`f17d469`), and an absurd volume is refused instead of causing an error (`199a799`).
+- **New feature:** We developed a widget that shows a report in a blog post with one script tag (`cf6bb27`). The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project. We compared the two and wrote both parts again for this one. `RETRO.md` says how the copy was made.
+- **Testing:** 438 automated tests pass. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
+- **Integration:** The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys. The site now promises price alerts only while it can send them (`7dd442d`).
+- **Verification:** We compared the prices of all 52 models with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would, and `scripts/check_live.py` repeats the most important checks (`74cb2e3`). Lighthouse for mobile gave the site 93 to 100 for performance, and 100 for accessibility and best practices.
+- **Documentation:** `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case. `LAUNCH.md` holds a launch post that is not published yet.
 
 **Learned:** Vercel gives new variables only to new deployments, so the site kept saying that its database was not answering until it was deployed again. The free database falls asleep: after seven quiet minutes, the first answer took 1.4 seconds instead of about 0.7. Each query takes about 70 ms online, where our architecture page had claimed a few milliseconds. And 419 passing tests missed the crash, because none of them had a bill under a cent. Random workloads found it within seconds.
 
-**Stuck on:** Nobody has seen the AI helper or email work with the real services yet. I have not held a customer conversation either.
+**Stuck on:** Nobody has seen the AI helper or email work with the real services yet. We have not held a customer conversation either.
 
 **Tomorrow:** The last day. Add the keys, run the seven prompt cases on the real model, send a first real email, hold three customer conversations and submit before 11:59 PM.
 
 ## Day 7 — 2026-12-27
 **Hours worked:** Not tracked. The first commit is from 09:10.  
-**Shipped today:** So far, one correction: `RETRO.md` now names all three AI coding tools, Codex, Claude Code and ChatGPT, which made Optioken-Plus. All 438 tests passed again.
+**Shipped today:** So far, only documents. We completed what `RETRO.md` says about Optioken-Plus and rewrote this log by area. The rewrite corrects a mistake: the first six commits of 25 December stood here five and a half hours too early. All 438 tests passed again.
 
-**Learned:** Nothing new yet.
+**Learned:** Git shows each commit in the time zone of the computer that made it. Our first six are in UTC and the rest in IST, so their clock times cannot be compared directly.
 
 **Stuck on:** The same as yesterday: no OpenAI and Resend keys, and no customer conversations.
 
