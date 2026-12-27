@@ -146,5 +146,5 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [BUILD_LOG.md](BUILD_LOG.md), [DEVLOG.md](DEVLOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
 | [CUSTOMER_SEGMENTATION.md](CUSTOMER_SEGMENTATION.md), [CUSTOMER_PROBLEM_VALIDATION.md](CUSTOMER_PROBLEM_VALIDATION.md) and [CUSTOMER_INSIGHTS.md](CUSTOMER_INSIGHTS.md) | Who it is for, which problems public data supports, and how other tools compare. Desk research |
-| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [its guide](CUSTOMER_INTERVIEW_GUIDE.md) and [its tracker](CUSTOMER_RESEARCH_TRACKER.md) | Three fictional sample conversations, and the questions and plan for real ones. None of those has taken place yet |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [USER_INTERVIEWS.md](USER_INTERVIEWS.md), [the guide](CUSTOMER_INTERVIEW_GUIDE.md) and [the tracker](CUSTOMER_RESEARCH_TRACKER.md) | Three fictional sample conversations, and the questions and plan for real ones. None of those has taken place yet |
 | [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | The words of the home page and of the launch |
