@@ -93,7 +93,7 @@ ruff check . && ruff format --check . && mypy
 cd web && npm ci && npm test && npm run lint && npm run types
 ```
 
-They need no keys and no internet connection. GitHub runs all of them on every push, on SQLite and on Postgres. [TESTS.md](TESTS.md) lists every test and says what none of them covers.
+They need no keys and no internet connection. GitHub runs them on every push, on SQLite and on Postgres. Nine more tests call the real OpenAI and Resend, but only if you ask for that and have keys. [TESTS.md](TESTS.md) lists every test and says what has not been tested.
 
 ## Deploy
 
