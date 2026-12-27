@@ -53,19 +53,19 @@ flowchart TD
 
 ## From a usage file to a draft
 
-A visitor can also choose the usage CSV from their OpenAI or Claude console. `web/src/usage.ts` reads it in the browser, so the file never reaches our server. It adds up the rows and drafts one workload per model, which the visitor checks like an AI draft.
+A visitor can also choose the usage CSV from their OpenAI or Claude console. `web/src/usage.ts` reads it in the browser, so the file never reaches the server. It adds up the rows and drafts one workload per model, which the visitor checks like an AI draft.
 
-**We have not tried a real export yet.** Neither provider documents the columns. The names in the code come from the sample files of [one independent tool](https://tools.finitizer.com/ai-usage-analyzer), and [two](https://nanobook.cc/ai-api-cost-calculator/) [others](https://github.com/framp/claude-cost-analyzer) use nearly the same ones. A file without a model or token column we know gets a message, not a draft.
+**I have not tried a real export yet.** Neither provider documents the columns. The names in the code come from the sample files of [one independent tool](https://tools.finitizer.com/ai-usage-analyzer), and [two](https://nanobook.cc/ai-api-cost-calculator/) [others](https://github.com/framp/claude-cost-analyzer) use nearly the same ones. A file without a model or token column that the code knows gets a message, not a draft.
 
-| What the file does not say | What we do |
+| What the file does not say | The rule |
 |---|---|
 | The task and the quality bar | Guess, mark the guess, and show no costs until the visitor confirms |
 | How many requests, in a Claude file | Ask the visitor, then divide the file's tokens by the answer |
 | What a whole month looks like | Take 28 to 31 days as a month, and scale anything else |
 | How much of the prompt repeats | Use the share that came from the cache. It is a lower limit, because a repeated prompt can miss the cache |
-| Prices | Use ours, and name the models we have none for with their share of the tokens |
+| Prices | Use those in the catalogue, and name the models it lacks with their share of the tokens |
 
-Batch jobs become a workload of their own, because they already cost half. So do OpenAI's Flex requests, which cost the same as batch. Faster tiers cost more, but we price them as standard, so today's cost comes out too low for that traffic.
+Batch jobs become a workload of their own, because they already cost half. So do OpenAI's Flex requests, which cost the same as batch. Faster tiers cost more, but the app prices them as standard, so today's cost comes out too low for that traffic.
 
 ## How the cost engine works
 
@@ -86,7 +86,7 @@ Priced one at a time, the four changes would claim $7,002 a month on the example
 **Rules that keep savings honest**
 
 - A request gets the batch or the cache discount, never both, unless the provider's price list combines them.
-- Caching that a provider already does by default is part of today's cost, so we never sell it as a saving.
+- Caching that a provider already does by default is part of today's cost, so it never counts as a saving.
 - Cache hits follow from traffic. If requests come further apart than the cache lifetime, caching saves nothing. Misses pay the write price.
 - A model has to meet the user's bar for that kind of task (`MODEL_TIERS.md`), fit twice the average prompt, and be a current model.
 - Switching must save at least 5% and at least a cent. Near ties stay with the user's provider.
@@ -122,18 +122,18 @@ The largest risk is not in the table. A benchmark cannot tell whether a cheaper 
 
 ## Abuse and privacy
 
-| Risk | What we do |
+| Risk | Protection |
 |---|---|
-| One visitor floods us | 12 AI drafts, 12 lead forms and 90 reports an hour for each IP address. IPv6 is counted per /64 block |
-| Faked addresses | We trust `X-Forwarded-For` only as far as `TRUSTED_PROXIES` says |
+| One visitor floods the site | 12 AI drafts, 12 lead forms and 90 reports an hour for each IP address. IPv6 is counted per /64 block |
+| Faked addresses | The app trusts `X-Forwarded-For` only as far as `TRUSTED_PROXIES` says |
 | Someone floods another person's inbox | 3 emails a day for each recipient, and nothing a visitor types is sent to anyone but Meterline |
 | Huge requests | Reading stops at 16 KB |
 | Bots | A hidden field that only bots fill in |
 | Leaking who made a report | Email, company and role are in another table and never reach the page |
-| Knowing more than we need | Limits store only a keyed hash of an address, and delete it after the hour or day. OpenAI is told not to store descriptions |
+| Knowing more than necessary | Limits store only a keyed hash of an address, and delete it after the hour or day. OpenAI is told not to store descriptions |
 | Changing one's mind | Every email has a link that deletes the sender's details |
-| Script injection | Templates escape everything, and a content security policy allows only our own files |
-| Another website frames our pages to trick a visitor | Browsers refuse. Only `/embed/{id}` may appear elsewhere, and it has no scripts and no forms |
+| Script injection | Templates escape everything, and a content security policy allows only the app's own files |
+| Another website frames these pages to trick a visitor | Browsers refuse. Only `/embed/{id}` may appear elsewhere, and it has no scripts and no forms |
 
 A public report is unlisted, not secret: anyone with the link can read the models, volumes and savings. The form says so above the button.
 
@@ -142,7 +142,7 @@ A public report is unlisted, not secret: anyone with the link can read the model
 That is 7 reports a minute on average, and perhaps one or two a second at peak. Pricing one takes about 2 ms, so computing is not the problem. These would break, in this order:
 
 1. **The AI budget.** 10,000 descriptions at $0.0006 come to $6 a day. I would first reuse the draft when the same text comes in again, then raise the cap on purpose.
-2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, we need 1,000. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
+2. **Email.** Resend's [free plan](https://resend.com/pricing) sends 100 a day. If one visitor in ten leaves an address, that makes 1,000. That means a paid plan, and a queue so that a slow Resend never holds up a visitor.
 3. **Storage.** A report takes about 8 KB, so 80 MB a day fills a free database in one to two weeks ([500 MB at Supabase](https://supabase.com/pricing), [1 GB at Neon](https://neon.com/pricing)). I would delete reports nobody opened for 90 days, unless someone left an email address.
 4. **Price alerts.** One request goes through every watched report, and Vercel stops a function after [300 seconds](https://vercel.com/docs/functions/limitations) on the free plan. The job would take the watchers in batches and remember where it stopped.
 5. **Database connections.** Each query opens its own connection through the provider's pooler. That is simple and safe for functions, but it takes about 70 ms on the live site (measured on 26 December 2026), and saving a report needs two queries. I would keep a small pool of open connections on each server instead.

@@ -91,11 +91,11 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 
 ## Decisions
 
-1. **Savings are measured in sequence, not one at a time.** Added up separately, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. The price is that each number depends on the order, so we had to pick one and defend it: easiest first, so that you can stop after any step.
+1. **Savings are measured in sequence, not one at a time.** Added up separately, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. The price is that each number depends on the order, so I had to pick one and defend it: easiest first, so that you can stop after any step.
 2. **The AI has to quote the visitor's text.** Code looks up each quote, and anything without one is marked as a guess. Visitors have more to check that way, but no invented number looks like a fact. The first version let the AI list its own guesses, and nothing could tell whether that list was true.
-3. **Quality comes from published tests, not from the visitor's prompts.** That covers 52 models in an instant and costs nothing. It also means we cannot know how a model does on your work, so the report warns about clear steps down, marks our own judgements and says to test before switching.
+3. **Quality comes from published tests, not from the visitor's prompts.** That covers 52 models in an instant and costs nothing. It also means the app cannot know how a model does on your work, so the report warns about clear steps down, marks my own judgements and says to test before switching.
 4. **Anyone with the link can open a report.** No accounts means one step fewer and easy sharing, which is how this tool spreads. The price is that volumes are visible, so the form says so before you calculate. Links cannot be guessed, search engines are told to stay away, and contact details live in another table.
-5. **Python on the server, TypeScript in the browser.** The first version was a Python API with untyped page scripts. We kept the language, the routes and the server-rendered pages, and rewrote the scripts in TypeScript. One language would be simpler, because a few formatting rules now exist twice. In return the report is finished HTML for every reader and every link preview.
+5. **Python on the server, TypeScript in the browser.** The first version was a Python API with untyped page scripts. I kept the language, the routes and the server-rendered pages, and rewrote the scripts in TypeScript. One language would be simpler, because a few formatting rules now exist twice. In return the report is finished HTML for every reader and every link preview.
 
 ## More
 
@@ -107,4 +107,4 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [TESTS.md](TESTS.md) | Every automated test |
 | [BUILD_LOG.md](BUILD_LOG.md), [DEVLOG.md](DEVLOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
-| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | Who it is for, and how we talk to them |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | Who it is for, and how to talk to them |

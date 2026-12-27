@@ -1,6 +1,6 @@
 # Customer conversations
 
-**None yet.** This page is an empty form with a guide for the interviews. The brief asks for three conversations with real people, and we will not make any up.
+**None yet.** This page is an empty form with a guide for the interviews. The brief asks for three conversations with real people, and I will not make any up.
 
 [YOU: Hold three conversations, fill in the forms at the bottom, and delete everything above "Conversation 1".]
 
@@ -33,9 +33,9 @@ Ask about what they did, not what they would do. Show the tool last, so that it 
 
 Write down their exact words. A quote is what they said, not what they meant.
 
-If they use OpenAI or Claude directly, also ask for the first line of a usage CSV. It holds only column titles, no usage. Neither provider publishes those titles, so one real file shows whether our import works.
+If they use OpenAI or Claude directly, also ask for the first line of a usage CSV. It holds only column titles, no usage. Neither provider publishes those titles, so one real file shows whether the import works.
 
-## What we want to be wrong about
+## What I want to be wrong about
 
 The product rests on three guesses. Listen for anything that contradicts them.
 

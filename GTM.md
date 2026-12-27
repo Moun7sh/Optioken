@@ -24,21 +24,21 @@ The deadline brings users now. The invoice brings customers: moving from GPT-4.1
 
 A user is someone who makes a report with their own numbers. There is no paid budget, and every number is a guess to be checked.
 
-| What we do | The guess behind it | Users |
+| What I would do | The guess behind it | Users |
 |---|---|---|
 | Days 1 to 14: publish "GPT-4.1 ends on 14 January: what each replacement costs". In forum threads, price the person's own case instead of dropping a link | 2,000 views, 1 in 20 clicks, 1 in 5 of those finishes | 20 |
-| Days 3 to 14: find 25 active open-source projects whose default model is about to stop, and open one helpful issue in each, with the fix, a priced example and a note that we made the tool | 50 visits, 1 in 5 finishes | 10 |
-| Days 5 to 25: send 60 engineering leads who have written about their LLM use a finished report of that workload, and ask what we got wrong | 1 in 4 corrects it | 15 |
+| Days 3 to 14: find 25 active open-source projects whose default model is about to stop, and open one helpful issue in each, with the fix, a priced example and a note that I made the tool | 50 visits, 1 in 5 finishes | 10 |
+| Days 5 to 25: send 60 engineering leads who have written about their LLM use a finished report of that workload, and ask what it got wrong | 1 in 4 corrects it | 15 |
 | Day 15: Show HN, "Check whether OpenAI's default caching raises your bill" | 300 visits, 1 in 10 finishes | 30 |
 | Days 16 to 20: post the same finding in r/LLMDevs and the Latent Space Discord, and offer it to TLDR AI | 100 visits, 1 in 10 finishes | 10 |
 | All month: each shared report asks its reader "What would yours save?", also inside a blog post | The 85 users above bring 15 more | 15 |
 | **Total** | | **100** |
 
-The Show HN leads with a finding because a calculator is not news. We [found](https://hn.algolia.com/?q=LLM+cost+calculator) eleven LLM cost tools posted there in 2026, and the best one got four points. The finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
+The Show HN leads with a finding because a calculator is not news. A search [finds](https://hn.algolia.com/?q=LLM+cost+calculator) eleven LLM cost tools posted there in 2026, and the best one got four points. The finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 ## The channel only Meterline has
 
-Its gateway. It already sees which models each customer calls, how often and with how many tokens. So every monthly invoice can link to a report that is filled in from real traffic. Nobody types a token count, which is the hardest part of the form. Invoices get forwarded to finance and founders, and each report invites its reader to check another stack. No other calculator has that data or that inbox. It would also replace our weakest assumption, that 30% of requests are easy, with a measured number.
+Its gateway. It already sees which models each customer calls, how often and with how many tokens. So every monthly invoice can link to a report that is filled in from real traffic. Nobody types a token count, which is the hardest part of the form. Invoices get forwarded to finance and founders, and each report invites its reader to check another stack. No other calculator has that data or that inbox. It would also replace my weakest assumption, that 30% of requests are easy, with a measured number.
 
 ## A good first week
 
@@ -47,4 +47,4 @@ Its gateway. It already sees which models each customer calls, how often and wit
 - 3 were started from someone else's report
 - 1 person asks for a call
 
-If many people open the calculator and few finish, we fix the form before looking for more visitors.
+If many people open the calculator and few finish, I would fix the form before looking for more visitors.

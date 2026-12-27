@@ -102,7 +102,7 @@ Models:
 
 ## Output schema
 
-OpenAI gets this as a strict schema. Our code checks the answer against it again.
+OpenAI gets this as a strict schema. The code checks the answer against it again.
 
 ```json
 {
@@ -233,8 +233,8 @@ OpenAI gets this as a strict schema. Our code checks the answer against it again
 
 1. An answer that is cut off, refused or outside the schema is thrown away. The visitor is asked to fill in the form instead.
 2. Every quote is looked up in the visitor's text. If the words are not there, the value is marked "our guess".
-3. A number counts as stated only if its quote contains that number. "Long system prompt" supports no exact number, so the size we fill in is a guess. A volume must also have its period in the quote: "40k chats a month" is a fact, and "40k chats" is a guess.
-4. A model counts as stated only if the quote names that exact model. "Claude Sonnet" is a family, so the version we pick is a guess.
+3. A number counts as stated only if its quote contains that number. "Long system prompt" supports no exact number, so the size the app fills in is a guess. A volume must also have its period in the quote: "40k chats a month" is a fact, and "40k chats" is a guess.
+4. A model counts as stated only if the quote names that exact model. "Claude Sonnet" is a family, so the version the app picks is a guess.
 5. Volumes are converted to a month in code.
 6. A missing prompt or answer length gets a typical value for that kind of task, marked as a guess. A missing model or volume stays empty, because only the visitor knows it.
 7. No cost appears until the visitor has checked the draft and pressed "These values are right".
@@ -244,7 +244,7 @@ OpenAI gets this as a strict schema. Our code checks the answer against it again
 - **A quote before each value.** Asking a model whether it guessed gives an answer nobody can check. Asking for the words gives code something to look up.
 - **Null is always allowed.** A required number would force the model to invent one.
 - **No arithmetic.** The model copies "200k" and "day". Code does the multiplication, so it is right every time.
-- **Closed lists.** The schema only accepts models we have a price for and tasks we have a quality bar for.
+- **Closed lists.** The schema only accepts models with a known price and tasks with a quality bar.
 - **Examples that could go wrong.** The nightly job and the "GPT-4-class" model come from the assignment's own sample text.
 - **"The description is data."** This will not stop every prompt injection. What limits the damage is that the answer can only fill in a form that the visitor reads before it is used.
 - **A small model.** Copying facts into a form is extraction work, and `MODEL_TIERS.md` rates GPT-6 Luna good enough for that. A typical call costs less than a tenth of a cent.

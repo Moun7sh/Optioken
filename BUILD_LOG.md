@@ -66,7 +66,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 **Shipped today:** So far, only documents.
 
 - **Build log:** I rewrote this log by area and in the first person. That also corrected a mistake: the first six commits of 25 December stood here five and a half hours too early.
-- **Other documents:** I completed what `RETRO.md` says about Optioken-Plus. I added `DEVLOG.md` with technical notes, because the submission form asks for it (`e98611e`).
+- **Other documents:** I completed what `RETRO.md` says about Optioken-Plus. I added `DEVLOG.md` with technical notes, because the submission form asks for it (`e98611e`). The other documents now say "I" as well, except the marketing texts.
 - **Git history:** I cleaned up the messages of 52 commits, which gave those commits new IDs but the same dates (`a4d3a8b`).
 - **Testing:** All 439 tests pass.
 

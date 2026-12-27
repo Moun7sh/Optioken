@@ -5,13 +5,13 @@ A tier says whether a model is good enough for a kind of task. It comes from pub
 - **3, frontier:** meets "Must stay frontier".
 - **2, good enough:** meets "Good enough".
 - **1, basic:** meets "Cheapest that works".
-- **0:** below every bar. We never recommend it for that task.
+- **0:** below every bar. The app never recommends it for that task.
 
-We recommend current models only. Older and preview models are here so you can pick them as the model you use today.
+The app recommends current models only. Older and preview models are here so you can pick them as the model you use today.
 
 ## Tiers by task
 
-An asterisk marks a judgement: the test for that task has no result for the model, so we used the closest one that does.
+An asterisk marks a judgement: the test for that task has no result for the model, so I used the closest one that does.
 
 | Model | Chat | Extraction | Summary | Code | RAG / Q&A | Agent |
 |---|---|---|---|---|---|---|
@@ -91,7 +91,7 @@ Where the bars come from:
 
 ## Scores and sources
 
-All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. Those of the current and preview models were checked again on 2026-12-26. GPT-5.2 and the GPT-5.4 models have no result at that level, so we list extra-high. Claude Fable 5, Opus 4.6 and Opus 4.7 only have one at maximum effort. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
+All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at high reasoning effort where a model offers levels. Those of the current and preview models were checked again on 2026-12-26. GPT-5.2 and the GPT-5.4 models have no result at that level, so I list extra-high. Claude Fable 5, Opus 4.6 and Opus 4.7 only have one at maximum effort. A dash means there is no published result. DeepSeek V4.1 Flash is version 1214, DeepSeek V4 Pro is 0813 and GPT-4o is the November 2024 version.
 
 | Model and source | Progress | IFBench | AA-LCR | Omniscience | FrontierCode | AutomationBench | Terminal-Bench |
 |---|---|---|---|---|---|---|---|
@@ -158,9 +158,9 @@ All scores were read on 2026-12-25 from the linked Artificial Analysis pages, at
 | [AutomationBench](https://artificialanalysis.ai/evaluations/automationbench-aa) | Multi-step work across business apps |
 | [Terminal-Bench](https://artificialanalysis.ai/evaluations/terminalbench-4-1) | Multi-step work in a terminal |
 
-## Where we used judgement
+## Where I used judgement
 
-- **Missing results.** IFBench and AA-LCR were not run on most of the newest models, and Omniscience not on many older ones. Those cells use the Progress Index instead. For code and agents we use Terminal-Bench, with the same 75%, 50% and 25% rule.
+- **Missing results.** IFBench and AA-LCR were not run on most of the newest models, and Omniscience not on many older ones. Those cells use the Progress Index instead. For code and agents I use Terminal-Bench, with the same 75%, 50% and 25% rule.
 - **Older models on code and agents.** The GPT-4 models, GPT-5.1, GPT-5.2, GPT-5.4 and Claude Opus 4.5 to 4.7 have no result on any of the three tests, so they get tier 0. On the older [Terminal-Bench Hard](https://artificialanalysis.ai/evaluations/terminalbench-hard), none of them solved more than 58%. GPT-5.5 solved 60% there, and it is tier 0 here.
 - **DeepSeek V4.1 Flash on RAG** gets tier 1, not 2. When it does not know an answer, it invents one 60% of the time.
 - **GPT-5.6 Luna on RAG** gets tier 1, because the larger GPT-5.6 Terra already misses the tier 2 bar for facts.
