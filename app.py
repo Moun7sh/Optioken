@@ -195,6 +195,8 @@ def show(report_id: str) -> HTMLResponse:
         talk=report["save"] > BIG_SAVING,
         bars=bars(report),
         bands=get_args(store.SpendBand),
+        email_on=settings().email_on,
+        alerts_on=settings().alerts_on,
     )
     return HTMLResponse(page, headers=CACHE)
 
@@ -269,10 +271,9 @@ def contact(report_id: str, lead: store.Lead, request: Request) -> dict[str, str
     if lead.call:
         parts.append("Meterline has your request.")
     if lead.alerts:
-        config = settings()
         parts.append(
             "We will write when prices drop for this stack."
-            if config.email_on and config.cron_secret
+            if settings().alerts_on
             else "We saved your price alert, but alerts are switched off at the moment."
         )
     parts.append(

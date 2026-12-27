@@ -18,6 +18,10 @@ class Settings(NamedTuple):
     def email_on(self) -> bool:
         return bool(self.resend_key and self.from_email)
 
+    @property
+    def alerts_on(self) -> bool:
+        return self.email_on and bool(self.cron_secret)
+
 
 def settings() -> Settings:
     env = os.environ.get

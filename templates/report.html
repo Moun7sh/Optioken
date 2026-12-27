@@ -176,6 +176,11 @@
   <h2>Tell me when prices drop for my stack</h2>
   <p>We check once a day. You only hear from us if this stack could cost at least 5% less than it does now.</p>
   {% endif %}
+  {% if not email_on %}
+  <p class="warning">Email is switched off at the moment. We save your details, but nothing is sent yet.</p>
+  {% elif not alerts_on %}
+  <p class="warning">Price alerts are switched off at the moment. We save yours for when they are back.</p>
+  {% endif %}
   <form id="lead" data-call="{{ talk|tojson }}" data-alerts="{{ (verdict != "save")|tojson }}">
     <div class="fields">
       <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>

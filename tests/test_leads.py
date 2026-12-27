@@ -61,6 +61,8 @@ def test_a_failing_email_loses_neither_the_lead_nor_the_report(
 def test_without_an_email_service_the_lead_is_still_saved(
     client: TestClient, report_id: str, api: FakeApi
 ):
+    # The page says so before anyone leaves an address.
+    assert "Email is switched off at the moment" in client.get(f"/r/{report_id}").text
     answer = client.post(f"/lead/{report_id}", json=LEAD)
     assert "copy its link" in answer.json()["message"]
     assert len(saved()) == 1
@@ -85,10 +87,13 @@ def test_price_alerts_are_only_promised_while_they_run(
     monkeypatch: pytest.MonkeyPatch,
 ):
     wanted = LEAD | {"alerts": True}
+    page = client.get(f"/r/{report_id}").text
+    assert "Price alerts are switched off at the moment" in page
     message = client.post(f"/lead/{report_id}", json=wanted).json()["message"]
     assert "alerts are switched off" in message
     assert saved()[0][-1] == 1  # kept for when they are back
     monkeypatch.setenv("CRON_SECRET", "secret")
+    assert "switched off" not in client.get(f"/r/{report_id}").text
     message = client.post(f"/lead/{report_id}", json=wanted).json()["message"]
     assert "We will write when prices drop" in message
 
