@@ -42,6 +42,8 @@ You need no keys and no internet connection, because prepared answers stand in f
 | A billion requests, very long prompts, fractions | `test_very_large_and_fractional_numbers`, `test_long_prompts_move_the_whole_request_to_the_higher_price` |
 | Anything else | `test_any_workload_gets_an_honest_report` builds 500 random reports |
 
+`python -m scripts.second_opinion 12000` is not a test but a second calculation. It counts tokens where the engine mixes prices, and compares every amount. On 27 December 2026 all 97,678 amounts for 12,000 random workloads agreed. To see whether it would notice a mistake, I put three wrong numbers into the engine, one at a time. It reported each of them.
+
 ## What no automated test covers
 
 - **The real AI model.** `python -m scripts.try_intake` sends seven descriptions to OpenAI and checks the answers. It needs a key and costs about a cent. With the address of a deployed copy, it uses the key there.
