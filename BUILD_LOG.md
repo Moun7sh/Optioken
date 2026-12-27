@@ -1,6 +1,6 @@
 # Build log
 
-The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM IST. We started development on 25 December. This repository therefore has commits on fewer days than the five the brief asks for, and the log says so instead of hiding it. Every commit has its real date. The short codes below are commits: `git show 32d2da2` opens one. All times are in IST. Git shows the first six commits in UTC, so its 04:29 is 09:59 here.
+The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM IST. We started development on 25 December. This repository therefore has commits on fewer days than the five the brief asks for, and the log says so instead of hiding it. Every commit has its real date. The short codes below are commits: `git show 6f16c6e` opens one. All times are in IST. Git shows the first six commits in UTC, so its 04:29 is 09:59 here.
 
 ## Day 1 — 2026-12-21
 **Hours worked:** 0 — the assessment opened today, but we had not started development.
@@ -21,18 +21,18 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 - **Setup and first version:** We set up the repository with automatic checks. By 13:21 we had a first version with the calculator, public reports, link previews, lead capture and an AI intake on the server.
 - **First audit:** We measured that version against the brief. It earned 41 of 100 points, and we reproduced 17 bugs, so we rebuilt most of it the same day.
 - **Architecture:** We designed three separate parts: a Python server that renders the pages, a cost engine that never uses AI, and page scripts in TypeScript.
-- **Cost engine and catalogue:** We implemented the engine again on verified prices and published test scores (`32d2da2`). It prices a workload again after every change, so each saved dollar counts once. In the evening we added 19 older models, which makes 52 (`0842540`).
-- **Database and reports:** We developed the storage for reports, contacts and limits on Postgres, with SQLite for local work (`f455ac4`).
-- **AI intake:** We designed it to quote the text for every value, so that guesses are visible (`e820d92`). When the AI fails, the form still works by hand.
-- **Frontend:** We rebuilt the calculator and the report pages in TypeScript (`ad575c1`) and added an import for usage exports (`340fee9`).
+- **Cost engine and catalogue:** We implemented the engine again on verified prices and published test scores (`6f16c6e`). It prices a workload again after every change, so each saved dollar counts once. In the evening we added 19 older models, which makes 52 (`0121676`).
+- **Database and reports:** We developed the storage for reports, contacts and limits on Postgres, with SQLite for local work (`cd2c2f5`).
+- **AI intake:** We designed it to quote the text for every value, so that guesses are visible (`f36ab7b`). When the AI fails, the form still works by hand.
+- **Frontend:** We rebuilt the calculator and the report pages in TypeScript (`4b8c814`) and added an import for usage exports (`d6c09bb`).
 - **Testing:** We tested on SQLite, on Postgres 17 and in Chrome, with 419 automated tests by the evening. Lighthouse and axe ran against a local copy.
 - **Integration:** We integrated OpenAI and Resend, but without keys. The AI helper and email have only talked to stand-ins.
 - **Deployment:** Nothing was on GitHub until the evening. At 21:51 we pushed all commits so far together, and CI passed on its first run. At about 22:30 the app went online at Vercel, still without a database, so it could not save reports.
-- **Documentation:** We wrote first versions of all required documents. The customer conversations are an empty form, because we have not held any. In the evening the app took its repository's name, Optioken (`d85ed3b`). Until then it was called TokenPilot.
+- **Documentation:** We wrote first versions of all required documents. The customer conversations are an empty form, because we have not held any. In the evening the app took its repository's name, Optioken (`0d43647`). Until then it was called TokenPilot.
 
-**Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. OpenAI's newest models charge extra to cache prompts by default, even for text that never repeats. And when `vercel.json` names no framework, Vercel packs the source files as a website and still reports success (`380059d`).
+**Learned:** Savings overlap. Priced one at a time, the four changes would claim $7,002 on the example's $5,478 bill. In sequence they save $4,343. OpenAI's newest models charge extra to cache prompts by default, even for text that never repeats. And when `vercel.json` names no framework, Vercel packs the source files as a website and still reports success (`c8a3017`).
 
-**Stuck on:** Test runs that hung now and then. On Windows, a browser that drops its connection can keep Python's test server from ever stopping. A time limit fixed it (`ae01674`). Still open: the missing keys, and a real usage export. The import has only seen sample files.
+**Stuck on:** Test runs that hung now and then. On Windows, a browser that drops its connection can keep Python's test server from ever stopping. A time limit fixed it (`27c522f`). Still open: the missing keys, and a real usage export. The import has only seen sample files.
 
 **Tomorrow:** Connect a database, add the keys, run the seven prompt cases against the real model, measure Lighthouse on the live site and hold the first customer conversation.
 
@@ -41,12 +41,12 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 **Shipped today:** A live site that saves its reports, and the fixes from a second audit.
 
 - **Database and deployment:** We connected a free Neon Postgres database. Since 15:24, https://optioken.vercel.app saves reports.
-- **Bug fixes and edge cases:** We audited the whole project a second time and found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. We also removed moves that saved nothing and reasons that were not true (all in `7066fad`).
-- **AI intake:** A reading without a stated period now counts as a guess (`f17d469`), and an absurd volume is refused instead of causing an error (`199a799`).
-- **New feature:** We developed a widget that shows a report in a blog post with one script tag (`cf6bb27`). The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project. We compared the two and wrote both parts again for this one. `RETRO.md` says how the copy was made.
+- **Bug fixes and edge cases:** We audited the whole project a second time and found a crash that was also live: a workload costing less than a cent a month got an error page instead of a report. We also removed moves that saved nothing and reasons that were not true (all in `fb805ca`).
+- **AI intake:** A reading without a stated period now counts as a guess (`4373572`), and an absurd volume is refused instead of causing an error (`4349da7`).
+- **New feature:** We developed a widget that shows a report in a blog post with one script tag (`8cd44fe`). The widget and the stricter check of periods started in Optioken-Plus, a second copy of this project. We compared the two and wrote both parts again for this one. `RETRO.md` says how the copy was made.
 - **Testing:** 438 automated tests pass. A new one builds 500 random reports. Apart from the tests, a script worked out 12,000 random workloads a second way and agreed with the engine on every amount.
-- **Integration:** The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys. The site now promises price alerts only while it can send them (`7dd442d`).
-- **Verification:** We compared the prices of all 52 models with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would, and `scripts/check_live.py` repeats the most important checks (`74cb2e3`). Lighthouse for mobile gave the site 93 to 100 for performance, and 100 for accessibility and best practices.
+- **Integration:** The AI helper, email and price alerts are built but still switched off online, because there are no OpenAI and Resend keys. The site now promises price alerts only while it can send them (`5e7c9d5`).
+- **Verification:** We compared the prices of all 52 models with the official pages again, and none had changed. A script used the live site in a real browser like a stranger would, and `scripts/check_live.py` repeats the most important checks (`5a5db38`). Lighthouse for mobile gave the site 93 to 100 for performance, and 100 for accessibility and best practices.
 - **Documentation:** `UNIT_ECONOMICS.md` now has a conservative, a base and an optimistic case. `LAUNCH.md` holds a launch post that is not published yet.
 
 **Learned:** Vercel gives new variables only to new deployments, so the site kept saying that its database was not answering until it was deployed again. The free database falls asleep: after seven quiet minutes, the first answer took 1.4 seconds instead of about 0.7. Each query takes about 70 ms online, where our architecture page had claimed a few milliseconds. And 419 passing tests missed the crash, because none of them had a bill under a cent. Random workloads found it within seconds.
