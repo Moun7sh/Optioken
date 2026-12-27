@@ -1,10 +1,43 @@
 # Customer conversations
 
-**Note: these are fictional sample conversations, created for documentation drafting.** They are not real customer interviews. The names, roles, spending figures and quotes are illustrative.
+**MOCK INTERVIEWS: the three conversations on this page are fictional sample conversations, created for documentation drafting.** They are not real customer interviews. The names, roles, spending figures and quotes are illustrative.
 
-[CUSTOMER_INTERVIEW_GUIDE.md](CUSTOMER_INTERVIEW_GUIDE.md) has the questions for real interviews. A real one replaces a sample here.
+**Genuine interviews must replace all three before the final submission.** So far, 0 of 3 have taken place, and nobody has agreed to be quoted.
 
-## Conversation 1 – Early-stage startup (fictional sample)
+[CUSTOMER_INTERVIEW_GUIDE.md](CUSTOMER_INTERVIEW_GUIDE.md) has the long list of questions, places to find people and a message to send. [CUSTOMER_RESEARCH_TRACKER.md](CUSTOMER_RESEARCH_TRACKER.md) shows where each contact stands.
+
+## The five interview questions
+
+1. What do you build with LLM APIs, what is your role, and how big is the team?
+2. Roughly how much do you spend on them per month?
+3. How did you choose the model you use now?
+4. What bothers you most about the cost, and what do you do about it today?
+5. What would stop you from switching to a cheaper model?
+
+## Form for a real interview
+
+Copy it once per person. Write down their exact words, and leave a field empty rather than guess.
+
+```text
+Participant's initials:
+Agreed to be quoted (yes or no, and how):
+Role:
+Company stage:
+LLM spending per month:
+Date and duration:
+
+Quote 1, word for word:
+Quote 2, word for word:
+Quote 3, word for word:
+
+Their biggest problem:
+Their existing workaround:
+Their biggest objection to switching models:
+The most surprising insight:
+What changes in Optioken because of it:
+```
+
+## Conversation 1 – Early-stage startup (MOCK INTERVIEW, fictional sample)
 
 - **Name:** Monish
 - **Role:** Technical Lead
@@ -12,6 +45,9 @@
 - **Location:** Bengaluru, Karnataka
 - **Approximate monthly LLM spend:** ₹3,000–₹5,000
 - **Duration:** Illustrative 12-minute conversation
+- **Biggest problem:** Even simple customer queries consume API credits
+- **Existing workaround:** Uses the same model for everything
+- **Biggest objection to switching:** Worse, slower or incorrect answers
 
 **What they told me**
 
@@ -35,7 +71,7 @@ They were more interested in understanding where money was being wasted than in 
 
 Results that people without a technical background understand. The report shows today's cost, the recommended model and the monthly savings on one page.
 
-## Conversation 2 – Freelance AI developer (fictional sample)
+## Conversation 2 – Freelance AI developer (MOCK INTERVIEW, fictional sample)
 
 - **Name:** Likhitha
 - **Role:** Freelance Full-Stack / AI Developer
@@ -43,6 +79,9 @@ Results that people without a technical background understand. The report shows 
 - **Location:** Hyderabad, Telangana
 - **Approximate monthly LLM spend:** ₹1,000–₹2,500
 - **Duration:** Illustrative 10-minute conversation
+- **Biggest problem:** Prices differ between providers, and small tasks cost more than expected
+- **Existing workaround:** Starts with a familiar model, and keeps it until the costs stand out
+- **Biggest objection to switching:** Inconsistent results, or large changes to existing code
 
 **What they told me**
 
@@ -66,7 +105,7 @@ Even developers who know LLM APIs well do not necessarily track the cost of ever
 
 One comparison across providers. The app holds the prices of 52 models from six providers, so nobody has to open several pricing pages.
 
-## Conversation 3 – Small SaaS startup (fictional sample)
+## Conversation 3 – Small SaaS startup (MOCK INTERVIEW, fictional sample)
 
 - **Name:** Sreeyans
 - **Role:** Founder
@@ -74,6 +113,9 @@ One comparison across providers. The app holds the prices of 52 models from six 
 - **Location:** Chennai, Tamil Nadu
 - **Approximate monthly LLM spend:** ₹8,000–₹12,000
 - **Duration:** Illustrative 15-minute conversation
+- **Biggest problem:** API costs grow with the number of users, and repeated prompts may add to them
+- **Existing workaround:** Stays with one or two familiar providers
+- **Biggest objection to switching:** Accuracy, reliability and response time must not suffer
 
 **What they told me**
 
@@ -97,14 +139,14 @@ Trust and transparency were just as important to them as the estimated savings.
 
 A cost engine that calculates by fixed rules instead of asking an LLM. The report explains every step, and the prices link to their official sources.
 
-## Written answers to five short questions (fictional samples)
+## Written answers to the five questions (MOCK, fictional samples)
 
 The same three sample profiles, with short answers in writing.
 
 | Question | M., technical lead | L., independent developer | S., founder |
 |---|---|---|---|
-| What do you build with LLM APIs, what is your role, and how big is the team? | We build a customer support chatbot using LLM APIs. I'm the technical lead, and we have a team of 5 people. | I develop AI chatbots, document-processing tools and automation systems for clients. I'm an independent full-stack and AI developer. | We operate a small SaaS platform that uses AI for summarisation, content processing and customer support. I'm the founder, and we have a team of 8 people. |
-| Roughly how much do you spend on them per month? | Around ₹3,000–₹5,000 per month. | Approximately ₹1,000–₹2,500, depending on the projects. | Approximately ₹8,000–₹12,000 per month. |
-| How did you choose the model you use now? | We initially selected OpenAI because it was easy to integrate, well-documented and gave reliable responses. | Mostly through experimentation. I usually select a model that gives good results and is easy to integrate. | We compared a few popular providers and selected one based on response quality, reliability and integration convenience. |
-| What bothers you most about the cost? | Even simple customer queries consume API credits. We feel we might be spending more than necessary. | Managing different API prices is difficult. Sometimes small tasks consume more credits than expected. | Our API expenses increase as the number of users grows. We also have repeated prompts that might be costing us unnecessarily. |
-| What would stop you from switching to a cheaper model? | Poor response quality, slower responses and the possibility of incorrect answers. | If the cheaper model produces inconsistent results or requires major changes to my existing code. | We cannot compromise on accuracy, reliability or response time. We would need to test the alternative before using it in production. |
+| 1. Product, role and team | We build a customer support chatbot using LLM APIs. I'm the technical lead, and we have a team of 5 people. | I develop AI chatbots, document-processing tools and automation systems for clients. I'm an independent full-stack and AI developer. | We operate a small SaaS platform that uses AI for summarisation, content processing and customer support. I'm the founder, and we have a team of 8 people. |
+| 2. Monthly spending | Around ₹3,000–₹5,000 per month. | Approximately ₹1,000–₹2,500, depending on the projects. | Approximately ₹8,000–₹12,000 per month. |
+| 3. Choice of the model | We initially selected OpenAI because it was easy to integrate, well-documented and gave reliable responses. | Mostly through experimentation. I usually select a model that gives good results and is easy to integrate. | We compared a few popular providers and selected one based on response quality, reliability and integration convenience. |
+| 4. What bothers them | Even simple customer queries consume API credits. We feel we might be spending more than necessary. | Managing different API prices is difficult. Sometimes small tasks consume more credits than expected. | Our API expenses increase as the number of users grows. We also have repeated prompts that might be costing us unnecessarily. |
+| 5. What stops a switch | Poor response quality, slower responses and the possibility of incorrect answers. | If the cheaper model produces inconsistent results or requires major changes to my existing code. | We cannot compromise on accuracy, reliability or response time. We would need to test the alternative before using it in production. |
