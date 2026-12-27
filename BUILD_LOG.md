@@ -65,7 +65,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 
 ## Day 7 — 2026-12-27
 **Hours worked:** Not tracked. The first commit is from 09:10.  
-**Shipped today:** Customer research from public sources, clearer advice in the report, a layout fix for small phones, and a script that checks the cost engine.
+**Shipped today:** Customer research from public sources, clearer advice and explanations in the report, a layout fix for small phones, and a script that checks the cost engine.
 
 - **Build log:** I rewrote this log by area and in the first person. That also corrected a mistake: the first six commits of 25 December stood here five and a half hours too early.
 - **Git history (09:30):** I cleaned up the messages of 52 commits, which gave those commits new IDs but the same dates ([`a4d3a8b`](https://github.com/Moun7sh/Optioken/commit/a4d3a8b)).
@@ -75,6 +75,7 @@ This is my day-by-day log of building Optioken for this assignment. The assessme
 - **Desk research (11:48):** Three new pages draw on public reports, forum threads and the websites of other tools. They hold [three customer segments](CUSTOMER_SEGMENTATION.md), the [evidence for and against nine problems](CUSTOMER_PROBLEM_VALIDATION.md) and a [comparison with other tools](CUSTOMER_INSIGHTS.md#competitors) ([`1f6db4e`](https://github.com/Moun7sh/Optioken/commit/1f6db4e)). The research corrected a claim of mine: `GTM.md` gave wrong numbers for Hacker News and had missed Frugon, a similar tool that got far more attention there. None of this replaces a conversation.
 - **Report (11:48):** Every step to a new model now says to try it on your own examples first ([`9add3fc`](https://github.com/Moun7sh/Optioken/commit/9add3fc)). My documents had promised that, but the report only said it for a clear step down in quality.
 - **List price (12:11):** I used the live site like a visitor and saw $6,245 a month in the calculator, but $5,219 in the report for the same input. Both were right, because the report counts the caching that OpenAI does by default. Only a folded part of the page said so. The report now names the list price whenever the two differ ([`41cc3fc`](https://github.com/Moun7sh/Optioken/commit/41cc3fc)).
+- **Contact form (12:15):** Without a Resend key the site cannot send email, but visitors only learned that after they had left their address. The page now says it above the form ([`fe41d3d`](https://github.com/Moun7sh/Optioken/commit/fe41d3d)).
 - **Testing:** All 442 tests pass. The three new ones check that advice, the note about list prices, and every link between the documents ([`591765d`](https://github.com/Moun7sh/Optioken/commit/591765d)).
 - **Debugging (12:06):** GitHub's check failed after a push, although every test had passed on my computer. GitHub's fonts are wider than mine, and with them a very large amount stuck out 14 pixels on a small phone. The amount now moves below its text, and the test uses a wide font on every computer ([`341b555`](https://github.com/Moun7sh/Optioken/commit/341b555)).
 
