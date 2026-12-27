@@ -4,7 +4,7 @@
 
 Optioken shows what your LLM bill could be. Describe the work you send to AI models, and it finds the cheapest setup that still meets your quality bar, explains every step and gives you a link to share. It is for engineers and founders who pay for LLM APIs and have no time to compare 52 models.
 
-**Live app:** https://optioken.vercel.app (the AI helper and email are still off there, because their keys are missing)
+**Live app:** https://optioken.vercel.app (the AI helper and email do not work there yet: the OpenAI account has no credit, and Resend refuses the key)
 
 **Demo video:** 81 seconds, no sound. It plays here on GitHub, and you can also [download it](https://github.com/Moun7sh/Optioken/raw/main/demo.mp4).
 
@@ -118,8 +118,8 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 
 ## Known limitations
 
-- **The AI helper has never run with the real model.** I have no OpenAI key yet, so it is off on the live site. Its code is tested with prepared answers.
-- **No real email has been sent.** That needs a Resend key and a verified domain. Leads are saved either way.
+- **The real AI model has not answered yet.** I called it on 27 December, but OpenAI refused, because the account has no credit. The code is tested with prepared answers.
+- **No real email has been sent.** Resend refused the key that I entered on 27 December. Writing to other people also needs a verified domain. Leads are saved either way.
 - **Prices are from 26 December 2026.** They do not update themselves. I compare them with the official pages, change `catalogue.py` and deploy.
 - **Quality tiers come from public tests**, which have never seen your prompts. The 30% for routing comes from one study.
 - **The usage import has only seen sample files**, because neither provider documents the columns.

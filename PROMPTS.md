@@ -6,7 +6,7 @@ Optioken uses AI in one place: it turns a plain-English description into a draft
 - **Settings:** low reasoning effort, at most 4,000 answer tokens, a 20-second timeout, one more attempt after a short problem at OpenAI, and `store: false`.
 - **Code:** `optioken/intake.py`. A test fails if this page and the code differ.
 
-**Not done yet:** the prompt has never run against the real model, because this project had no OpenAI key when it was written. The code around it is tested with simulated answers. `python -m scripts.try_intake` sends eight descriptions to the real model and checks every draft. It costs about a cent.
+**Not done yet:** the real model has never answered this prompt. I tried on 27 December, but OpenAI refused every call, because the account has no credit. The code around it is tested with simulated answers. `python -m scripts.try_intake` sends eight descriptions to the real model and checks every draft. It costs about a cent.
 
 ## System prompt
 

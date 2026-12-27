@@ -19,7 +19,7 @@ The [build log](BUILD_LOG.md) says what I did on each day. This page keeps the t
 | 27 Dec, 12:15 | Three more fixes: a layout fault that GitHub's check found, an amount that the report did not explain, and an email that the page promised although none is sent | [`341b555`](https://github.com/Moun7sh/Optioken/commit/341b555), [`41cc3fc`](https://github.com/Moun7sh/Optioken/commit/41cc3fc), [`fe41d3d`](https://github.com/Moun7sh/Optioken/commit/fe41d3d) | 442 |
 | 27 Dec, 13:34 | Settings that are checked at the start, one more attempt for calls that fail for a moment, an email to Meterline for every lead, and optional tests with the real services | [`221f672`](https://github.com/Moun7sh/Optioken/commit/221f672), [`4256c2e`](https://github.com/Moun7sh/Optioken/commit/4256c2e), [`3ce110b`](https://github.com/Moun7sh/Optioken/commit/3ce110b), [`d5e1d72`](https://github.com/Moun7sh/Optioken/commit/d5e1d72) | 543 |
 
-The last column counts the automated tests at that point, in Python and TypeScript together. Since 13:28 on 27 December, nine of them need real keys and have not run. [TESTS.md](TESTS.md) lists all of them.
+The last column counts the automated tests at that point, in Python and TypeScript together. Since 13:28 on 27 December, nine of them call the real OpenAI and Resend, and none of those has passed yet. [TESTS.md](TESTS.md) lists all of them.
 
 ## Where each part stands
 
@@ -30,8 +30,8 @@ This is the state on 27 December 2026.
 | Website | Live at Vercel. Every push to `main` deploys it again | https://optioken.vercel.app |
 | Database | Neon Postgres, since 26 December | `python -m scripts.check_live https://optioken.vercel.app` saves a report and reads it back |
 | CI | Runs the linters, type checks, all tests on SQLite and Postgres, the web build and the Docker image on every push | [GitHub Actions](https://github.com/Moun7sh/Optioken/actions) |
-| AI helper | Built, and tested with prepared answers. Off online, because it has no OpenAI key. The form works without it | [`/health`](https://optioken.vercel.app/health) says `"ai": false` |
-| Email and price alerts | Built, and tested with a stand-in for Resend. Off online, because there is no Resend key | [`/health`](https://optioken.vercel.app/health) says `"email": false` |
+| AI helper | Built, and tested with prepared answers. It has a key online since 27 December, but OpenAI refuses every call, because the account has no credit. The form works without it | `python -m scripts.try_intake https://optioken.vercel.app` |
+| Email and price alerts | Built, and tested with a stand-in for Resend. Email has a key online since 27 December, but Resend refuses it (error 401). Price alerts are off, because `CRON_SECRET` is not set | Leave an address on a report. The page says whether the email went out |
 | Usage import | Works in the browser. It has only seen sample files, no real export | `web/test/usage.test.ts` |
 | Speed and accessibility | Lighthouse for mobile gave 93 to 100 for performance, and 100 for accessibility and best practices | [TESTS.md](TESTS.md#lighthouse-on-the-live-site) |
 

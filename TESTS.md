@@ -2,7 +2,7 @@
 
 There are 545 tests: 524 in Python and 21 in TypeScript. On 27 December 2026, 536 of them passed on Windows 11 with Python 3.13 and Node 24. Those that use the database also passed on Postgres 17. [CI](https://github.com/Moun7sh/Optioken/actions) repeats all 536 on Linux after every push, the Python ones on both databases.
 
-**The other nine have never run.** They call the real OpenAI and the real Resend, and I have no keys yet.
+**The other nine have not passed yet.** They call the real OpenAI and the real Resend. I ran the eight for OpenAI on 27 December, and all of them failed, because the account has no credit. The one for Resend has not run, because I have no valid key yet.
 
 ## Three kinds of tests
 
@@ -77,9 +77,9 @@ You need no keys and no internet connection, because prepared answers stand in f
 
 ## What has not been tested
 
-- **The real AI model.** Eight descriptions with known answers are ready, in `test_live.py`. `python -m scripts.try_intake https://optioken.vercel.app` sends the same eight through the live site, once it has a key.
+- **The real AI model.** Eight descriptions with known answers are ready, in `test_live.py`. OpenAI has refused them so far, because the account has no credit. `python -m scripts.try_intake https://optioken.vercel.app` sends the same eight through the live site.
 - **A real usage export.** The columns come from other tools' sample files, because neither OpenAI nor Anthropic documents them. Open one of your own on the home page.
-- **Real email.** The live test shows whether Resend accepts one. Whether it arrives, you only see in your own inbox: leave your address on a report of the deployed app.
+- **Real email.** On 27 December, the live site tried to send a report to Resend's test address, and Resend refused the key (error 401). Whether an email arrives, you only see in your own inbox: leave your address on a report of the deployed app.
 - **The live site.** `python -m scripts.check_live https://optioken.vercel.app` saves a report there, compares its numbers with this code and checks the protections. On 27 December 2026, after the last change to the app, eight of its ten checks passed. The other two fail until the site has its OpenAI and Resend keys. A script also used the site in a real browser that day: a form with two workloads, a reload, the report, the same report in a second browser, its link preview, and screens down to 320 pixels. On 26 December it had sent the contact form and imported a usage file as well, and the hourly limit held when that visitor faked their network address.
 - **Accessibility rules.** I ran axe by hand on 18 page states, such as open dialogs, error messages, an imported file and the blog widget, in light and dark mode. It found no violations.
 

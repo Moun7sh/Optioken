@@ -42,7 +42,7 @@ The fix for both was to ask for less. The model no longer converts anything. It 
 
 On 26 December the rule became stricter. "40k chats" could still be read as 40,000 a day and count as a fact. Now the quoted words have to name the period too.
 
-I have no OpenAI key yet, so the real model has never run this prompt. All of these faults were found by giving the code made-up answers. What the real model would get wrong is still open. `scripts/try_intake.py` holds eight inputs for that first run.
+OpenAI has refused every call so far, because my account has no credit, so the real model has never answered this prompt. All of these faults were found by giving the code made-up answers. What the real model would get wrong is still open. `scripts/try_intake.py` holds eight inputs for that first run.
 
 ## 4. How I used AI coding tools
 
@@ -72,6 +72,6 @@ My part was the goal, the rules and the decisions: audit first, prove every bug,
 
 **What worked** were the random inputs, which found faults that nobody had thought of, and one file for all prices, which a test compares with my sources.
 
-**What is still open:** the AI helper has never met the real model, no real email has been sent, and no customer has told me whether this problem is worth solving. The first two only need keys. The third needs conversations.
+**What is still open:** the AI helper has never met the real model, no real email has been sent, and no customer has told me whether this problem is worth solving. The first two only need credit at OpenAI and a valid Resend key. The third needs conversations.
 
 The two low numbers have the same cause. I started late, so the work that depends on other people was left for the last day. Next time I would write to possible customers on the first day, before writing any code, and commit small pieces every day.
