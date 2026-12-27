@@ -7,8 +7,9 @@ import pytest
 
 from optioken.catalogue import MODELS
 from optioken.engine import LEVERS
-from optioken.report import Report, build_report, less
+from optioken.report import Report, build_report
 from optioken.tiers import REQUIREMENTS, TIER_NAMES, place
+from optioken.words import less
 from optioken.workload import Work
 from tests.samples import any_line, report
 

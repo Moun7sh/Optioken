@@ -69,15 +69,27 @@ def text_growth(line: Line, model: Model) -> float:
     return max(1, model.text_tokens / MODELS[line.model].text_tokens)
 
 
+def repeated_tokens(line: Line, model: Model) -> float:
+    """Tokens at the start of every prompt that repeat, and that a cache could hold."""
+    prompt = line.input * text_growth(line, model)
+    return max(0, min(prompt * line.repeated / 100, prompt - model.cache.uncached_tail))
+
+
+def cache_hits(line: Line, setup: Setup, share: float = 1) -> float:
+    """How many of the requests that use the cache find the repeated text there."""
+    requests = line.requests * share
+    if setup.batch and not setup.model.delayed_caching:
+        requests -= requests * (line.delay / 100)  # these get the batch discount
+    return hit_rate(requests, setup.model.cache.lifetime_minutes)
+
+
 def _prompt_cost(
     model: Model, prompt: float, repeated: float, hits: float, caching: bool
 ) -> float:
     """Price of one real-time prompt, in millionths of a dollar."""
     cache = model.cache
     plain = prompt * model.input
-    prefix = min(repeated, prompt - cache.uncached_tail)
-    if prefix < cache.min_tokens:
-        prefix = 0
+    prefix = repeated if repeated >= cache.min_tokens else 0
     shared = prefix * (hits * cache.read + (1 - hits) * cache.write)
     if caching:
         # A prefix that is reused too rarely costs more to store than it saves.
@@ -108,11 +120,9 @@ def monthly_cost(line: Line, setup: Setup, share: float = 1) -> float:
         output_times = model.long_prompt.output_times
 
     requests = line.requests * share
-    waiting = requests * line.delay / 100 if setup.batch else 0
+    waiting = requests * (line.delay / 100) if setup.batch else 0
     live = requests - waiting
-    cacheable = requests if model.delayed_caching else live
-    hits = hit_rate(cacheable, model.cache.lifetime_minutes)
-    repeated = prompt * line.repeated / 100
+    repeated, hits = repeated_tokens(line, model), cache_hits(line, setup, share)
     written = answer * model.output * output_times
     live_prompt = _prompt_cost(model, prompt, repeated, hits, setup.caching)
     # Unless the price list combines them, a request gets one discount: batch or cache.
@@ -218,6 +228,13 @@ class Plan:
     def savings(self) -> list[float]:
         """Dollars saved per month by each lever in LEVERS."""
         return [round(a - b, 2) for a, b in pairwise(self.stages)]
+
+    @property
+    def extra_saving(self) -> float:
+        """Dollars a month that routing could save, if the user allowed it."""
+        if not self.extra_route:
+            return 0
+        return round(self.stages[-1] - self.extra_route.cost, 2)
 
     @property
     def longer_answers(self) -> float:

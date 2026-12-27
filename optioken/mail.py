@@ -12,9 +12,10 @@ from typing import Any
 
 from optioken.calls import CallError, post
 from optioken.pages import render
-from optioken.report import TASK_WORDS, headline, long_date, money
+from optioken.report import headline
 from optioken.settings import settings
 from optioken.store import Lead, SavedLead
+from optioken.words import TASK_WORDS, long_date, money
 
 log = logging.getLogger(__name__)
 

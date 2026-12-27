@@ -32,7 +32,9 @@ flowchart TD
 | `app.py` | Routes, security headers and error pages |
 | `optioken/catalogue.py`, `tiers.py` | 52 models with their prices and test scores, and the quality bars |
 | `optioken/engine.py` | All cost arithmetic |
-| `optioken/report.py` | Turns a plan into sentences |
+| `optioken/advice.py` | Explains a plan in sentences: steps, reasons, warnings and assumptions |
+| `optioken/report.py` | Adds up all workloads, and words the result |
+| `optioken/words.py` | Number formats and names that the pages, emails and image share |
 | `optioken/intake.py` | The only AI call |
 | `optioken/store.py`, `limits.py` | Database, rate limits and the AI budget |
 | `optioken/mail.py`, `alerts.py` | Email and price-drop alerts |

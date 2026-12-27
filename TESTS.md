@@ -65,7 +65,7 @@ Measured on https://optioken.vercel.app with Lighthouse 13.9.1 for mobile: five 
 
 ## Every test
 
-### tests/test_engine.py (37)
+### tests/test_engine.py (38)
 
 The cost engine, checked against sums worked out by hand.
 
@@ -81,6 +81,7 @@ The cost engine, checked against sums worked out by hand.
 - `test_caching_needs_a_lower_price_for_cached_text`
 - `test_caching_saves_nothing_when_requests_are_too_far_apart`
 - `test_hit_rate_follows_the_gap_between_requests`
+- `test_work_that_can_all_wait_leaves_nothing_for_the_cache`
 - `test_automatic_caching_is_not_sold_as_a_saving`
 - `test_gemini_4_always_reprocesses_the_end_of_the_prompt`
 - `test_one_request_never_gets_the_batch_and_the_cache_discount`

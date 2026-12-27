@@ -11,6 +11,7 @@ from optioken.engine import (
     WORTH_IT,
     Setup,
     best_setup,
+    cache_hits,
     hit_rate,
     make_plan,
     monthly_cost,
@@ -104,6 +105,14 @@ def test_hit_rate_follows_the_gap_between_requests():
     assert hit_rate(0, 5) == 0
     assert hit_rate(one_every_five_minutes, 5) == pytest.approx(1 - math.exp(-1))
     assert hit_rate(10**9, 5) == 0.95
+
+
+def test_work_that_can_all_wait_leaves_nothing_for_the_cache():
+    # Rounding once left a trace of a request behind, and the hit rate became "-0%".
+    for requests in (211.603, 65_159.646, 94_527.124):
+        waiting = line(requests=requests, delay=100)
+        hits = cache_hits(waiting, Setup(OPUS, batch=True, caching=True))
+        assert f"{hits:.0%}" == "0%"
 
 
 def test_automatic_caching_is_not_sold_as_a_saving():

@@ -7,8 +7,8 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from optioken.catalogue import CHECKED, MODELS, PROVIDERS
-from optioken.report import less, long_date, money, price
 from optioken.settings import settings
+from optioken.words import less, long_date, money, price
 
 TEMPLATES = Path(__file__).parent.parent / "templates"
 

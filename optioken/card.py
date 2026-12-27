@@ -6,7 +6,8 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from optioken.catalogue import MODELS, PROVIDERS
-from optioken.report import headline, less, money, verdict
+from optioken.report import headline, verdict
+from optioken.words import less, money
 
 SIZE = (1200, 630)
 SCALE = 2  # drawn at twice the size and shrunk, which gives smooth edges
