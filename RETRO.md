@@ -65,7 +65,7 @@ My part was the goal, the rules and the decisions: audit first, prove every bug,
 | | 1 to 10 | Why |
 |---|---|---|
 | Discipline | 4 | I started four days after the assessment opened, committed on three days instead of five, and did not write down my hours. |
-| Code quality | 7 | The code is typed, linted and covered by 441 tests, but AI tools wrote nearly all of it, so this number depends on how well I can explain it. |
+| Code quality | 7 | The code is typed, linted and covered by 442 tests, but AI tools wrote nearly all of it, so this number depends on how well I can explain it. |
 | Design sense | 7 | The report answers the main question in its first line and works on a small phone, in dark mode and with a keyboard, but no outside user has tried it yet. |
 | Problem-solving | 7 | All 17 bugs of the first audit were reproduced before they were fixed, but a crash on very small bills got past 419 tests and reached the live site. |
 | Product thinking | 5 | The app says so when there is nothing to save, but what I know about customers comes from public reports and not from a single conversation. |

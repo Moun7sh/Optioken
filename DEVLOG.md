@@ -16,6 +16,7 @@ The [build log](BUILD_LOG.md) says what I did on each day. This page keeps the t
 | 26 Dec, 15:24 | The live site saves its reports in Postgres | – | 419 |
 | 26 Dec, 17:46 | The fixes of the second audit, and a blog widget | [`fb805ca`](https://github.com/Moun7sh/Optioken/commit/fb805ca), [`8cd44fe`](https://github.com/Moun7sh/Optioken/commit/8cd44fe) | 438 |
 | 27 Dec, 11:48 | A second calculation that anyone can run, clearer advice in the report, and customer research from public sources | [`fbedea8`](https://github.com/Moun7sh/Optioken/commit/fbedea8), [`9add3fc`](https://github.com/Moun7sh/Optioken/commit/9add3fc), [`1f6db4e`](https://github.com/Moun7sh/Optioken/commit/1f6db4e) | 441 |
+| 27 Dec, 12:11 | Two more fixes: a layout fault that GitHub's check found, and an amount that the report did not explain | [`341b555`](https://github.com/Moun7sh/Optioken/commit/341b555), [`41cc3fc`](https://github.com/Moun7sh/Optioken/commit/41cc3fc) | 442 |
 
 The last column counts the automated tests at that point, in Python and TypeScript together. [TESTS.md](TESTS.md) lists all of them.
 
@@ -64,6 +65,7 @@ Development started on this day. By 13:21 there was a first version: a Python se
 - **A second calculation that anyone can run ([`fbedea8`](https://github.com/Moun7sh/Optioken/commit/fbedea8)).** The script of Day 6 was a private one. `scripts/second_opinion.py` is a shorter version. The engine mixes prices first: a prompt costs so much if the cache has it, and so much if not. The script counts the tokens of each kind and multiplies them by their price at the end. To see whether it notices mistakes, I changed three numbers in the engine, one at a time: the highest hit rate, the minutes in a month and the share of easy requests. In 500 workloads each, it reported 421, 246 and 61 differences.
 - **Advice that the report did not give ([`9add3fc`](https://github.com/Moun7sh/Optioken/commit/9add3fc)).** My documents said that the report tells people to test a new model first. It only did so for a clear step down in quality. This came up during the customer research. In [OpenAI's forum](https://community.openai.com/t/1411375), people who run GPT-4.1 write that GPT-6 Luna does worse on their own task, although it scores higher on published tests, and the app often suggests exactly that move. Now every step to a new model says to try it on your own examples first.
 - **Links that nobody checked ([`591765d`](https://github.com/Moun7sh/Optioken/commit/591765d)).** A test looked at links, but only in the files that the brief requires, and it ignored the heading that a link points to. The new one checks both on every page.
+- **Two amounts for the same bill ([`41cc3fc`](https://github.com/Moun7sh/Optioken/commit/41cc3fc)).** For one input, the calculator said $6,245 a month and the report $5,219. The calculator shows plain list prices. The report also counts the caching that OpenAI does by default for GPT-4.1. That is what the engine should do, but only a folded part of the page explained it. The report now names the list price whenever the two amounts differ. Older saved reports have no such value and look the same as before.
 - **A test that failed only on GitHub ([`341b555`](https://github.com/Moun7sh/Optioken/commit/341b555)).** On a phone 320 pixels wide, a report with amounts in the billions was 334 pixels wide. The amount beside a saving could not wrap, and the new advice had brought longer words into the text next to it. My computer did not show it, because its fonts are narrower than those of GitHub's Linux machine. With Verdana I got 335 pixels here as well. The amount now moves below the text when there is no room, and the test uses a wide font everywhere. The example report looks exactly as before at every width I compared.
 
 ## Smaller decisions
@@ -81,7 +83,7 @@ The [README](README.md#decisions) explains the five largest trade-offs. These al
 ## What I take from it
 
 - **Test with random inputs.** 419 passing tests missed the crash on tiny bills, because I had not thought of a bill that small. Random workloads found it within seconds.
-- **Check the deployed copy, not only the code.** The missing database address and the slow queries only showed online.
+- **Check the deployed copy, not only the code.** The missing database address and the slow queries only showed online. Two amounts that did not match only showed when I used the site like a visitor.
 - **Let another computer run the tests.** GitHub's machine found a layout fault that the same tests had missed on mine.
 - **Read what people write about the models.** One forum thread showed a gap that no test could find.
 - **Commit smaller pieces.** On 25 and 26 December, 22 of my commits fall into five single minutes. So the history shows when I saved my work, not how it grew.

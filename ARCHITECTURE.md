@@ -86,7 +86,7 @@ Priced one at a time, the four changes would claim $7,002 a month on the example
 **Rules that keep savings honest**
 
 - A request gets the batch or the cache discount, never both, unless the provider's price list combines them.
-- Caching that a provider already does by default is part of today's cost, so it never counts as a saving.
+- Caching that a provider already does by default is part of today's cost, so it never counts as a saving. If today's bill differs from the plain list price, the report names both.
 - Cache hits follow from traffic. If requests come further apart than the cache lifetime, caching saves nothing. Misses pay the write price.
 - A model has to meet the user's bar for that kind of task (`MODEL_TIERS.md`), fit twice the average prompt, and be a current model.
 - Switching must save at least 5% and at least a cent. Near ties stay with the user's provider.
