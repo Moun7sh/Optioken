@@ -2,7 +2,7 @@
 
 ## Who it is for
 
-The engineering lead, often the CTO, at a seed or Series A company with 5 to 30 engineers whose product has an LLM inside, such as support automation or document processing. They chose a frontier model at launch and now sign off its invoice. Nobody on the team is paid to lower it. One [planning estimate](https://www.rho.co/blog/how-much-do-startups-spend-on-ai) puts such bills at $1,000 to $20,000 a month at Series A.
+The engineering lead, often the CTO, at a seed or Series A company with 5 to 30 engineers whose product runs on an LLM, such as support automation or document processing. They chose a frontier model at launch and now sign off its invoice. Nobody is paid to lower it. One [planning estimate](https://www.rho.co/blog/how-much-do-startups-spend-on-ai) puts such bills at $1,000 to $20,000 a month at Series A, and from $10,000 where AI is the product. Those come first. [CUSTOMER_SEGMENTATION.md](CUSTOMER_SEGMENTATION.md) compares them with two other segments.
 
 ## The moment they need it
 
@@ -34,11 +34,11 @@ A user is someone who makes a report with their own numbers. There is no paid bu
 | All month: each shared report asks its reader "What would yours save?", also inside a blog post | The 85 users above bring 15 more | 15 |
 | **Total** | | **100** |
 
-The Show HN leads with a finding because a calculator is not news. A search [finds](https://hn.algolia.com/?q=LLM+cost+calculator) eleven LLM cost tools posted there in 2026, and the best one got four points. The finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
+The Show HN leads with a finding because a calculator is not news. Of ten LLM cost tools [posted there](https://hn.algolia.com/?dateEnd=1798329600&dateRange=custom&dateStart=1767225600&query=LLM%20cost%20calculator&sort=byPopularity&type=show_hn) in 2026, the best got seven points. [Frugon](https://news.ycombinator.com/item?id=48816724), which names the calls a cheaper model could handle, got 67. My finding is real: OpenAI's newest models charge 1.25x to cache prompts by default, [even text that never repeats](https://developers.openai.com/api/docs/guides/prompt-caching).
 
 ## The channel only Meterline has
 
-Its gateway. It already sees which models each customer calls, how often and with how many tokens. So every monthly invoice can link to a report that is filled in from real traffic. Nobody types a token count, which is the hardest part of the form. Invoices get forwarded to finance and founders, and each report invites its reader to check another stack. No other calculator has that data or that inbox. It would also replace my weakest assumption, that 30% of requests are easy, with a measured number.
+Its gateway. It already sees which models each customer calls, how often and with how many tokens. So every monthly invoice can link to a report that is filled in from real traffic. Nobody types a token count, the hardest part of the form. Invoices get forwarded to finance and founders, and each report invites its reader to check another stack. No other calculator has that inbox. It would also replace an assumption, that 30% of requests are easy, with a measured number.
 
 ## A good first week
 

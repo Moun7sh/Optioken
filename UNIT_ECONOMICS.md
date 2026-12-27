@@ -6,7 +6,7 @@ Every number is an assumption unless it has a link. Each one is stated, so you c
 
 | Per month | |
 |---|---|
-| Their bill today, at list price | $10,000 |
+| Their bill today, at list price ([where AI is the product](https://www.rho.co/blog/how-much-do-startups-spend-on-ai)) | $10,000 |
 | After Optioken's advice, if half remains | $5,000 |
 | What they pay Meterline, at 20% off | $4,000 |
 | What Meterline pays the providers | $3,400 |

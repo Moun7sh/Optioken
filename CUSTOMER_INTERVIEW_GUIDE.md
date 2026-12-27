@@ -1,6 +1,6 @@
 # Customer interview guide
 
-How to hold the three conversations that the brief asks for: 10 to 15 minutes each, with people who pay for an LLM API. [CUSTOMER_RESEARCH_TRACKER.md](CUSTOMER_RESEARCH_TRACKER.md) shows where each one stands, and [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) holds the results.
+How to hold the three conversations that the brief asks for: 10 to 15 minutes each, with people who pay for an LLM API. [CUSTOMER_RESEARCH_TRACKER.md](CUSTOMER_RESEARCH_TRACKER.md) shows where each one stands, and [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) holds the results. What public sources already say is in [CUSTOMER_PROBLEM_VALIDATION.md](CUSTOMER_PROBLEM_VALIDATION.md).
 
 ## Rules
 
@@ -11,7 +11,7 @@ How to hold the three conversations that the brief asks for: 10 to 15 minutes ea
 
 ## Whom to ask
 
-A founder, a CTO or the engineer who runs the feature, at a company that pays for an LLM API and has seen the bill. Someone who only uses ChatGPT cannot help here.
+A founder, a CTO or the engineer who runs the feature, at a company that pays for an LLM API and has seen the bill. In [CUSTOMER_SEGMENTATION.md](CUSTOMER_SEGMENTATION.md) these are segments 1 and 3. Someone who only uses ChatGPT cannot help here.
 
 ## Where to find them
 
@@ -54,7 +54,7 @@ The six with a star fit into ten minutes. The letters are the guesses in the [tr
 | 2 ★ | Roughly how much was the last monthly bill, and who looks at it? | A |
 | 3 ★ | When did a bill last surprise you, and what did you do? | A |
 | 4 ★ | What have you tried to bring it down, and what got in the way? | D |
-| 5 | How did you choose your current model? When did you last compare it with another? | D |
+| 5 | How did you choose your current model? What made you change it the last time? | D |
 | 6 | Will one of your models be switched off soon? What is the plan? | E |
 | 7 ★ | How would you notice that a cheaper model is not good enough? | C |
 | 8 | Where would you look up how many tokens a request uses? | B |
