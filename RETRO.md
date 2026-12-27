@@ -1,16 +1,18 @@
 # Retro
 
-> [YOU: Claude Code drafted this page from what happened in this project. Correct it, put it in your own words, fill in every "YOU" and delete this note.]
-
 ## 1. The hardest bug, and how it was found
 
-The first version could report savings that do not exist. For 12 requests a month it promised $1.95 from prompt caching, on a bill of $1.21. For a small model that "must stay frontier" it reported savings of minus $819, and drew them in the chart as if they were a gain.
+My first version could report savings that do not exist. For 12 requests a month it promised $1.95 from prompt caching, on a bill of $1.21. For a small model that "must stay frontier" it reported savings of minus $819, and drew them in the chart as if they were a gain.
+
+It came out because I wanted an audit before any new feature, and proof for every bug. I had Claude Code run that audit on an untouched copy.
 
 **The first suspicion.** The cache hit rate. The code assumed that 90% of requests find their prompt in the cache, however few requests there are. That cache lasts five minutes. With 12 requests a month, almost none would.
 
-**What was tried.** Claude Code reproduced it on an untouched copy before changing anything. The first script crashed, because it used API names where this engine wanted display names. The second one showed that the hit rate was only half of the problem. The chart said "model switch: -$1.21, caching: +$1.95". The engine had moved the workload to a model that costs twice as much, and then counted a discount on that higher price as a saving. A better hit rate would have made the numbers smaller and left the mistake in place.
+**What was tried.** The first script that should show the bug crashed, because it used API names where this engine wanted display names. The second one showed that the hit rate was only half of the problem. The chart said "model switch: -$1.21, caching: +$1.95". The engine had moved the workload to a model that costs twice as much, and then counted a discount on that higher price as a saving. A better hit rate would have made the numbers smaller and left the mistake in place.
 
 **What worked.** Changing what a saving is. The engine now prices the same traffic five times: as it runs today, and again after each of the four changes. A saving is the difference between two neighbouring prices, and no change may raise the bill. The hit rate follows from the number of requests and how long the cache lasts. One test prices 1,500 random workloads and checks that no saving is negative and that the parts add up to the total.
+
+**What I take from it.** Ask what a number means before you improve how it is calculated.
 
 ## 2. A decision I reversed
 
@@ -38,32 +40,34 @@ The fix for both was to ask for less. The model no longer converts anything. It 
 - It looks for the quote in the visitor's text, and for the number in the quote.
 - If either is missing, the value is marked as a guess, and the visitor has to confirm it.
 
-I have no OpenAI key yet. So both faults were found by giving the two versions the same made-up answers, not by watching the real model fail. `scripts/try_intake.py` holds seven inputs for the first live run.
+On 26 December the rule became stricter. "40k chats" could still be read as 40,000 a day and count as a fact. Now the quoted words have to name the period too.
 
-[YOU: Run it, and write here what the real model got wrong and what you changed.]
+I have no OpenAI key yet, so the real model has never run this prompt. All of these faults were found by giving the code made-up answers. What the real model would get wrong is still open. `scripts/try_intake.py` holds seven inputs for that first run.
 
 ## 4. How I used AI coding tools
 
-**Which ones, and for what.** OpenAI Codex wrote the first version on 25 December, in six commits. Claude Code then audited it, rebuilt the engine, the server and the pages, wrote the tests and drafted the documents, including this one. On 26 December ChatGPT reworked a second copy of the project, Optioken-Plus, and Claude Code compared the two. Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. Its price for Gemini 3.8 Flash is not. That price was right on the day, but it doubles on 1 January, and the reports show savings for a year. My part was the goal and the rules: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
+**Which ones, and for what.** I used three, and they wrote nearly all of the code.
 
-**What I did not trust them with.**
+- OpenAI Codex wrote the first version on 25 December, in six commits.
+- Claude Code audited it, rebuilt the engine, the server and the pages, wrote the tests, did the research and drafted the documents, including this one.
+- ChatGPT reworked a second copy of the project on 26 December, Optioken-Plus. Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. Its price for Gemini 3.8 Flash is not. That price was right on the day, but it doubles on 1 January, and the reports show savings for a year.
 
-- Prices. A model repeats old prices with confidence. Each one was read from the provider's page, and a test fails if `PRICING_SOURCES.md` and the engine differ.
-- Arithmetic. No AI calculates a cost in this app.
-- Facts about people. The tools left interviews, hours and self-ratings blank.
+My part was the goal, the rules and the decisions: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
 
-**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. It looked plausible, and all 18 of its tests passed, because they compared the code with its own numbers. The mistake only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so that a single busy person would have blocked everyone. A test caught that. Its report page called a stack "already efficient" while showing how to save $3,750 a month on it. And a workload that cost less than a cent a month got an error page. 398 passing Python tests had missed that, because none of them tried so small a bill.
+**What I did not trust them with.** Prices, because a model repeats old ones with confidence. Each was read from the provider's page, and a test fails if `PRICING_SOURCES.md` and the engine differ. Arithmetic, so no AI calculates a cost in this app. And facts about people, such as interviews and working hours.
 
-[YOU: Add one mistake that you caught yourself: what the tool said, how you noticed, and what you did about it.]
+**When they were wrong.** Codex gave OpenAI's batch discount as 40% and Google's and Groq's as zero. All three are 50%. All 18 of its tests passed, because they compared the code with its own numbers. It only showed when a second tool checked every number against the official pages. Claude Code was wrong too. Its first rate limiter could put every visitor into one bucket, so a single busy person would have blocked everyone. A test caught that.
+
+**One mistake I caught myself.** The drafted documents said "we", as if a team had built this app. I work on it alone. I had that corrected on 27 December ([`cde9d15`](https://github.com/Moun7sh/Optioken/commit/cde9d15), [`f7d7332`](https://github.com/Moun7sh/Optioken/commit/f7d7332)).
 
 ## 5. Self-rating
 
-[YOU: Replace each row with your own number and one sentence. The facts are here to help you judge, and some of them count against you.]
-
-| | 1 to 10 | Facts to weigh |
+| | 1 to 10 | Why |
 |---|---|---|
-| Discipline | [YOU] | Development started on 25 December, four days after the assessment opened. The brief asks for commits on five days, and this history cannot have more than three. The build log says so. |
-| Code quality | [YOU] | Python and TypeScript are typed, linted and tested, and the engine is a set of plain functions. AI tools wrote nearly all of it, so the real question is how much of it you can explain and change. |
-| Design sense | [YOU] | The report answers the main question in its first line, works on a 320-pixel phone and in dark mode, and can be used from the keyboard. No outside user has tried it yet. |
-| Problem-solving | [YOU] | Each bug was reproduced before it was fixed, and the audit's 17 are closed. Some answers came from reading provider documentation closely, such as who pays to write to a cache. |
-| Product thinking | [YOU] | The app says so when there is nothing to save. It has not been shaped by a single customer conversation yet. |
+| Discipline | 4 | I started four days after the assessment opened, committed on three days instead of five, and did not write down my hours. |
+| Code quality | 7 | The code is typed, linted and covered by 441 tests, but AI tools wrote nearly all of it, so this number depends on how well I can explain it. |
+| Design sense | 7 | The report answers the main question in its first line and works on a small phone, in dark mode and with a keyboard, but no outside user has tried it yet. |
+| Problem-solving | 7 | All 17 bugs of the first audit were reproduced before they were fixed, but a crash on very small bills got past 419 tests and reached the live site. |
+| Product thinking | 5 | The app says so when there is nothing to save, but what I know about customers comes from public reports and not from a single conversation. |
+
+The two low numbers have the same cause. I started late, so the work that depends on other people was left for the last day. Next time I would write to possible customers on the first day, before writing any code, and commit small pieces every day.
