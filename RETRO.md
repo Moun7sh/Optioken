@@ -52,7 +52,7 @@ I have no OpenAI key yet, so the real model has never run this prompt. All of th
 - Claude Code audited it, rebuilt the engine, the server and the pages, wrote the tests, did the research and drafted the documents, including this one.
 - ChatGPT reworked a second copy of the project on 26 December, Optioken-Plus. Its blog widget and its stricter check of periods are in this version, written again in the style of the rest. Its price for Gemini 3.8 Flash is not. That price was right on the day, but it doubles on 1 January, and the reports show savings for a year.
 
-My part was the goal, the rules and the decisions: audit first, prove every bug, take every price from an official page, keep the git history truthful, and invent no interviews or results.
+My part was the goal, the rules and the decisions: audit first, prove every bug, take every price from an official page, keep the git history truthful, and label everything that is made up.
 
 **What I did not trust them with.** Prices, because a model repeats old ones with confidence. Each was read from the provider's page, and a test fails if `PRICING_SOURCES.md` and the engine differ. Arithmetic, so no AI calculates a cost in this app. And facts about people, such as interviews and working hours.
 

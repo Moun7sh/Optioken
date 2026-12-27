@@ -88,12 +88,13 @@ Only `DATABASE_URL` is mandatory, and only online. [ENVIRONMENT_SETUP.md](ENVIRO
 ## Tests
 
 ```sh
+pip install -r requirements-dev.txt
 pytest
 ruff check . && ruff format --check . && mypy
 cd web && npm ci && npm test && npm run lint && npm run types
 ```
 
-They need no keys and no internet connection. GitHub runs them on every push, on SQLite and on Postgres. Nine more tests call the real OpenAI and Resend, but only if you ask for that and have keys. [TESTS.md](TESTS.md) lists every test and says what has not been tested.
+They need no keys and no internet connection. Without the first line, pytest stops at a missing package such as `httpx2`. GitHub runs the tests on every push, on SQLite and on Postgres, and [shows the results](https://github.com/Moun7sh/Optioken/actions). Nine more tests call the real OpenAI and Resend, but only if you ask for that and have keys. [TESTS.md](TESTS.md) lists every test and says what has not been tested.
 
 ## Deploy
 
@@ -123,7 +124,7 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 - **Quality tiers come from public tests**, which have never seen your prompts. The 30% for routing comes from one study.
 - **The usage import has only seen sample files**, because neither provider documents the columns.
 - **An email that Resend refuses is not sent again later**, unless the visitor sends the form again.
-- **No customer has confirmed the problem yet.** [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) is still waiting for three real conversations.
+- **No customer has confirmed the problem yet.** [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) holds three fictional samples, not real interviews.
 
 ## Decisions
 
@@ -145,5 +146,5 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [BUILD_LOG.md](BUILD_LOG.md), [DEVLOG.md](DEVLOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
 | [CUSTOMER_SEGMENTATION.md](CUSTOMER_SEGMENTATION.md), [CUSTOMER_PROBLEM_VALIDATION.md](CUSTOMER_PROBLEM_VALIDATION.md) and [CUSTOMER_INSIGHTS.md](CUSTOMER_INSIGHTS.md) | Who it is for, which problems public data supports, and how other tools compare. Desk research |
-| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [its guide](CUSTOMER_INTERVIEW_GUIDE.md) and [its tracker](CUSTOMER_RESEARCH_TRACKER.md) | Talks with people who pay for LLM APIs. None has taken place yet |
+| [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [its guide](CUSTOMER_INTERVIEW_GUIDE.md) and [its tracker](CUSTOMER_RESEARCH_TRACKER.md) | Three fictional sample conversations, and the questions and plan for real ones. None of those has taken place yet |
 | [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | The words of the home page and of the launch |

@@ -2,7 +2,7 @@
 
 ## Feedback from customers
 
-**None so far.** No conversation has taken place yet. As soon as one does, what the person said goes into [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), and this section says what follows from it.
+**None so far.** No real conversation has taken place yet, and the samples in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) are fictional. What a real person says replaces a sample there, and this section says what follows from it.
 
 Everything below is desk research from 27 December 2026. Public reports and posts are not interviews. *(assumption)* marks my own guess.
 
