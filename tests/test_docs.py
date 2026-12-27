@@ -123,6 +123,22 @@ def test_every_required_document_exists_and_its_links_work(name: str):
     assert [link for link in links if not (ROOT / link).exists()] == []
 
 
+def test_every_link_between_the_documents_works():
+    def anchors(name: str) -> set[str]:
+        """The names GitHub gives to the headings of a page."""
+        titles = re.findall(r"^#+ (.+)$", read(name), re.MULTILINE)
+        return {re.sub(r"[^\w\- ]", "", t.lower()).replace(" ", "-") for t in titles}
+
+    broken = []
+    for page in ROOT.glob("*.md"):
+        for target in re.findall(r"\]\((?!https?:)([^)]+)\)", read(page.name)):
+            name, _, anchor = target.partition("#")
+            name = name or page.name
+            if not (ROOT / name).exists() or (anchor and anchor not in anchors(name)):
+                broken.append(f"{page.name}: {target}")
+    assert broken == []
+
+
 @pytest.mark.parametrize(
     ("name", "least", "most"),
     [("GTM.md", 300, 700), ("UNIT_ECONOMICS.md", 300, 700), ("METRICS.md", 200, 500)],
