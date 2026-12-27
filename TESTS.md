@@ -343,6 +343,13 @@ The whole journey in a real browser. Needs Google Chrome.
 - `test_dark_mode_is_remembered`
 - `test_no_page_scrolls_sideways` (3 cases)
 
+### tests/test_live.py (9)
+
+Tests with the real OpenAI and Resend. They only run when someone asks for them.
+
+- `test_the_real_model_fills_in_the_form` (8 cases)
+- `test_resend_accepts_a_real_report`
+
 ### web/test/draft.test.ts (8)
 
 What the calculator does with a saved or example workload, before it is sent.
