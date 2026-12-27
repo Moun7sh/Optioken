@@ -1,6 +1,6 @@
 # Landing copy
 
-The home page uses this text. A test fails if the two differ.
+The home page uses the hero and the questions below. A test fails if the two differ. The benefits and the trust block are written, but not online yet.
 
 ## Hero
 
@@ -9,6 +9,14 @@ The home page uses this text. A test fails if the two differ.
 **Subheadline:** Price your workloads on 52 models from six providers. See which cheaper setup still meets your quality bar, and why.
 
 **Primary button:** Calculate savings
+
+**Secondary link:** Example report
+
+## Three benefits
+
+- **See where the money goes.** Every workload gets its cost today, its cost after each step and the reason for it.
+- **Keep the quality you need.** You set the bar for each task. We only suggest models that meet it on published tests.
+- **Forward one link.** Your founder or finance team opens the same report. Your email and company are never on it.
 
 ## Social proof (mocked)
 
@@ -23,24 +31,32 @@ These quotes are made up to show the layout. Nobody said them, and the live page
 > "It told me our setup was already fine. That is why I believed the rest."
 > Backend developer (mocked)
 
+## Trust and privacy
+
+- **No account, no API key, no cookies.** The page loads nothing from other companies.
+- **Sums you can check.** AI never calculates. In a report, model prices link to the provider's own page.
+- **Your usage file stays with you.** Your browser reads it, and nothing is uploaded.
+- **Honest about small savings.** If your setup is already efficient, the report says so.
+- **Free for a reason.** Meterline sells committed LLM capacity. If your bill is too small for that to help, the report says that too.
+
 ## FAQ
 
 ### How accurate is this?
 
-List prices come from each provider’s own pricing page, checked on 26 December 2026, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.
+The savings are estimates. List prices come from each provider’s own pricing page, checked on 26 December 2026, and the sums use no AI. The uncertain parts are your volumes and how long another model’s answers will be. Every report lists its assumptions.
 
 ### Is my data stored?
 
 Your draft and any usage file you choose stay in this browser. A report is saved when you calculate, and anyone with its link can open it. Your email, company and role go to Meterline. They are kept apart from the report and never shown on it. Every email you get has a link that deletes them. Text you give the AI goes to OpenAI and is not saved by us.
 
-### Will a cheaper model be good enough?
+### Do I need an API key?
 
-We only suggest models that meet your bar on published tests for that kind of task, and we warn you when one is a clear step down. A benchmark cannot see your prompts, so try a switch on your own examples first.
+No, and you need no account either. Type in your volumes, or choose a usage file from your provider’s console. The AI helper is optional and only fills in the form for you.
 
-### Do I need the AI part, or an account?
+### Which LLM providers are supported?
 
-Neither. AI only fills in the form for you. A usage file can do that too, and so can you.
+OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq, with 52 models in total. You can rule out any provider that you do not want to move to.
 
-### Why is it free?
+### Will cheaper models affect output quality?
 
-Meterline sells committed LLM capacity. If your bill is large enough for that to help, the report says so. If it is not, the report says that too.
+They can. We only suggest models that meet your bar on published tests for that kind of task, and we warn you when one is a clear step down. A benchmark cannot see your prompts, so try a switch on your own examples first.

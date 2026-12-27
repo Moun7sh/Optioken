@@ -195,16 +195,16 @@ def test_the_landing_copy_is_the_text_on_the_home_page(client: TestClient):
     page = unescape(re.sub(r"<[^>]+>", "", client.get("/").text))
     found = re.search(
         r"\*\*Headline:\*\* (.+)\n\n\*\*Subheadline:\*\* (.+)\n\n"
-        r"\*\*Primary button:\*\* (.+)",
+        r"\*\*Primary button:\*\* (.+)\n\n\*\*Secondary link:\*\* (.+)",
         copy,
     )
     assert found
-    headline, subheadline, button = found.groups()
+    headline, subheadline, *actions = found.groups()
     assert len(headline.split()) <= 10
     assert len(subheadline.split()) <= 25
     questions = re.findall(r"^### (.+)\n\n(.+)", copy, re.MULTILINE)
     assert len(questions) == 5
-    texts = [headline, subheadline, button, *(t for pair in questions for t in pair)]
+    texts = [headline, subheadline, *actions, *(t for pair in questions for t in pair)]
     assert [text for text in texts if text not in page] == []
 
 
@@ -243,13 +243,13 @@ def test_every_test_is_listed():
     assert set(re.findall(r"`(test_\w+)`", read("TESTS.md"))) <= set(tests)
 
 
-@pytest.mark.skipif(not POSTGRES, reason="METRICS.md is written for Postgres")
+@pytest.mark.skipif(not POSTGRES, reason="The queries are written for Postgres")
 def test_the_queries_in_the_metrics_page_work(client: TestClient):
     big = {"lines": [SAMPLE | {"model": "gpt-6.3-astra", "requests": 1_000_000}]}
     first = client.post("/reports", json=big).json()["id"]
     client.post("/reports", json={"lines": [SAMPLE], "parent": first})
     client.post(f"/lead/{first}", json={"email": "ada@example.com", "call": True})
-    weekly, leads = re.findall(r"```sql\n(.+?);\n```", read("METRICS.md"), re.DOTALL)
+    weekly, leads, _ = re.sub(r"--.*", "", read("scripts/metrics.sql")).split(";")
     [(_, reports, large, shared)] = database().run(weekly)
     assert (reports, float(large), float(shared)) == (2, 0.5, 0.5)
     [(_, people, calls)] = database().run(leads)
