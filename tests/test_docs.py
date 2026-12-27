@@ -105,6 +105,7 @@ LOG_FIELDS = ["Shipped today", "Learned", "Stuck on", "Tomorrow"]
         "ARCHITECTURE.md",
         "BUILD_LOG.md",
         "CUSTOMER_CONVERSATIONS.md",
+        "DEVLOG.md",
         "GTM.md",
         "LANDING_COPY.md",
         "METRICS.md",

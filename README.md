@@ -105,6 +105,6 @@ docker run --publish 8000:8000 --volume optioken:/data optioken
 | [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md) | Where every price and quality tier comes from |
 | [PROMPTS.md](PROMPTS.md) | The prompt, its schema and what did not work |
 | [TESTS.md](TESTS.md) | Every automated test |
-| [BUILD_LOG.md](BUILD_LOG.md) and [RETRO.md](RETRO.md) | How it was built |
+| [BUILD_LOG.md](BUILD_LOG.md), [DEVLOG.md](DEVLOG.md) and [RETRO.md](RETRO.md) | How it was built |
 | [GTM.md](GTM.md), [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) and [METRICS.md](METRICS.md) | How it finds users and pays for itself |
 | [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), [LANDING_COPY.md](LANDING_COPY.md) and [LAUNCH.md](LAUNCH.md) | Who it is for, and how we talk to them |

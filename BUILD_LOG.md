@@ -57,7 +57,7 @@ The assessment opened on 21 December 2026 and closes on 27 December at 11:59 PM 
 
 ## Day 7 — 2026-12-27
 **Hours worked:** Not tracked. The first commit is from 09:10.  
-**Shipped today:** So far, only documents. We completed what `RETRO.md` says about Optioken-Plus and rewrote this log by area. The rewrite corrects a mistake: the first six commits of 25 December stood here five and a half hours too early. All 438 tests passed again.
+**Shipped today:** So far, only documents. We completed what `RETRO.md` says about Optioken-Plus and rewrote this log by area. The rewrite corrects a mistake: the first six commits of 25 December stood here five and a half hours too early. We cleaned up the messages of 52 commits, which gave those commits new IDs but the same dates (`a4d3a8b`). And we added `DEVLOG.md`, because the submission form asks for it. All 439 tests pass.
 
 **Learned:** Git shows each commit in the time zone of the computer that made it. Our first six are in UTC and the rest in IST, so their clock times cannot be compared directly.
 
@@ -80,3 +80,4 @@ The brief leaves some things open. This is what we assumed:
 - DeepSeek sells two models, so it has no mid-tier here.
 - Mistral's pricing page has no price list for the API, so we use its official documentation.
 - "Public URL" means that anyone with the link can open a report. Search engines are told not to list it.
+- The submission form asks for a `DEVLOG.md`, which the brief does not describe. We use it for technical notes: what broke, why, and how we fixed it.
