@@ -85,7 +85,7 @@ You need no keys and no internet connection, because prepared answers stand in f
 
 ## Lighthouse on the live site
 
-Measured on https://optioken.vercel.app with Lighthouse 13.9.1 for mobile: five times per page on 26 December 2026, and three times on 27 December, after the last change to the app.
+Measured on https://optioken.vercel.app with Lighthouse 13.9.1 for mobile: five times per page on 26 December 2026 and five times on 27 December. The last two came after the final change to the app.
 
 | Page | Performance, 26 December | Performance, 27 December | Accessibility | Best practices |
 |---|---|---|---|---|
